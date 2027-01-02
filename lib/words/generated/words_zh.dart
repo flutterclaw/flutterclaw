@@ -902,6 +902,11 @@ class WordsZh extends Words {
   String get accountsNeedsCredit => '如果账户还没有余额，请先充值。';
 
   @override
+  String accountsNeedsPlan(String company) {
+    return '$company says that your account has no active plan. Get one there before you start.';
+  }
+
+  @override
   String get accountsNeedsCreditOrFree => '如果账户还没有余额，请先充值，或使用下方的免费模型。';
 
   @override
@@ -2303,6 +2308,15 @@ class WordsZh extends Words {
   String get agentsSkillWrite => '编写技能';
 
   @override
+  String agentsSkillLet(String name) {
+    return 'Let $name write it';
+  }
+
+  @override
+  String get agentsSkillLetSaid =>
+      'Make a skill for yourself out of what follows, and ask me if something is missing: ';
+
+  @override
   String get agentsSkillNew => '新技能';
 
   @override
@@ -2475,6 +2489,15 @@ class WordsZh extends Words {
   String agentsSkillFoundMore(String name) {
     return '开启前请先查看以下内容。显示的就是 $name 读到的原文。';
   }
+
+  @override
+  String agentsSkillRevokedMore(String name) {
+    return '$name can’t use it any more. It is best to delete it.';
+  }
+
+  @override
+  String get agentsSkillRevoked =>
+      'This skill comes from a place that is known for harmful skills, so it was not installed.';
 
   @override
   String get agentsSkillInstructions => '说明';
@@ -4906,6 +4929,9 @@ class WordsZh extends Words {
   String get chatSideKept => '不会保留在此对话中';
 
   @override
+  String get chatGoesOnElsewhere => 'The answer comes in a new chat';
+
+  @override
   String get chatSideOpen => '打开任务对话';
 
   @override
@@ -4955,6 +4981,11 @@ class WordsZh extends Words {
   String get chatFailCreditMore => '请到那里充值，或选择免费模型或另一个账户的模型。';
 
   @override
+  String chatFailCreditUntil(String time) {
+    return 'Add credit there, choose another model, or wait until $time.';
+  }
+
+  @override
   String get chatOpenBilling => '打开账单';
 
   @override
@@ -4967,6 +4998,11 @@ class WordsZh extends Words {
 
   @override
   String get chatFailLimitMore => '过一段时间会自动恢复。';
+
+  @override
+  String chatFailLimitUntil(String time) {
+    return 'It lasts until $time. It can end earlier, so you can try again at any time.';
+  }
 
   @override
   String chatFailBusy(String provider) {
@@ -9702,6 +9738,11 @@ class WordsZh extends Words {
   }
 
   @override
+  String pickModelNoAnswer(String company) {
+    return '$company didn’t answer. This list of its models can be old.';
+  }
+
+  @override
   String pickModelAbout(String model) {
     return '关于 $model';
   }
@@ -9754,6 +9795,22 @@ class WordsZh extends Words {
 
   @override
   String get pickModelInPlan => '包含在你的套餐中';
+
+  @override
+  String get pickModelTrains => 'Trains on your chats';
+
+  @override
+  String pickModelTrainsAsk(String model) {
+    return 'Let $model train on your chats?';
+  }
+
+  @override
+  String pickModelTrainsText(String model) {
+    return 'The company behind $model may keep what you write here and train its models on it. That includes what your agents read for you, such as mails, messages and photos.';
+  }
+
+  @override
+  String get pickModelTrainsUse => 'Use it';
 
   @override
   String get pickModelFree => '免费';
@@ -13096,6 +13153,26 @@ class WordsZh extends Words {
   @override
   String settingsStorageDeletedOn(String kind, String date, String gone) {
     return '$kind · $date删除，保留至$gone';
+  }
+
+  @override
+  String get settingsStorageVersions => 'Earlier versions of files';
+
+  @override
+  String get settingsStorageVersionsNote =>
+      'What a file said before an agent changed it. It stays here for up to 30 days. Nothing is kept of files that commands in the terminal change.';
+
+  @override
+  String settingsStorageAsUntil(String date) {
+    return 'As it was until $date';
+  }
+
+  @override
+  String get settingsStorageVersionTitle => 'Restore the earlier version?';
+
+  @override
+  String settingsStorageVersionText(String name, String date) {
+    return '$name will be as it was until $date. What it says now stays here too, so you can go back to it.';
   }
 
   @override

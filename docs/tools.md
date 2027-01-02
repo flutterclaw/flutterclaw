@@ -148,6 +148,7 @@ descriptions are the ones the agent reads.
 
 | Tool | What it does | In a chat | In a routine | Only on |
 |---|---|---|---|---|
+| `make_document` | Make a Word document (.docx) or an Excel spreadsheet (.xlsx), such as a letter, a report or a table of expenses. | runs | runs |  |
 | `patch` | Change parts of files; use this instead of sed or awk. | runs | runs |  |
 | `read_file` | Read a text file with line numbers, the text of an Office document (docx, xlsx, pptx, odt, ods, epub, rtf), look at an image, or list a directory. | runs | runs |  |
 | `search_files` | Search the text of files or find files by name. | runs | runs |  |

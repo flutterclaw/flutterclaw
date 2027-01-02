@@ -917,6 +917,11 @@ class WordsKo extends Words {
   String get accountsNeedsCredit => '계정에 아직 크레딧이 없다면 시작하기 전에 충전하세요.';
 
   @override
+  String accountsNeedsPlan(String company) {
+    return '$company says that your account has no active plan. Get one there before you start.';
+  }
+
+  @override
   String get accountsNeedsCreditOrFree =>
       '계정에 아직 크레딧이 없다면 시작하기 전에 충전하거나 아래의 무료 모델을 사용하세요.';
 
@@ -2350,6 +2355,15 @@ class WordsKo extends Words {
   String get agentsSkillWrite => '스킬 작성';
 
   @override
+  String agentsSkillLet(String name) {
+    return 'Let $name write it';
+  }
+
+  @override
+  String get agentsSkillLetSaid =>
+      'Make a skill for yourself out of what follows, and ask me if something is missing: ';
+
+  @override
   String get agentsSkillNew => '새 스킬';
 
   @override
@@ -2522,6 +2536,15 @@ class WordsKo extends Words {
   String agentsSkillFoundMore(String name) {
     return '켜기 전에 아래 내용을 살펴보세요. $name 에이전트가 읽는 그대로 표시돼요.';
   }
+
+  @override
+  String agentsSkillRevokedMore(String name) {
+    return '$name can’t use it any more. It is best to delete it.';
+  }
+
+  @override
+  String get agentsSkillRevoked =>
+      'This skill comes from a place that is known for harmful skills, so it was not installed.';
 
   @override
   String get agentsSkillInstructions => '지침';
@@ -5005,6 +5028,9 @@ class WordsKo extends Words {
   String get chatSideKept => '이 채팅에 남지 않음';
 
   @override
+  String get chatGoesOnElsewhere => 'The answer comes in a new chat';
+
+  @override
   String get chatSideOpen => '작업 채팅 열기';
 
   @override
@@ -5055,6 +5081,11 @@ class WordsKo extends Words {
       '그곳에서 크레딧을 충전하거나, 무료 모델 또는 다른 계정의 모델을 선택하세요.';
 
   @override
+  String chatFailCreditUntil(String time) {
+    return 'Add credit there, choose another model, or wait until $time.';
+  }
+
+  @override
   String get chatOpenBilling => '결제 페이지 열기';
 
   @override
@@ -5067,6 +5098,11 @@ class WordsKo extends Words {
 
   @override
   String get chatFailLimitMore => '시간이 지나면 자동으로 풀려요.';
+
+  @override
+  String chatFailLimitUntil(String time) {
+    return 'It lasts until $time. It can end earlier, so you can try again at any time.';
+  }
 
   @override
   String chatFailBusy(String provider) {
@@ -9859,6 +9895,11 @@ class WordsKo extends Words {
   }
 
   @override
+  String pickModelNoAnswer(String company) {
+    return '$company didn’t answer. This list of its models can be old.';
+  }
+
+  @override
   String pickModelAbout(String model) {
     return '$model 정보';
   }
@@ -9911,6 +9952,22 @@ class WordsKo extends Words {
 
   @override
   String get pickModelInPlan => '요금제에 포함';
+
+  @override
+  String get pickModelTrains => 'Trains on your chats';
+
+  @override
+  String pickModelTrainsAsk(String model) {
+    return 'Let $model train on your chats?';
+  }
+
+  @override
+  String pickModelTrainsText(String model) {
+    return 'The company behind $model may keep what you write here and train its models on it. That includes what your agents read for you, such as mails, messages and photos.';
+  }
+
+  @override
+  String get pickModelTrainsUse => 'Use it';
 
   @override
   String get pickModelFree => '무료';
@@ -13328,6 +13385,26 @@ class WordsKo extends Words {
   @override
   String settingsStorageDeletedOn(String kind, String date, String gone) {
     return '$kind · $date 삭제, $gone까지 보관';
+  }
+
+  @override
+  String get settingsStorageVersions => 'Earlier versions of files';
+
+  @override
+  String get settingsStorageVersionsNote =>
+      'What a file said before an agent changed it. It stays here for up to 30 days. Nothing is kept of files that commands in the terminal change.';
+
+  @override
+  String settingsStorageAsUntil(String date) {
+    return 'As it was until $date';
+  }
+
+  @override
+  String get settingsStorageVersionTitle => 'Restore the earlier version?';
+
+  @override
+  String settingsStorageVersionText(String name, String date) {
+    return '$name will be as it was until $date. What it says now stays here too, so you can go back to it.';
   }
 
   @override

@@ -1648,6 +1648,12 @@ abstract class Words {
   /// **'If your account has no credit yet, add some before you start.'**
   String get accountsNeedsCredit;
 
+  /// Right after an account was connected. Plan: a subscription. company is an AI provider, such as “OpenCode Go”
+  ///
+  /// In en, this message translates to:
+  /// **'{company} says that your account has no active plan. Get one there before you start.'**
+  String accountsNeedsPlan(String company);
+
   /// No description provided for @accountsNeedsCreditOrFree.
   ///
   /// In en, this message translates to:
@@ -3958,6 +3964,18 @@ abstract class Words {
   /// **'Write a skill'**
   String get agentsSkillWrite;
 
+  /// In a menu below agentsSkillWrite: the agent writes the skill. name is an agent.
+  ///
+  /// In en, this message translates to:
+  /// **'Let {name} write it'**
+  String agentsSkillLet(String name);
+
+  /// The user says this to an agent. The beginning of a message that the user completes with a link, a document or some words. Ends with a space
+  ///
+  /// In en, this message translates to:
+  /// **'Make a skill for yourself out of what follows, and ask me if something is missing: '**
+  String get agentsSkillLetSaid;
+
   /// No description provided for @agentsSkillNew.
   ///
   /// In en, this message translates to:
@@ -4233,6 +4251,18 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Look through what is below before you turn it on. It is shown exactly as {name} reads it.'**
   String agentsSkillFoundMore(String name);
+
+  /// Below the warning that a skill comes from a place known for harmful skills. The name is that of an agent
+  ///
+  /// In en, this message translates to:
+  /// **'{name} can’t use it any more. It is best to delete it.'**
+  String agentsSkillRevokedMore(String name);
+
+  /// When an installation or an update of a skill was refused
+  ///
+  /// In en, this message translates to:
+  /// **'This skill comes from a place that is known for harmful skills, so it was not installed.'**
+  String get agentsSkillRevoked;
 
   /// Header above the text of a skill
   ///
@@ -8308,6 +8338,12 @@ abstract class Words {
   /// **'Not kept in this chat'**
   String get chatSideKept;
 
+  /// Line in the chat of a routine after the user has written there: the agent answers in another chat, and a tap opens it
+  ///
+  /// In en, this message translates to:
+  /// **'The answer comes in a new chat'**
+  String get chatGoesOnElsewhere;
+
   /// Button on the card of a task: opens the chat in which it was done
   ///
   /// In en, this message translates to:
@@ -8386,6 +8422,12 @@ abstract class Words {
   /// **'Add credit there, or choose a model that is free or from another account.'**
   String get chatFailCreditMore;
 
+  /// Below chatFailCredit, when the AI provider says when the account can be used again. time is such as “18:40”, “Monday, 18:40” or “12 Mar, 9:00”
+  ///
+  /// In en, this message translates to:
+  /// **'Add credit there, choose another model, or wait until {time}.'**
+  String chatFailCreditUntil(String time);
+
   /// Button: opens the page of the AI provider where one pays
   ///
   /// In en, this message translates to:
@@ -8409,6 +8451,12 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'This passes by itself after some time.'**
   String get chatFailLimitMore;
+
+  /// Below chatFailLimit, when the AI provider says when its limit ends. time is such as “18:40”, “Monday, 18:40” or “12 Mar, 9:00”
+  ///
+  /// In en, this message translates to:
+  /// **'It lasts until {time}. It can end earlier, so you can try again at any time.'**
+  String chatFailLimitUntil(String time);
 
   /// provider is an AI provider, such as “OpenAI”
   ///
@@ -16318,6 +16366,12 @@ abstract class Words {
   /// **'{company} doesn’t list this model.'**
   String pickModelUnlisted(String company);
 
+  /// Above or below the models of an AI provider, when the user’s computer asked it for its models and got no answer. company is an AI provider or a server of the user, such as “OpenAI” or “Ollama”
+  ///
+  /// In en, this message translates to:
+  /// **'{company} didn’t answer. This list of its models can be old.'**
+  String pickModelNoAnswer(String company);
+
   /// Label of a button that shows the facts about a model
   ///
   /// In en, this message translates to:
@@ -16413,6 +16467,30 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Part of your plan'**
   String get pickModelInPlan;
+
+  /// Warning in the row of a model: its company uses what people write to train its models
+  ///
+  /// In en, this message translates to:
+  /// **'Trains on your chats'**
+  String get pickModelTrains;
+
+  /// Title of the question before such a model is used. Below it stands pickModelTrainsText
+  ///
+  /// In en, this message translates to:
+  /// **'Let {model} train on your chats?'**
+  String pickModelTrainsAsk(String model);
+
+  /// model is the name of a model that is cheap or free for this reason
+  ///
+  /// In en, this message translates to:
+  /// **'The company behind {model} may keep what you write here and train its models on it. That includes what your agents read for you, such as mails, messages and photos.'**
+  String pickModelTrainsText(String model);
+
+  /// Button that answers pickModelTrainsAsk with yes
+  ///
+  /// In en, this message translates to:
+  /// **'Use it'**
+  String get pickModelTrainsUse;
 
   /// A model that costs nothing. Also a filter
   ///
@@ -22042,6 +22120,36 @@ abstract class Words {
   /// **'{kind} · deleted on {date}, kept until {gone}'**
   String settingsStorageDeletedOn(String kind, String date, String gone);
 
+  /// Title of a list: what files said before an agent changed them
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier versions of files'**
+  String get settingsStorageVersions;
+
+  /// No description provided for @settingsStorageVersionsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'What a file said before an agent changed it. It stays here for up to 30 days. Nothing is kept of files that commands in the terminal change.'**
+  String get settingsStorageVersionsNote;
+
+  /// Under the name of a file, of which this is an earlier version. date such as: yesterday, 14:02 or: Mar 4, 14:02
+  ///
+  /// In en, this message translates to:
+  /// **'As it was until {date}'**
+  String settingsStorageAsUntil(String date);
+
+  /// No description provided for @settingsStorageVersionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore the earlier version?'**
+  String get settingsStorageVersionTitle;
+
+  /// name is a file. date such as: yesterday, 14:02 or: Mar 4, 14:02
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will be as it was until {date}. What it says now stays here too, so you can go back to it.'**
+  String settingsStorageVersionText(String name, String date);
+
   /// Row and title: what was moved from the old version of the app into this one
   ///
   /// In en, this message translates to:
@@ -22081,7 +22189,7 @@ abstract class Words {
   /// size such as 3 MB
   ///
   /// In en, this message translates to:
-  /// **'Everything in it is deleted for good. This frees {size}.'**
+  /// **'Everything in it is deleted for good, and so are the earlier versions of files. This frees {size}.'**
   String settingsStorageEmptyTrashText(String size);
 
   /// No description provided for @settingsStorageOld.

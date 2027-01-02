@@ -959,6 +959,11 @@ class WordsDe extends Words {
       'Wenn dein Konto noch kein Guthaben hat, lade vor dem Start welches auf.';
 
   @override
+  String accountsNeedsPlan(String company) {
+    return '$company says that your account has no active plan. Get one there before you start.';
+  }
+
+  @override
   String get accountsNeedsCreditOrFree =>
       'Wenn dein Konto noch kein Guthaben hat, lade vor dem Start welches auf oder nutze das kostenlose Modell unten.';
 
@@ -2441,6 +2446,15 @@ class WordsDe extends Words {
   String get agentsSkillWrite => 'Fähigkeit schreiben';
 
   @override
+  String agentsSkillLet(String name) {
+    return 'Let $name write it';
+  }
+
+  @override
+  String get agentsSkillLetSaid =>
+      'Make a skill for yourself out of what follows, and ask me if something is missing: ';
+
+  @override
   String get agentsSkillNew => 'Neue Fähigkeit';
 
   @override
@@ -2618,6 +2632,15 @@ class WordsDe extends Words {
   String agentsSkillFoundMore(String name) {
     return 'Sieh dir das Folgende an, bevor du sie aktivierst. Es wird genau so gezeigt, wie $name es liest.';
   }
+
+  @override
+  String agentsSkillRevokedMore(String name) {
+    return '$name can’t use it any more. It is best to delete it.';
+  }
+
+  @override
+  String get agentsSkillRevoked =>
+      'This skill comes from a place that is known for harmful skills, so it was not installed.';
 
   @override
   String get agentsSkillInstructions => 'Anweisungen';
@@ -5184,6 +5207,9 @@ class WordsDe extends Words {
   String get chatSideKept => 'Bleibt nicht in diesem Chat';
 
   @override
+  String get chatGoesOnElsewhere => 'The answer comes in a new chat';
+
+  @override
   String get chatSideOpen => 'Chat der Aufgabe öffnen';
 
   @override
@@ -5236,6 +5262,11 @@ class WordsDe extends Words {
       'Lade dort Guthaben auf oder wähle ein Modell, das kostenlos ist oder aus einem anderen Konto kommt.';
 
   @override
+  String chatFailCreditUntil(String time) {
+    return 'Add credit there, choose another model, or wait until $time.';
+  }
+
+  @override
   String get chatOpenBilling => 'Abrechnung öffnen';
 
   @override
@@ -5249,6 +5280,11 @@ class WordsDe extends Words {
   @override
   String get chatFailLimitMore =>
       'Das geht nach einiger Zeit von selbst vorbei.';
+
+  @override
+  String chatFailLimitUntil(String time) {
+    return 'It lasts until $time. It can end earlier, so you can try again at any time.';
+  }
 
   @override
   String chatFailBusy(String provider) {
@@ -10169,6 +10205,11 @@ class WordsDe extends Words {
   }
 
   @override
+  String pickModelNoAnswer(String company) {
+    return '$company didn’t answer. This list of its models can be old.';
+  }
+
+  @override
   String pickModelAbout(String model) {
     return 'Über $model';
   }
@@ -10221,6 +10262,22 @@ class WordsDe extends Words {
 
   @override
   String get pickModelInPlan => 'Teil deines Abos';
+
+  @override
+  String get pickModelTrains => 'Trains on your chats';
+
+  @override
+  String pickModelTrainsAsk(String model) {
+    return 'Let $model train on your chats?';
+  }
+
+  @override
+  String pickModelTrainsText(String model) {
+    return 'The company behind $model may keep what you write here and train its models on it. That includes what your agents read for you, such as mails, messages and photos.';
+  }
+
+  @override
+  String get pickModelTrainsUse => 'Use it';
 
   @override
   String get pickModelFree => 'Kostenlos';
@@ -13807,6 +13864,26 @@ class WordsDe extends Words {
   @override
   String settingsStorageDeletedOn(String kind, String date, String gone) {
     return '$kind · gelöscht am $date, aufbewahrt bis $gone';
+  }
+
+  @override
+  String get settingsStorageVersions => 'Earlier versions of files';
+
+  @override
+  String get settingsStorageVersionsNote =>
+      'What a file said before an agent changed it. It stays here for up to 30 days. Nothing is kept of files that commands in the terminal change.';
+
+  @override
+  String settingsStorageAsUntil(String date) {
+    return 'As it was until $date';
+  }
+
+  @override
+  String get settingsStorageVersionTitle => 'Restore the earlier version?';
+
+  @override
+  String settingsStorageVersionText(String name, String date) {
+    return '$name will be as it was until $date. What it says now stays here too, so you can go back to it.';
   }
 
   @override

@@ -947,6 +947,15 @@
   },
   "accountsServerMoved": "The new address replaces the old one, and your agents use it from now on. If a model is missing there, another one takes its place.",
   "accountsNeedsCredit": "If your account has no credit yet, add some before you start.",
+  "accountsNeedsPlan": "{company} says that your account has no active plan. Get one there before you start.",
+  "@accountsNeedsPlan": {
+    "description": "Right after an account was connected. Plan: a subscription. company is an AI provider, such as “OpenCode Go”",
+    "placeholders": {
+      "company": {
+        "type": "String"
+      }
+    }
+  },
   "accountsNeedsCreditOrFree": "If your account has no credit yet, add some before you start, or use the free model below.",
   "accountsChoiceFree": "Free",
   "@accountsChoiceFree": {
@@ -2612,6 +2621,19 @@
     "description": "State of a skill"
   },
   "agentsSkillWrite": "Write a skill",
+  "agentsSkillLet": "Let {name} write it",
+  "@agentsSkillLet": {
+    "description": "In a menu below agentsSkillWrite: the agent writes the skill. name is an agent.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "agentsSkillLetSaid": "Make a skill for yourself out of what follows, and ask me if something is missing: ",
+  "@agentsSkillLetSaid": {
+    "description": "The user says this to an agent. The beginning of a message that the user completes with a link, a document or some words. Ends with a space"
+  },
   "agentsSkillNew": "New skill",
   "agentsSkillEdit": "Edit “{name}”",
   "@agentsSkillEdit": {
@@ -2848,6 +2870,19 @@
       }
     },
     "description": "The name is that of an agent"
+  },
+  "agentsSkillRevokedMore": "{name} can’t use it any more. It is best to delete it.",
+  "@agentsSkillRevokedMore": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    },
+    "description": "Below the warning that a skill comes from a place known for harmful skills. The name is that of an agent"
+  },
+  "agentsSkillRevoked": "This skill comes from a place that is known for harmful skills, so it was not installed.",
+  "@agentsSkillRevoked": {
+    "description": "When an installation or an update of a skill was refused"
   },
   "agentsSkillInstructions": "Instructions",
   "@agentsSkillInstructions": {
@@ -5531,6 +5566,10 @@
   "@chatSideKept": {
     "description": "Small print on the card: question and answer are gone when the app is started again"
   },
+  "chatGoesOnElsewhere": "The answer comes in a new chat",
+  "@chatGoesOnElsewhere": {
+    "description": "Line in the chat of a routine after the user has written there: the agent answers in another chat, and a tap opens it"
+  },
   "chatSideOpen": "Open its chat",
   "@chatSideOpen": {
     "description": "Button on the card of a task: opens the chat in which it was done"
@@ -5587,6 +5626,15 @@
   },
   "chatFailCreditUnnamed": "There is no credit left at the AI provider",
   "chatFailCreditMore": "Add credit there, or choose a model that is free or from another account.",
+  "chatFailCreditUntil": "Add credit there, choose another model, or wait until {time}.",
+  "@chatFailCreditUntil": {
+    "description": "Below chatFailCredit, when the AI provider says when the account can be used again. time is such as “18:40”, “Monday, 18:40” or “12 Mar, 9:00”",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "chatOpenBilling": "Open billing",
   "@chatOpenBilling": {
     "description": "Button: opens the page of the AI provider where one pays"
@@ -5607,6 +5655,15 @@
   "chatFailLimitMore": "This passes by itself after some time.",
   "@chatFailLimitMore": {
     "description": "Below chatFailLimit"
+  },
+  "chatFailLimitUntil": "It lasts until {time}. It can end earlier, so you can try again at any time.",
+  "@chatFailLimitUntil": {
+    "description": "Below chatFailLimit, when the AI provider says when its limit ends. time is such as “18:40”, “Monday, 18:40” or “12 Mar, 9:00”",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   },
   "chatFailBusy": "{provider} is overloaded",
   "@chatFailBusy": {
@@ -10733,6 +10790,15 @@
       }
     }
   },
+  "pickModelNoAnswer": "{company} didn’t answer. This list of its models can be old.",
+  "@pickModelNoAnswer": {
+    "description": "Above or below the models of an AI provider, when the user’s computer asked it for its models and got no answer. company is an AI provider or a server of the user, such as “OpenAI” or “Ollama”",
+    "placeholders": {
+      "company": {
+        "type": "String"
+      }
+    }
+  },
   "pickModelAbout": "About {model}",
   "@pickModelAbout": {
     "description": "Label of a button that shows the facts about a model",
@@ -10811,6 +10877,32 @@
   "pickModelInPlan": "Part of your plan",
   "@pickModelInPlan": {
     "description": "Fact about a model, below “Price”: a plan such as that of ChatGPT pays for it"
+  },
+  "pickModelTrains": "Trains on your chats",
+  "@pickModelTrains": {
+    "description": "Warning in the row of a model: its company uses what people write to train its models"
+  },
+  "pickModelTrainsAsk": "Let {model} train on your chats?",
+  "@pickModelTrainsAsk": {
+    "description": "Title of the question before such a model is used. Below it stands pickModelTrainsText",
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "pickModelTrainsText": "The company behind {model} may keep what you write here and train its models on it. That includes what your agents read for you, such as mails, messages and photos.",
+  "@pickModelTrainsText": {
+    "description": "model is the name of a model that is cheap or free for this reason",
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "pickModelTrainsUse": "Use it",
+  "@pickModelTrainsUse": {
+    "description": "Button that answers pickModelTrainsAsk with yes"
   },
   "pickModelFree": "Free",
   "@pickModelFree": {
@@ -14183,6 +14275,33 @@
       }
     }
   },
+  "settingsStorageVersions": "Earlier versions of files",
+  "@settingsStorageVersions": {
+    "description": "Title of a list: what files said before an agent changed them"
+  },
+  "settingsStorageVersionsNote": "What a file said before an agent changed it. It stays here for up to 30 days. Nothing is kept of files that commands in the terminal change.",
+  "settingsStorageAsUntil": "As it was until {date}",
+  "@settingsStorageAsUntil": {
+    "description": "Under the name of a file, of which this is an earlier version. date such as: yesterday, 14:02 or: Mar 4, 14:02",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsStorageVersionTitle": "Restore the earlier version?",
+  "settingsStorageVersionText": "{name} will be as it was until {date}. What it says now stays here too, so you can go back to it.",
+  "@settingsStorageVersionText": {
+    "description": "name is a file. date such as: yesterday, 14:02 or: Mar 4, 14:02",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "settingsStorageMoved": "Moved from version 1",
   "@settingsStorageMoved": {
     "description": "Row and title: what was moved from the old version of the app into this one"
@@ -14204,7 +14323,7 @@
     "description": "Button: a verb. Deletes everything in the trash for good"
   },
   "settingsStorageEmptyTrashTitle": "Empty the trash?",
-  "settingsStorageEmptyTrashText": "Everything in it is deleted for good. This frees {size}.",
+  "settingsStorageEmptyTrashText": "Everything in it is deleted for good, and so are the earlier versions of files. This frees {size}.",
   "@settingsStorageEmptyTrashText": {
     "description": "size such as 3 MB",
     "placeholders": {
