@@ -87,6 +87,22 @@ const List<String> longQuotaWindows = [
   'reached your session usage limit',
 ];
 
+/// What only counts for an account as a whole.
+const List<String> accountLimits = [
+  ...longQuotaWindows,
+  'usage limit',
+  '5-hour limit',
+  '5 hour limit',
+  // OpenRouter, for everything that costs nothing.
+  'free-models-per-',
+];
+
+/// The plans of ChatGPT and of OpenCode.
+const Set<String> accountLimitCodes = {
+  'usage_limit_reached',
+  'gousagelimiterror',
+};
+
 const List<String> accountWalls = [
   ...billing,
   ...longQuotaWindows,

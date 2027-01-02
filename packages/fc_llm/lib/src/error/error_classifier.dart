@@ -3,17 +3,19 @@ import 'package:fc_core/fc_core.dart';
 import '../http/safe_text.dart';
 import '../model/error.dart';
 import 'error_patterns.dart' as words;
+import 'limit_scope.dart';
 import 'provider_error.dart';
 import 'retry_after.dart';
 import 'size_patterns.dart' as sizes;
 
 /// Turns a refusal into an exception that is safe to show. [isSignIn] when it
-/// was a sign-in that was refused, not a key.
+/// was a sign-in that was refused, not a key. [model] is the one that was asked.
 LlmException describeProviderError(
   ProviderError error, {
   required DateTime now,
   Iterable<String> secrets = const [],
   bool isSignIn = false,
+  String? model,
 }) {
   final failure = switch (classifyProviderError(error)) {
     // Nobody chose the permissions of a sign-in; a new one brings them all.
@@ -28,6 +30,9 @@ LlmException describeProviderError(
     status: error.status,
     code: code.isEmpty ? null : safeText(code, secrets: secrets, limit: 80),
     retryAfter: retryAfterOf(error, now),
+    limitScope: failure == LlmFailure.rateLimit
+        ? limitScopeOf(error, model: model)
+        : null,
   );
 }
 

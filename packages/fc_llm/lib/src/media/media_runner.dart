@@ -60,7 +60,7 @@ final class MediaRunner {
       final credential = queue.first;
       try {
         final json = await _once(provider, model, request, credential, cancel);
-        _core.pool.succeeded(provider, credential);
+        _core.pool.succeeded(provider, credential, model: model.model);
         return json;
       } on LlmException catch (error) {
         if (error.isCancelled) rethrow;
@@ -97,15 +97,7 @@ final class MediaRunner {
     LlmException error,
     ProviderConfig provider,
     ModelRef model,
-  ) => LlmException(
-    error.failure,
-    error.message,
-    provider: provider.id,
-    model: model.model,
-    status: error.status,
-    code: error.code,
-    retryAfter: error.retryAfter,
-  );
+  ) => error.copyWith(provider: provider.id, model: model.model);
 
   Future<JsonMap> _once(
     ProviderConfig provider,

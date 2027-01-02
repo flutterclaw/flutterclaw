@@ -62,7 +62,7 @@ final class LiveChoice {
         model: model.model,
       ));
 
-  void worked() => _core.pool.succeeded(provider, key);
+  void worked() => _core.pool.succeeded(provider, key, model: model.model);
 
   /// Changes what [error] is about. False when nothing is left to change. In
   /// the middle of a call the model stays, because another one would be another

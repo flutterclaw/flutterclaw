@@ -39,6 +39,15 @@ enum LlmFailure {
   unknown,
 }
 
+/// What a limit counts for.
+enum LimitScope {
+  /// The model that was asked. The same key can still use the others.
+  model,
+
+  /// Everything that the account asks for, as the hours of a plan do.
+  account,
+}
+
 /// A model call that failed for good, after retries and fallbacks.
 @immutable
 final class LlmException implements Exception {
@@ -50,6 +59,7 @@ final class LlmException implements Exception {
     this.status,
     this.code,
     this.retryAfter,
+    this.limitScope,
     this.partialText = '',
   });
 
@@ -70,11 +80,31 @@ final class LlmException implements Exception {
   /// When the provider said it can be tried again.
   final Duration? retryAfter;
 
+  /// Null when the provider does not say, and for what is no limit.
+  final LimitScope? limitScope;
+
   /// Text already streamed to the user before the failure. The runtime keeps
   /// it instead of silently starting over.
   final String partialText;
 
   bool get isCancelled => failure == LlmFailure.cancelled;
+
+  LlmException copyWith({
+    String? provider,
+    String? model,
+    Duration? retryAfter,
+    String? partialText,
+  }) => LlmException(
+    failure,
+    message,
+    provider: provider ?? this.provider,
+    model: model ?? this.model,
+    status: status,
+    code: code,
+    retryAfter: retryAfter ?? this.retryAfter,
+    limitScope: limitScope,
+    partialText: partialText ?? this.partialText,
+  );
 
   @override
   String toString() =>

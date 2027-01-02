@@ -113,7 +113,8 @@ abstract interface class LlmBackend
   LlmProblem? problemOf(String providerId);
 
   /// The credentials of a provider that are not used for a while after a
-  /// failure, by their id.
+  /// failure, by their id. One that has only reached the limit of a model is not
+  /// among them.
   Map<String, CredentialRest> restsOf(String providerId);
 
   /// Forgets cooldowns and problems, after the user changed something.

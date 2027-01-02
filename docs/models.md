@@ -236,6 +236,9 @@ order, or **Never**. On the page **Model** of an agent you decide it for that ag
 The app tries a model up to three times after a passing error, then takes the next. Offline, it waits for the
 network: two minutes while you watch, ten in the background.
 
+Many companies count their limits for each model. When the free requests of one are used up for today, choose another model of
+the same account: it may still answer.
+
 ## Cost
 
 FlutterClaw is free. Your AI provider charges for what agents read and write. Every step sends the

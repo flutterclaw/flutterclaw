@@ -184,15 +184,8 @@ final class LiveCall implements LiveSession {
     _sendWaiting();
   }
 
-  LlmException _named(LlmException error) => LlmException(
-    error.failure,
-    error.message,
-    provider: _choice.provider.id,
-    model: model.model,
-    status: error.status,
-    code: error.code,
-    retryAfter: error.retryAfter,
-  );
+  LlmException _named(LlmException error) =>
+      error.copyWith(provider: _choice.provider.id, model: model.model);
 
   // Losing the connection.
 

@@ -167,6 +167,12 @@ such as Tailscale) first loads the model and reads the chat, so it has 15 minute
 without a byte it gets one small `GET`, and when it cannot be reached any more, the request ends. After the 15 minutes the same
 server is not asked again.
 
+A key that was refused or has reached a limit rests (`CredentialPool`) for as long as the provider says, and otherwise for some
+minutes. Providers count most limits for each model, so only the model that was asked rests and a smaller one of the same key still
+answers. The whole key rests when the refusal says that the limit is one of the account, such as the hours of a plan or the free
+requests of OpenRouter, and when one of more than an hour is not explained. Google names a wait of some seconds also when the requests
+of a day are used up: the id in its details tells, and they are back at 08:00 UTC.
+
 A key of OpenAI can be restricted. When it lacks only the Responses API (`Missing scopes: api.responses.write`), the same
 request goes out over chat completions, and `RouteMemory` keeps that for the key until the app starts again. A key that lacks
 more is `keyRestricted`: it is right, so nobody is told to look for a typing error.

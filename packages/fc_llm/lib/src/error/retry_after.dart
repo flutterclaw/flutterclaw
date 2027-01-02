@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:fc_core/fc_core.dart';
 
+import 'limit_scope.dart';
 import 'provider_error.dart';
 
 /// When the provider says a refused request can be repeated, or null.
@@ -9,6 +10,9 @@ import 'provider_error.dart';
 /// Structured fields win over the header, which wins over prose: aggregators
 /// send a generic header next to the exact reset time.
 Duration? retryAfterOf(ProviderError error, DateTime now) {
+  if (googleQuotas(error).any((id) => id.contains('PerDay'))) {
+    return _untilGoogleCountsAnew(now);
+  }
   final payloads = [error.error, error.body, error.metadata];
   for (final payload in payloads) {
     final seconds = payload.number('resets_in_seconds');
@@ -29,7 +33,7 @@ Duration? retryAfterOf(ProviderError error, DateTime now) {
     final at = _moment(reset);
     if (at != null) return _positive(at.difference(now));
   }
-  // google.rpc.RetryInfo and QuotaFailure.
+  // google.rpc.RetryInfo and ErrorInfo.
   for (final detail in error.error.objects('details')) {
     final delay =
         detail.text('retryDelay') ??
@@ -38,6 +42,15 @@ Duration? retryAfterOf(ProviderError error, DateTime now) {
     if (parsed != null) return _positive(parsed);
   }
   return retryAfterInText(error.message);
+}
+
+/// The requests of a day are counted anew from midnight in California. That is
+/// 08:00 UTC, and in summer an hour earlier, when this is an hour late.
+Duration _untilGoogleCountsAnew(DateTime now) {
+  final utc = now.toUtc();
+  final today = DateTime.utc(utc.year, utc.month, utc.day, 8);
+  final next = utc.isBefore(today) ? today : today.add(const Duration(days: 1));
+  return next.difference(utc);
 }
 
 Duration? _header(Map<String, String> headers, DateTime now) {

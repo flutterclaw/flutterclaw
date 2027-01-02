@@ -170,7 +170,12 @@ final class Generation {
     LlmException? missing;
     for (;;) {
       await _awaitConnection(provider);
-      final choice = await _choose(provider, tried, isLastModel: isLastModel);
+      final choice = await _choose(
+        provider,
+        ref.model,
+        tried,
+        isLastModel: isLastModel,
+      );
       var credential = choice.credential;
       progress.attempts++;
       RouteCall? call;
@@ -186,7 +191,7 @@ final class Generation {
         }
         call = _call(ref, provider, credential);
         final completed = await _core.runner.run(call, _emit, _cancel);
-        _core.pool.succeeded(provider, credential);
+        _core.pool.succeeded(provider, credential, model: ref.model);
         return completed;
       } on LlmException catch (caught) {
         error = caught;
@@ -198,6 +203,7 @@ final class Generation {
         spent: _core.clock.now().difference(started),
         waited: _core.clock.elapsed() - asked,
         provider: provider,
+        model: ref.model,
         credential: credential,
         hasOtherModel: !isLastModel,
         hasOtherCredential: !choice.isLast,
@@ -261,12 +267,14 @@ final class Generation {
 
   Future<UseCredential> _choose(
     ProviderConfig provider,
+    String model,
     Set<String> tried, {
     required bool isLastModel,
   }) async {
     final choice = await _cancel.race(
       _core.pool.pick(
         provider,
+        model: model,
         needsNone: provider.isLocal || provider.isCustom,
         exclude: tried,
       ),
@@ -342,6 +350,7 @@ final class Generation {
     required Duration spent,
     required Duration waited,
     required ProviderConfig provider,
+    required String model,
     required Credential? credential,
     required bool hasOtherModel,
     required bool hasOtherCredential,
@@ -403,7 +412,7 @@ final class Generation {
     };
     if (isAboutAccount &&
         (recovery is SwitchCredential || recovery is NextModel)) {
-      await _core.pool.failed(provider, credential, error);
+      await _core.pool.failed(provider, credential, error, model: model);
       if (error.failure == LlmFailure.keyRestricted && credential != null) {
         _core.memory.forgetChat(credential);
       }
@@ -456,14 +465,9 @@ final class Generation {
     );
   }
 
-  LlmException _describe(LlmException error, ModelRef ref) => LlmException(
-    error.failure,
-    error.message,
+  LlmException _describe(LlmException error, ModelRef ref) => error.copyWith(
     provider: error.provider ?? ref.provider,
     model: error.model ?? ref.model,
-    status: error.status,
-    code: error.code,
-    retryAfter: error.retryAfter,
     partialText: shownText,
   );
 }

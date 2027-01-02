@@ -178,6 +178,7 @@ final class AttemptRunner {
       now: _clock.now(),
       secrets: secrets,
       isSignIn: call.isSignIn,
+      model: call.modelId,
     );
   }
 

@@ -42,4 +42,9 @@ abstract interface class StreamDecoder {
 
 /// The exception for an error object that arrived inside a stream.
 LlmException streamError(ProviderError error, RouteCall call) =>
-    describeProviderError(error, now: call.clock.now(), secrets: call.secrets);
+    describeProviderError(
+      error,
+      now: call.clock.now(),
+      secrets: call.secrets,
+      model: call.modelId,
+    );
