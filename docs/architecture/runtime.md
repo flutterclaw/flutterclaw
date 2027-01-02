@@ -1006,8 +1006,16 @@ answer to that report is its result; what the agent says in between is delivered
 ends in another way takes its helpers along.
 
 Each run has a conversation of its own, so its prompt says when the last one was and how it ended, and has what the last ten
-told: their answers, and what they sent with `notify` or `send_message`, the latest first and about 4,000 characters in all. A
-task such as "a word that you never sent before" needs it. It is [data and not a task](security.md#what-a-routine-sends-after-text-of-others). A routine of
+told: their answers, and what they sent with `notify` or `send_message`, the latest first and about 8,000 characters in all. A
+task such as "a word that you never sent before" needs it. Of the latest there are up to 6,000 characters, taken from its chat. Each
+one before that has 700, made of the beginning of every line, so that the headings of a list are all there. A small model gets
+4,000 in all, and 700 also of the latest. However many silent runs came in between, and for longer than the 90 days that runs are
+kept: a run that has told something is marked (`cron_runs.told`), and the last ten of them stay.
+
+An answer that did not reach its messenger is not told. The prompt says at it that the user has not got it and may hear it again,
+that nobody knows whether it arrived, or that it is still on its way, as it is at that moment. What goes to the app counts as told.
+
+All of it is [data and not a task](security.md#what-a-routine-sends-after-text-of-others). A routine of
 version 1 begins with the conversation it had there, which `meta` remembers (`cron.before.<id>`) until ten runs have followed.
 Each prompt also says what a run cannot change once it has read text of others, and that notes belong in a file.
 When the task names tools of version 1, the prompt says what they are called now, and so does the answer to a call of one.

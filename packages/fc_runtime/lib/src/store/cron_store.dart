@@ -186,10 +186,19 @@ VALUES (?, ?, ?, ?, ?, 'running', ?, ?)''',
     String? summary,
     String? error,
     bool isUnread = false,
+    bool hasTold = false,
   }) => _db.run(
     'UPDATE cron_runs SET status = ?, ended_at = ?, summary = ?, error = ?, '
-    'unread = ? WHERE id = ?',
-    [status, now.epochSeconds, summary, error, if (isUnread) 1 else 0, id],
+    'unread = ?, told = ? WHERE id = ?',
+    [
+      status,
+      now.epochSeconds,
+      summary,
+      error,
+      if (isUnread) 1 else 0,
+      if (hasTold) 1 else 0,
+      id,
+    ],
   );
 
   /// Failures of [jobId] that nobody has read stop counting: a later run says
@@ -235,6 +244,16 @@ VALUES (?, ?, ?, ?, ?, 'running', ?, ?)''',
       cronRunFromRow(row),
   ];
 
+  /// The last runs of [jobId] that have told somebody something, the latest first.
+  List<CronRun> toldRuns(String jobId, {required int limit}) => [
+    for (final row in _db.select(
+      'SELECT * FROM cron_runs WHERE job_id = ? AND told = 1 '
+      'ORDER BY scheduled_for DESC, started_at DESC LIMIT ?',
+      [jobId, limit],
+    ))
+      cronRunFromRow(row),
+  ];
+
   /// When runs of [jobId] began by themselves after [since], oldest first. Those
   /// that were left out do not count.
   List<DateTime> startsSince(String jobId, DateTime since) => [
@@ -273,8 +292,13 @@ VALUES (?, ?, ?, ?, ?, 'running', ?, ?)''',
       cronRunFromRow(row),
   ];
 
+  /// Keeps the last ten of each job that have told something, however old they
+  /// are: the next run needs them, see `EarlierRuns`.
   int prune({required DateTime before}) => _db.run(
-    "DELETE FROM cron_runs WHERE status <> 'running' AND scheduled_for < ?",
+    "DELETE FROM cron_runs WHERE status <> 'running' AND scheduled_for < ? "
+    'AND (told = 0 OR scheduled_for < (SELECT newer.scheduled_for '
+    'FROM cron_runs AS newer WHERE newer.job_id = cron_runs.job_id '
+    'AND newer.told = 1 ORDER BY newer.scheduled_for DESC LIMIT 1 OFFSET 9))',
     [before.epochSeconds],
   );
 }

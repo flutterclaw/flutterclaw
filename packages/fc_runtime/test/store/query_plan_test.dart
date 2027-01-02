@@ -116,6 +116,7 @@ void main() {
       ..of('a')
       ..ofSession('a');
     store.attachments.referencedHashes;
+    store.cron.toldRuns('job', limit: 10);
     store.sessions.delete('a');
     store.prune(now);
 
@@ -126,6 +127,13 @@ void main() {
         if (steps.any(_readsAll)) sql: steps,
     };
     expect(slow, isEmpty);
+    // Silent runs are many, and nobody has to read them for the others.
+    expect(
+      plans.entries
+          .singleWhere((e) => e.key.contains('told = 1 ORDER BY scheduled'))
+          .value,
+      contains(contains('cron_runs_told (job_id=?')),
+    );
     // The end of a turn reads its rows, not those of the whole conversation.
     expect(
       plans.entries

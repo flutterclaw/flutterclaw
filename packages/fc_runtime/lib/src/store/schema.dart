@@ -4,7 +4,9 @@
 ///
 /// Where a column means the same as in the `state.db` of Hermes, it has the
 /// same name.
-const List<List<String>> migrations = [_v1, _v2, _v3, _v4, _v5, _v6, _v7];
+const List<List<String>> migrations = [
+  _v1, _v2, _v3, _v4, _v5, _v6, _v7, _v8, //
+];
 
 const List<String> _v1 = [
   '''
@@ -507,4 +509,14 @@ CREATE TABLE chat_reminders (
   is_silent INTEGER NOT NULL DEFAULT 0,
   created_at REAL NOT NULL
 )''',
+];
+
+/// Runs of routines that have told somebody something, so that the next one
+/// finds them behind any number of silent ones. What a run of before this has
+/// told with a tool is known only to its chat.
+const List<String> _v8 = [
+  'ALTER TABLE cron_runs ADD COLUMN told INTEGER NOT NULL DEFAULT 0',
+  "UPDATE cron_runs SET told = 1 WHERE status = 'ok' AND summary IS NOT NULL",
+  'CREATE INDEX cron_runs_told ON cron_runs(job_id, scheduled_for DESC) '
+      'WHERE told = 1',
 ];

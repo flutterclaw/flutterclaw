@@ -967,6 +967,77 @@ void main() {
       expect(paused.state, CronJobState.paused);
     });
 
+    test('a database of before the mark knows which answers were told', () {
+      final old = sqlite3.open('${home.path}/state.db');
+      for (final statement in migrations.take(7).expand((step) => step)) {
+        old.execute(statement);
+      }
+      old
+        ..execute('PRAGMA user_version = 7')
+        ..execute(
+          'INSERT INTO cron_jobs (id, profile_name, name, prompt, schedule, '
+          "created_at) VALUES ('job', 'default', 'News', 'Look', "
+          "'{\"kind\":\"interval\",\"minutes\":60}', 1000)",
+        );
+      for (final (id, status, summary) in const [
+        ('told', 'ok', 'News'),
+        ('silent', 'silent', 'Nothing'),
+        ('failed', 'error', null),
+      ]) {
+        old.execute(
+          'INSERT INTO cron_runs (id, job_id, request_id, scheduled_for, '
+          "status, summary) VALUES (?1, 'job', ?1, 1000, ?2, ?3)",
+          [id, status, summary],
+        );
+      }
+      old.close();
+
+      final opened = StateStore.open(home.path);
+      addTearDown(opened.close);
+      List<String> ids(List<CronRun> runs) => [for (final run in runs) run.id];
+      expect(ids(opened.cron.toldRuns('job', limit: 9)), ['told']);
+      opened.prune(_t0);
+      expect(ids(opened.cron.runs('job')), ['told']);
+    });
+
+    test('of the runs that told something the last ten are kept', () {
+      final store = StateStore.memory();
+      addTearDown(store.close);
+      for (final job in const ['a', 'b']) {
+        store.execute(
+          'INSERT INTO cron_jobs (id, profile_name, name, prompt, schedule, '
+          "created_at) VALUES ('$job', 'default', 'News', 'Look', "
+          "'{\"kind\":\"interval\",\"minutes\":60}', 1000)",
+        );
+      }
+      for (var i = 0; i < 13; i++) {
+        store.cron
+          ..beginRun(
+            id: 'a$i',
+            jobId: 'a',
+            requestId: '$i',
+            scheduledFor: _t0.subtract(Duration(days: 200 - i)),
+            now: _t0,
+          )
+          ..endRun('a$i', status: 'ok', now: _t0, hasTold: true);
+      }
+      store.cron
+        ..beginRun(
+          id: 'b',
+          jobId: 'b',
+          requestId: 'b',
+          scheduledFor: _t0.subtract(const Duration(days: 200)),
+          now: _t0,
+        )
+        ..endRun('b', status: 'ok', now: _t0, hasTold: true);
+      store.prune(_t0);
+      expect(
+        [for (final run in store.cron.runs('a')) run.id],
+        [for (var i = 12; i > 2; i--) 'a$i'],
+      );
+      expect(store.cron.runs('b'), hasLength(1));
+    });
+
     test('a database of before reminders in chats gets a place for them', () {
       final old = sqlite3.open('${home.path}/state.db');
       for (final statement in migrations.take(6).expand((step) => step)) {

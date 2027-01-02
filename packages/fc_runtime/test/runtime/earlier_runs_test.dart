@@ -72,7 +72,7 @@ void main() {
     expect(told(), contains('News 11.'));
     expect(told(), isNot(contains('News 0.')));
     expect('</earlier_runs>'.allMatches(told()), hasLength(1));
-    expect(told().length, lessThan(6500));
+    expect(told().length, lessThan(10500));
   });
 
   test('words of strangers stay strange in the next run', () async {
@@ -336,6 +336,24 @@ void main() {
         ..calls('web_extract', asked.first.$2)
         ..says('ok');
       await run();
+      expect(isRefused(answers().single), isTrue);
+    });
+
+    test('nor after many silent runs, when it is still shown', () async {
+      phone.model
+        ..calls('read_page')
+        ..calls('write_file', note)
+        ..says('The tent is cheap.');
+      await run();
+      for (var i = 0; i < 12; i++) {
+        phone.model.says('[SILENT]');
+        await run();
+      }
+      phone.model
+        ..calls('web_extract', asked.first.$2)
+        ..says('ok');
+      await run();
+      expect(told(), contains('The tent is cheap.'));
       expect(isRefused(answers().single), isTrue);
     });
 

@@ -779,8 +779,8 @@ or below the same folder. The rest of the site can belong to somebody else, as w
 pages are noted for each routine, because soon their site stands in everything a run begins with.
 
 All other addresses of its own stay open until it reads text of others itself. An address or a person that stands only in what was
-told was given by nobody. Two things are not covered: what a run before the last ten has written, and files that a command or
-another conversation of the agent has written.
+told was given by nobody. Two things are not covered: what a run has written that is neither among the last ten nor among those
+whose words are shown, and files that a command or another conversation of the agent has written.
 
 What the agent [writes down before a summary](runtime.md#before-a-summary) is saved without a question. Where
 text of strangers is in the conversation, the model that decides about it therefore gets only the messages of the

@@ -10,6 +10,7 @@ import 'cron_outcome.dart';
 import 'cron_progress.dart';
 import 'cron_result.dart';
 import 'cron_trouble.dart';
+import 'earlier_runs.dart';
 
 /// How long to wait for more after something happened: a file is written in
 /// several steps, and people send several messages for one thought.
@@ -85,6 +86,7 @@ CronJob planWaiting(Kernel kernel, CronJob job) {
         summary: summary.isEmpty ? null : summary,
         error: result.error,
         isUnread: result.isFailure || result.isCutOff || isForApp,
+        hasTold: EarlierRuns.hasTold(kernel, run, result.status),
       )
       ..setFailureStreak(job.id, settled.streak);
     if (settled.isRetry) kernel.store.cronEvents.giveBack(run.id);
