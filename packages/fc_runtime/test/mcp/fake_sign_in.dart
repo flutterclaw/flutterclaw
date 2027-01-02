@@ -32,6 +32,9 @@ final class FakeSignIn {
   bool describesResource = true;
   bool refusesExtras = false;
 
+  /// What it answers at some paths instead, without a document.
+  Map<String, int> failures = {};
+
   /// Answers the next request for a token with this, when it is set.
   ({int status, JsonMap json})? tokenFailure;
 
@@ -84,6 +87,7 @@ final class FakeSignIn {
       return true;
     }
 
+    if (failures[path] case final status?) return write({}, status);
     if (path == '/mcp') {
       if (request.headers.value('authorization') == 'Bearer ${server.token}') {
         return false;

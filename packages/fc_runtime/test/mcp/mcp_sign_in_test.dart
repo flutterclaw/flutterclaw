@@ -194,6 +194,32 @@ void main() {
         ..metadata = {'authorization_endpoint': null};
       await expectRefused(SignInProblem.notOffered);
     });
+
+    test('for now when its sign-in has an outage', () async {
+      for (final status in [429, 500, 503]) {
+        service.failures = {'/.well-known/oauth-authorization-server': status};
+        await expectRefused(SignInProblem.unreachable);
+      }
+      // Its description names where to sign in, so nothing is known without it.
+      service
+        ..failures = {'/.well-known/oauth-protected-resource/mcp': 503}
+        ..metadata = {'issuer': null};
+      await expectRefused(SignInProblem.unreachable);
+    });
+  });
+
+  test('a description that cannot be read does not end the search', () async {
+    for (final status in [403, 503]) {
+      service.failures = {'/.well-known/oauth-protected-resource/mcp': status};
+      final started = await fixture.mcp.startSignIn(notes());
+      fixture.mcp.cancelSignIn(started.id);
+    }
+    service.metadata = {'token_endpoint': null};
+    service.failures = {'/.well-known/oauth-protected-resource/mcp': 403};
+    await expectLater(
+      fixture.mcp.startSignIn(notes()),
+      refusedAs(SignInProblem.notOffered),
+    );
   });
 
   test('a server from before descriptions works too', () async {

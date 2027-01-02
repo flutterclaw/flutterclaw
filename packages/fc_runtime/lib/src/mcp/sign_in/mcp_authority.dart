@@ -74,6 +74,10 @@ final class McpAuthority {
       : _withoutEnd(name) == _withoutEnd(issuer) || name == _otherNames[issuer];
 }
 
+/// What was found at some addresses. [hadOutage] is true when there is nothing,
+/// but one of them has a problem of its own.
+typedef _Found = ({JsonMap? json, bool hadOutage});
+
 /// Finds the [McpAuthority] of a server, as the MCP specification says: the
 /// server names it in its own description (RFC 9728), and it describes itself
 /// (RFC 8414 or OpenID Connect).
@@ -88,7 +92,8 @@ final class McpDiscovery {
   /// Throws a refusal with a [SignInProblem].
   Future<McpAuthority> of(Uri server, CancelToken cancel) async {
     final challenge = await _challengeOf(server, cancel);
-    final about = await _describedBy(server, challenge.metadata, cancel);
+    final described = await _describedBy(server, challenge.metadata, cancel);
+    final about = described.json;
     final resource = about?.text('resource');
     if (resource != null && !_covers(resource, server)) {
       throw SignInProblem.refused.refusal(
@@ -102,10 +107,16 @@ final class McpDiscovery {
         'The server names no address for the sign-in that can be used.',
       );
     }
-    final metadata = await _metadataOf(issuer, server, cancel);
+    final found = await _metadataOf(issuer, server, cancel);
+    final metadata = found.json;
     final authorize = _endpoint(metadata, 'authorization_endpoint', server);
     final token = _endpoint(metadata, 'token_endpoint', server);
     if (metadata == null || authorize == null || token == null) {
+      if (described.hadOutage || found.hadOutage) {
+        throw SignInProblem.unreachable.refusal(
+          'The sign-in of the service has a problem at the moment.',
+        );
+      }
       throw SignInProblem.notOffered.refusal(
         'The server offers no sign-in to apps.',
       );
@@ -178,7 +189,7 @@ final class McpDiscovery {
     return McpChallenge.parse(header);
   }
 
-  Future<JsonMap?> _describedBy(
+  Future<_Found> _describedBy(
     Uri server,
     Uri? named,
     CancelToken cancel,
@@ -186,34 +197,35 @@ final class McpDiscovery {
     final path = _withoutEnd(server.path);
     final origin = originOfServer(server);
     const known = '/.well-known/oauth-protected-resource';
+    var hadOutage = false;
     for (final url in {
       if (named != null && _isSafe(named, server)) '$named',
       '$origin$known$path',
       '$origin$known',
     }) {
       final found = await _read(Uri.parse(url), server, cancel);
-      if (found != null) return found.json;
+      if (found.json case final json?) return (json: json, hadOutage: false);
+      hadOutage |= found.isOut;
     }
-    return null;
+    return (json: null, hadOutage: hadOutage);
   }
 
-  Future<JsonMap?> _metadataOf(
-    Uri issuer,
-    Uri server,
-    CancelToken cancel,
-  ) async {
+  Future<_Found> _metadataOf(Uri issuer, Uri server, CancelToken cancel) async {
     final origin = originOfServer(issuer);
     final path = _withoutEnd(issuer.path);
     final derived = '$origin/.well-known/oauth-authorization-server$path';
+    var hadOutage = false;
     for (final url in {
       derived,
       '$origin/.well-known/openid-configuration$path',
       '$origin$path/.well-known/openid-configuration',
     }) {
       final found = await _read(Uri.parse(url), server, cancel);
-      final claimed = found?.json.text('issuer');
-      if (found == null || claimed == null) continue;
-      if (_withoutEnd(claimed) == _withoutEnd('$issuer')) return found.json;
+      hadOutage |= found.isOut;
+      final claimed = found.json?.text('issuer');
+      if (claimed == null) continue;
+      final itself = (json: found.json, hadOutage: false);
+      if (_withoutEnd(claimed) == _withoutEnd('$issuer')) return itself;
       // Some services with several sign-ins put only their origin there. The
       // place of the document belongs to that origin, so nobody else wrote it.
       if (path.isNotEmpty &&
@@ -221,18 +233,19 @@ final class McpDiscovery {
           _withoutEnd(Uri.parse(claimed).path).isEmpty &&
           url == derived &&
           '${found.from}' == '${Uri.parse(derived)}') {
-        return found.json;
+        return itself;
       }
       // Otherwise it would send people to the sign-in of somebody else.
       throw SignInProblem.refused.refusal(
         'The sign-in of the server belongs to somebody else.',
       );
     }
-    return null;
+    return (json: null, hadOutage: hadOutage);
   }
 
-  /// Null when there is no such document.
-  Future<({JsonMap json, Uri from})?> _read(
+  /// The document is null when there is none. Services say that with any status,
+  /// so only what is clearly a problem of their own counts as an outage.
+  Future<({JsonMap? json, Uri from, bool isOut})> _read(
     Uri url,
     Uri server,
     CancelToken cancel,
@@ -250,13 +263,18 @@ final class McpDiscovery {
     );
     if (!response.isOk) {
       response.discard();
-      return null;
+      final status = response.status;
+      return (
+        json: null,
+        from: response.url,
+        isOut: status == 429 || status >= 500,
+      );
     }
     final (:bytes, :wasCut) = await _sent(
       () => response.read(maxBytes: _maxBytes, timeout: _timeout),
     );
     final json = tryDecodeJsonObject(utf8.decode(bytes, allowMalformed: true));
-    return wasCut || json == null ? null : (json: json, from: response.url);
+    return (json: wasCut ? null : json, from: response.url, isOut: false);
   }
 
   static Future<T> _sent<T>(Future<T> Function() request) async {
