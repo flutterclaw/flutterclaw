@@ -519,6 +519,24 @@ void main() {
       LlmFailure.formatError,
     ),
     (
+      'Claude, a PDF with a password',
+      400,
+      _claude(
+        'invalid_request_error',
+        'messages.0.content.0.pdf.source.base64.data: The PDF specified is password protected.',
+      ),
+      LlmFailure.formatError,
+    ),
+    (
+      'Claude, a PDF with too many pages',
+      400,
+      _claude(
+        'invalid_request_error',
+        'messages.0.content.0.pdf.source.base64.data: A maximum of 100 PDF pages may be provided.',
+      ),
+      LlmFailure.formatError,
+    ),
+    (
       'anything else',
       400,
       _openAi('messages: roles must alternate'),

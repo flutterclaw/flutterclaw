@@ -21,7 +21,9 @@ int estimateTokens(String text) {
 /// What a provider charges for a picture or a document of ordinary size. The
 /// number of bytes says nothing about it. The text of other files is part of the
 /// message.
-int _mediaTokens(MediaPart part) => part.isPdf
+int _mediaTokens(MediaPart part) => part.refusal != null
+    ? 0
+    : part.isPdf
     ? 6000
     : isSentAsMedia(part)
     ? 1500

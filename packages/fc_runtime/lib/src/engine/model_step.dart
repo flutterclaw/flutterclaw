@@ -13,6 +13,7 @@ import 'compactor.dart';
 import 'history.dart';
 import 'model_call.dart';
 import 'parts.dart';
+import 'refused_files.dart';
 import 'texts.dart';
 import 'thinking/asked_effort.dart';
 import 'turn.dart';
@@ -72,6 +73,7 @@ final class ModelStep {
   final Turn _turn;
   final Compactor _compactor;
   late final AnswerRows _rows = AnswerRows(_turn);
+  late final RefusedFiles _files = RefusedFiles(_turn);
 
   int _continuations = 0;
   int _unreadableAnswers = 0;
@@ -137,6 +139,7 @@ final class ModelStep {
               messages: buildMessages(
                 kernel.store.messages.history(turn.sessionId),
                 info,
+                files: _files.onTrial,
               ),
               cancel: token,
               sessionId: turn.sessionId,
@@ -151,6 +154,7 @@ final class ModelStep {
       turn.lease.unguard(token);
     }
     if (result is! CallCut) turn.isRedirected = false; // It came too late.
+    if (result is CallDone || result.text.isNotEmpty) _files.settle();
     return switch (result) {
       CallCut() => _cut(result),
       CallFailed() => _failed(result),
@@ -194,15 +198,25 @@ final class ModelStep {
       _keepPartial(result);
       throw TurnFailure(result.error);
     }
+    final message = result.error.message;
     switch (failure) {
+      // There was room until the newest files came. No summary makes up for a
+      // PDF with hundreds of pages.
+      case LlmFailure.contextOverflow || LlmFailure.payloadTooLarge
+          when _files.dropTooLarge(onlyNew: true):
       case LlmFailure.payloadTooLarge ||
               LlmFailure.imageTooLarge ||
               LlmFailure.imageCorrupt
           when _omitMedia():
-      case LlmFailure.imageRefused when _omitRefusedPictures():
+      case LlmFailure.imageRefused
+          when _omitRefusedPictures() || _files.leaveOut():
       case LlmFailure.contextOverflow || LlmFailure.payloadTooLarge
           when _compactor.mayTryAgain(turn) &&
               await _compactor.shrink(turn, isForced: true):
+      case LlmFailure.contextOverflow || LlmFailure.payloadTooLarge
+          when _files.dropTooLarge():
+      // Before the state of the provider, which would be lost for nothing.
+      case LlmFailure.formatError when _files.leaveOutNamed(message):
       // A history that is refused once is refused for ever. The state of the
       // provider is all in it that can be left out without a loss for the user.
       case LlmFailure.replayInvalid || LlmFailure.formatError
@@ -210,8 +224,8 @@ final class ModelStep {
       // A refusal in words we do not know. Left in, the pictures would make
       // every later message of the chat fail as well.
       case LlmFailure.formatError
-          when _aboutPictures.hasMatch(result.error.message) &&
-              _omitRefusedPictures():
+          when _aboutPictures.hasMatch(message) && _omitRefusedPictures():
+      case LlmFailure.formatError when _files.leaveOut(onlyNew: true):
         turn.modelCalls--;
         return const StepAgain();
       default:
@@ -244,7 +258,10 @@ final class ModelStep {
 
   bool _omitRefusedPictures() {
     final hadAny = omitRefusedPictures(_turn.kernel.store, _turn.sessionId);
-    if (hadAny) _log.info('The model refused pictures, so they are left out');
+    if (hadAny) {
+      _log.info('The model refused pictures, so they are left out');
+      _files.bringBack();
+    }
     return hadAny;
   }
 
@@ -252,7 +269,10 @@ final class ModelStep {
     if (_hasDroppedReplay) return false;
     _hasDroppedReplay = true;
     final hadAny = dropReplay(_turn.kernel.store, _turn.sessionId);
-    if (hadAny) _log.warning('The state of earlier answers was refused');
+    if (hadAny) {
+      _log.warning('The state of earlier answers was refused');
+      _files.bringBack();
+    }
     return hadAny;
   }
 

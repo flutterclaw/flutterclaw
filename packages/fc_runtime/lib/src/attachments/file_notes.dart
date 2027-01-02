@@ -53,6 +53,7 @@ String shownNameOf(MediaPart file) {
 /// What the model reads in place of a file it cannot take, or that is not sent
 /// any more.
 String unseenNote(MediaPart file) {
+  if (file.refusal case final note?) return note;
   final name = '"${shownNameOf(file)}"';
   if (file.isPdf) {
     return '[$name is not shown to you, because this model does not read PDF '
@@ -65,6 +66,24 @@ String unseenNote(MediaPart file) {
   return file.isAudio
       ? '[You cannot hear $name in this message.]'
       : '[You cannot see $name in this message.]';
+}
+
+/// What the model reads from now on in place of a file its provider refused.
+/// With [canOpenPdf] the agent has a tool that reads it.
+String refusalNote(MediaPart file, {required bool canOpenPdf}) {
+  final name = '"${shownNameOf(file)}"';
+  if (!file.isPdf) {
+    return '[You cannot ${file.isAudio ? 'hear' : 'see'} $name in this '
+        'message, because the AI provider refused it.]';
+  }
+  const why =
+      'because the AI provider refused it. It may be protected with a '
+      'password, damaged or too long.';
+  return canOpenPdf
+      ? '[$name is not shown to you, $why Open it with the tool `pdf`, and ask '
+            'the user for the password if it needs one.]'
+      : '[$name is not shown to you, $why Tell the user that you could not '
+            'read it.]';
 }
 
 /// Like [unseenNote], for a file that nothing else in the conversation tells

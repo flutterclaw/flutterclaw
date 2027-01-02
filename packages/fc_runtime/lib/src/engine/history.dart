@@ -14,7 +14,16 @@ import 'texts.dart';
 /// Whatever the rows look like, the result is well formed: every tool call is
 /// followed by its result, in the order of the calls, no message is empty, and
 /// the first one is the user's.
-List<LlmMessage> buildMessages(List<HistoryRow> rows, ModelInfo model) {
+///
+/// [files] replaces those of the messages with these ids for this request only.
+List<LlmMessage> buildMessages(
+  List<HistoryRow> rows,
+  ModelInfo model, {
+  Map<int, List<MediaPart>> files = const {},
+}) {
+  List<MediaPart> filesOf(HistoryRow? row) => row == null || !row.sendsMedia
+      ? const []
+      : files[row.message.id] ?? row.message.media;
   final results = _ToolResults(rows);
   final messages = <LlmMessage>[];
   for (final (index, row) in rows.indexed) {
@@ -22,7 +31,7 @@ List<LlmMessage> buildMessages(List<HistoryRow> rows, ModelInfo model) {
     if (DisplayKind.notForModel.contains(message.displayKind)) continue;
     switch (message.role) {
       case 'user':
-        final parts = _userParts(row, model);
+        final parts = _userParts(row, filesOf(row), model);
         if (parts.isNotEmpty) messages.add(LlmMessage(LlmRole.user, parts));
       case 'assistant':
         final text = row.modelText;
@@ -38,7 +47,8 @@ List<LlmMessage> buildMessages(List<HistoryRow> rows, ModelInfo model) {
           ),
         );
         for (final call in calls) {
-          messages.add(_resultOf(call, results.take(call.id, index), model));
+          final result = results.take(call.id, index);
+          messages.add(_resultOf(call, result, filesOf(result), model));
         }
       default:
       // Results were placed next to their calls. System rows are for people.
@@ -76,11 +86,13 @@ final class _ToolResults {
   }
 }
 
-LlmMessage _resultOf(ToolCallPart call, HistoryRow? row, ModelInfo model) {
+LlmMessage _resultOf(
+  ToolCallPart call,
+  HistoryRow? row,
+  List<MediaPart> media,
+  ModelInfo model,
+) {
   final text = row?.modelText ?? ToolNote.lost(call.name);
-  final media = row == null || !row.sendsMedia
-      ? const <MediaPart>[]
-      : row.message.media;
   return LlmMessage(LlmRole.tool, [
     ToolResultPart(
       callId: call.id,
@@ -91,32 +103,34 @@ LlmMessage _resultOf(ToolCallPart call, HistoryRow? row, ModelInfo model) {
           [
             if (text.trim().isEmpty) '(no output)' else text,
             for (final part in media)
-              if (!_canRead(model, part)) standaloneNote(part),
+              if (!isSentTo(model, part)) standaloneNote(part),
           ].join('\n\n'),
         ),
         for (final part in media)
-          if (_canRead(model, part)) part,
+          if (isSentTo(model, part)) part,
       ],
     ),
   ]);
 }
 
-List<ContentPart> _userParts(HistoryRow row, ModelInfo model) {
-  final media = row.message.media;
+List<ContentPart> _userParts(
+  HistoryRow row,
+  List<MediaPart> media,
+  ModelInfo model,
+) {
   final seen = [
-    if (row.sendsMedia)
-      for (final part in media)
-        if (_canRead(model, part)) part,
+    for (final part in media)
+      if (isSentTo(model, part)) part,
   ];
-  final text = _userText(row, seen);
+  final text = _userText(row, row.sendsMedia ? media : row.message.media, seen);
   return [...seen, if (text.isNotEmpty) TextPart(text)];
 }
 
-String _userText(HistoryRow row, List<MediaPart> seen) {
+String _userText(HistoryRow row, List<MediaPart> media, List<MediaPart> seen) {
   final isDescribed = describesFiles(row.modelText);
   return [
     if (row.modelText.trim().isNotEmpty) row.modelText,
-    for (final part in row.message.media)
+    for (final part in media)
       if (!seen.contains(part))
         if (!isDescribed)
           standaloneNote(part)
@@ -127,18 +141,21 @@ String _userText(HistoryRow row, List<MediaPart> seen) {
 
 /// What the model reads for a message of the user, with a line about each file
 /// in place of its content.
-String describeUserRow(HistoryRow row) => _userText(row, const []);
+String describeUserRow(HistoryRow row) =>
+    _userText(row, row.message.media, const []);
 
-bool _canRead(ModelInfo model, MediaPart part) =>
-    isSentAsMedia(part) && part.transcript == null && model.reads(part);
+/// Whether [model] gets [part] itself, and not only words about it.
+bool isSentTo(ModelInfo model, MediaPart part) =>
+    _isSent(part) && part.transcript == null && model.reads(part);
+
+bool _isSent(MediaPart part) => isSentAsMedia(part) && part.refusal == null;
 
 /// Replaces the pictures and files the model would get by a line about them.
 /// Returns whether there were any.
 bool omitMedia(StateStore store, String sessionId) {
   final rows = [
     for (final row in store.messages.history(sessionId))
-      if (row.sendsMedia && row.message.media.any(isSentAsMedia))
-        row.message.id,
+      if (row.sendsMedia && row.message.media.any(_isSent)) row.message.id,
   ];
   store.transaction(() => rows.forEach(store.messages.omitMedia));
   return rows.isNotEmpty;

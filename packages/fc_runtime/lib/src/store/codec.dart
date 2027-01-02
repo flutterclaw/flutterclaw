@@ -214,6 +214,7 @@ final class StoreCodec {
     'name': part.name,
     'voice': part.isVoiceNote ? true : null,
     'transcript': part.transcript,
+    'refusal': part.refusal,
   });
 
   MediaPart mediaFromJson(JsonMap json) => MediaPart(
@@ -222,6 +223,7 @@ final class StoreCodec {
     blob: _blob(json),
     isVoiceNote: json.flag('voice'),
     transcript: json.str('transcript'),
+    refusal: json.str('refusal'),
   );
 
   String? encodeMedia(List<MediaPart> media) => media.isEmpty

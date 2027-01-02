@@ -29,6 +29,7 @@ final class MediaPart extends ContentPart {
     this.name,
     this.isVoiceNote = false,
     this.transcript,
+    this.refusal,
   });
 
   final String mimeType;
@@ -44,12 +45,26 @@ final class MediaPart extends ContentPart {
   /// speaks.
   final String? transcript;
 
+  /// What the model reads in place of the file, once its provider has refused
+  /// it. Such a file is not sent again.
+  final String? refusal;
+
   MediaPart withTranscript(String text) => MediaPart(
     mimeType: mimeType,
     blob: blob,
     name: name,
     isVoiceNote: isVoiceNote,
     transcript: text,
+    refusal: refusal,
+  );
+
+  MediaPart withRefusal(String note) => MediaPart(
+    mimeType: mimeType,
+    blob: blob,
+    name: name,
+    isVoiceNote: isVoiceNote,
+    transcript: transcript,
+    refusal: note,
   );
 
   bool get isImage => mimeType.startsWith('image/');
