@@ -31,7 +31,10 @@ final class SkillPackage {
       throw const SkillFormatException('The download is not a valid archive.');
     }
     if (entries.length > _maxArchiveEntries) {
-      throw const SkillFormatException('The archive has too many files.');
+      throw const SkillFormatException(
+        'The archive has too many files.',
+        isTooLarge: true,
+      );
     }
     final root = _commonRoot(entries);
     final skillPath = _locate(entries, root, path, name);
@@ -148,13 +151,17 @@ final class SkillPackage {
         throw SkillFormatException('"$name" is in the archive twice.');
       }
       if (entry.size < 0 || entry.size > maxFileBytes) {
-        throw SkillFormatException('"$name" is larger than 1 MB.');
+        throw SkillFormatException(
+          '"$name" is larger than 1 MB.',
+          isTooLarge: true,
+        );
       }
       total += entry.size;
       selected[name.toLowerCase() == 'skill.md' ? _main : name] = entry;
       if (selected.length > maxFiles || total > maxTotalBytes) {
         throw const SkillFormatException(
           'The skill is larger than $maxFiles files or 5 MB.',
+          isTooLarge: true,
         );
       }
     }

@@ -14,6 +14,7 @@ class Loaded<T> extends StatefulWidget {
     required this.load,
     required this.builder,
     this.about,
+    this.say,
     this.waiting = const FcSkeleton.rows(4),
     super.key,
   }) : isSliver = false;
@@ -23,6 +24,7 @@ class Loaded<T> extends StatefulWidget {
     required this.load,
     required this.builder,
     this.about,
+    this.say,
     this.waiting = const FcSkeleton.rows(6),
     super.key,
   }) : isSliver = true;
@@ -35,6 +37,9 @@ class Loaded<T> extends StatefulWidget {
 
   /// Fetches again when this is another one: an id, a revision.
   final Object? about;
+
+  /// Words a trouble where the general words do not fit.
+  final String Function(Trouble trouble)? say;
 
   final Widget waiting;
   final bool isSliver;
@@ -101,6 +106,7 @@ class _LoadedState<T> extends State<Loaded<T>> {
     final content = switch (_trouble) {
       final trouble? => TroubleView(
         trouble,
+        say: widget.say,
         onRetry: () => setState(() => unawaited(_load())),
       ),
       null when _isLate => widget.waiting,
@@ -115,12 +121,15 @@ class _LoadedState<T> extends State<Loaded<T>> {
 
 /// In place of something that could not be loaded.
 class TroubleView extends StatelessWidget {
-  const TroubleView(this.trouble, {this.onRetry, super.key});
+  const TroubleView(this.trouble, {this.onRetry, this.say, super.key});
 
   final Trouble trouble;
 
   /// Null where trying again is no use.
   final VoidCallback? onRetry;
+
+  /// Words the trouble where the general words do not fit.
+  final String Function(Trouble trouble)? say;
 
   @override
   Widget build(BuildContext context) => Center(
@@ -131,7 +140,7 @@ class TroubleView extends StatelessWidget {
         TroubleKind.timeout => FcIcon.offline,
         _ => FcIcon.warning,
       },
-      title: context.words.trouble(trouble),
+      title: (say ?? context.words.trouble)(trouble),
       text: trouble.detail,
       action: onRetry == null ? null : context.words.appTryAgain,
       onAction: onRetry,

@@ -1,7 +1,7 @@
 import 'package:fc_client/fc_client.dart'
-    show SkillLack, SkillLackKind, Trouble;
+    show SkillLack, SkillLackKind, Trouble, TroubleKind;
 import 'package:fc_design/fc_design.dart';
-import 'package:fc_runtime/fc_runtime.dart' show SkillRevoked;
+import 'package:fc_runtime/fc_runtime.dart' show SkillFault, SkillRevoked;
 import 'package:flutter/widgets.dart';
 
 import '../../../app/look/abilities.dart';
@@ -29,10 +29,21 @@ extension SkillNeedWords on Words {
     },
   };
 
-  /// Why a skill could not be installed.
-  String skillTrouble(Trouble trouble) => trouble.reason == SkillRevoked.name
-      ? agentsSkillRevoked
-      : this.trouble(trouble);
+  /// Why a skill could not be installed, or why none can be looked for.
+  String skillTrouble(Trouble trouble) {
+    if (trouble.reason == SkillRevoked.name) return agentsSkillRevoked;
+    return switch (SkillFault.values.asNameMap()[trouble.reason]) {
+      SkillFault.harmful => agentsSkillHarmful,
+      SkillFault.withheld => agentsSkillWithheld,
+      SkillFault.missing => agentsSkillMissing,
+      SkillFault.unusable => agentsSkillUnusable,
+      SkillFault.tooLarge => agentsSkillTooLarge,
+      SkillFault.nameTaken => agentsSkillOtherTaken,
+      SkillFault.unreachable when trouble.kind == TroubleKind.unreachable =>
+        agentsSkillNoAnswer,
+      _ => this.trouble(trouble),
+    };
+  }
 
   /// [need] in a few words.
   String needed(SkillNeed need) => switch (need.kind) {

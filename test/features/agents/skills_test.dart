@@ -1,5 +1,5 @@
 import 'package:fc_design/fc_design.dart';
-import 'package:fc_runtime/fc_runtime.dart' show SkillRevoked;
+import 'package:fc_runtime/fc_runtime.dart' show SkillFault, SkillRevoked;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/app/services/linux_home.dart';
@@ -556,6 +556,75 @@ void main() {
         find.textContaining('known for harmful skills, so it was not'),
         findsOneWidget,
       );
+    });
+
+    testWidgets('whatever goes wrong is said', (tester) async {
+      await app.pump(tester, at: cover);
+      const wait = Duration(seconds: 34);
+      for (final (fault, text) in [
+        (SkillFault.harmful, 'found this skill to be harmful'),
+        (SkillFault.withheld, 'Perhaps it is still being checked'),
+        (SkillFault.missing, 'This skill is not there any more'),
+        (SkillFault.unusable, 'This skill is damaged or was not made'),
+        (SkillFault.tooLarge, 'This skill is too large'),
+        (SkillFault.nameTaken, 'already a skill with this name'),
+        (SkillFault.busy, 'Try again in 34 s'),
+        (SkillFault.unreachable, 'website with the skills does not answer'),
+      ]) {
+        app.thisPhone.nextTrouble = troubleOf(fault.refusal('x', wait: wait));
+        await tester.tap(find.text('Install').first);
+        await tester.pumpAndSettle();
+        expect(find.textContaining(text), findsOneWidget);
+      }
+      app.thisPhone.nextTrouble = troubleOf(
+        SkillFault.unreachable.refusal('x'),
+        isOnline: false,
+      );
+      await tester.tap(find.text('Install').first);
+      await tester.pumpAndSettle();
+      expect(find.text('This phone is offline.'), findsOneWidget);
+    });
+
+    testWidgets('a list that does not come says so about the website', (
+      tester,
+    ) async {
+      app.thisPhone.nextTrouble = troubleOf(
+        SkillFault.unreachable.refusal('clawhub.ai cannot be reached.'),
+      );
+      await app.pump(tester, at: cover);
+      expect(
+        find.text(
+          'The website with the skills does not answer. Try again later.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('one that came from there is opened, whatever it is called', (
+      tester,
+    ) async {
+      final agents = app.thisPhone.agents;
+      agents.listings = const [
+        SkillListing(
+          reference: '@Ann/travel',
+          name: 'Travel Companion',
+          description: 'Keeps bookings.',
+        ),
+      ];
+      agents.skillsOf['default'] = [
+        ...?agents.skillsOf['default'],
+        const SkillInfo(
+          name: 'travel',
+          description: 'Keeps bookings.',
+          origin: 'hub',
+          reference: '@ann/travel',
+        ),
+      ];
+      await app.pump(tester, at: cover);
+      expect(find.text('Install'), findsNothing);
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      expect(app.opened, const SkillSpot('phone', 'default', 'travel'));
     });
 
     testWidgets('one that calls itself otherwise can be opened', (

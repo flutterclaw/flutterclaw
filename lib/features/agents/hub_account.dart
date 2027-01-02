@@ -10,6 +10,7 @@ import '../../app/parts/step_header.dart';
 import '../../app/services/app_services.dart';
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
+import 'parts/skill_needs.dart';
 
 /// Where ClawHub hands out tokens.
 final Uri hubTokenPage = Uri.https('clawhub.ai', '/settings');
@@ -50,7 +51,7 @@ class _HubAccountState extends ConsumerState<_HubAccount> with Acting {
   Future<void> _signIn() async {
     if (!_isReady || isBusy()) return;
     final token = _token;
-    await act(() async {
+    await act(say: context.words.skillTrouble, () async {
       final isKnown = await _agents.signInToHub(token);
       if (!mounted) return;
       if (isKnown) {

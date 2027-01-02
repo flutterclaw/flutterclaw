@@ -35,6 +35,10 @@ Trouble troubleOf(Object error, {bool isOnline = true}) => switch (error) {
     detail: detail,
     reason: SkillRevoked.name,
   ),
+  final RuntimeRefusal refusal when SkillFault.of(refusal) != null => _ofSkill(
+    refusal,
+    isOnline: isOnline,
+  ),
   final NotText refusal => refused(refusal, TroubleKind.unsupported),
   final RuntimeRefusal refusal => refused(
     refusal,
@@ -89,6 +93,28 @@ Trouble refused(RuntimeRefusal refusal, TroubleKind kind) {
     detail: redactSecrets(refusal.detail ?? refusal.reason.token),
     reason: channel?.fault.name ?? SignInProblem.of(refusal)?.name,
     reasonDetails: channel?.details ?? const [],
+  );
+}
+
+/// Why a skill of somebody else could not be had. The reason is for the pages
+/// that are about skills.
+Trouble _ofSkill(RuntimeRefusal refusal, {required bool isOnline}) {
+  final (:fault, :wait) = SkillFault.of(refusal)!;
+  return Trouble(
+    switch (fault) {
+      SkillFault.missing => TroubleKind.notFound,
+      SkillFault.tooLarge => TroubleKind.tooLarge,
+      SkillFault.busy => TroubleKind.busy,
+      SkillFault.unreachable =>
+        isOnline ? TroubleKind.unreachable : TroubleKind.offline,
+      SkillFault.harmful ||
+      SkillFault.withheld ||
+      SkillFault.unusable ||
+      SkillFault.nameTaken => TroubleKind.refusedByMachine,
+    },
+    detail: redactSecrets(refusal.detail ?? refusal.reason.token),
+    retryAfter: wait,
+    reason: fault.name,
   );
 }
 

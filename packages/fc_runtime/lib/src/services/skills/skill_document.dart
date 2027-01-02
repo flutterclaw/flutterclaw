@@ -8,9 +8,12 @@ import '../shared/threat_scan.dart';
 
 /// A `SKILL.md` that cannot be used, with a sentence that says why.
 final class SkillFormatException implements Exception {
-  const SkillFormatException(this.message);
+  const SkillFormatException(this.message, {this.isTooLarge = false});
 
   final String message;
+
+  /// Nothing else is wrong with it.
+  final bool isTooLarge;
 
   @override
   String toString() => 'SkillFormatException: $message';

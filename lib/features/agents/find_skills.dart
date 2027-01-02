@@ -91,9 +91,15 @@ class _FindSkillsState extends ConsumerState<FindSkills> with Acting {
     }
   }
 
-  SkillInfo? _installed(List<SkillInfo> own, SkillListing listing) =>
-      _got[listing.reference] ??
-      own.where((skill) => skill.name == listing.name).firstOrNull;
+  /// The list has names for people, so a skill is known by where it came from.
+  SkillInfo? _installed(List<SkillInfo> own, SkillListing listing) {
+    final reference = listing.reference.toLowerCase();
+    return _got[listing.reference] ??
+        own
+            .where((skill) => skill.reference?.toLowerCase() == reference)
+            .firstOrNull ??
+        own.where((skill) => skill.name == listing.name).firstOrNull;
+  }
 
   void _open(String skillId) {
     if (!mounted) return;
@@ -152,6 +158,7 @@ class _FindSkillsState extends ConsumerState<FindSkills> with Acting {
               // Old results would look like an answer to the new question.
               key: ValueKey(_query),
               load: () => _home.findSkills(_query),
+              say: words.skillTrouble,
               waiting: const FcSkeleton.rows(8, leading: false),
               builder: (context, found, _) => found.isEmpty
                   ? SliverFillRemaining(
@@ -198,7 +205,7 @@ class _Found extends StatelessWidget {
 
   final SkillListing listing;
 
-  /// The skill of the agent with the same name.
+  /// The skill of the agent that came from there, or has the same name.
   final SkillInfo? installed;
 
   /// It was installed a moment ago, so there is nothing newer, whatever version it

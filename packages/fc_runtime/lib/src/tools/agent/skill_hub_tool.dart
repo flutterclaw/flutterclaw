@@ -3,6 +3,7 @@ import 'package:fc_core/fc_core.dart';
 import '../../api/catalog.dart';
 import '../../api/principal.dart';
 import '../../api/refusal.dart';
+import '../../api/skill_fault.dart';
 import '../../api/tool.dart';
 import '../../kernel/kernel.dart';
 import '../../services/skills/skill_editor.dart';
@@ -123,7 +124,14 @@ final class SkillHubTool extends Tool
           'will be installed.',
         ),
       ]);
-    } on Object {
+    } on Object catch (error) {
+      if (error is RuntimeRefusal &&
+          SkillFault.of(error)?.fault == SkillFault.harmful) {
+        return _card(say, [
+          describe(arguments, say).action,
+          say('ClawHub finds it harmful, so nothing will be installed.'),
+        ]);
+      }
       return _card(say, [
         describe(arguments, say).action,
         say(

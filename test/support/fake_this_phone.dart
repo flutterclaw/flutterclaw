@@ -603,6 +603,7 @@ final class FakePhoneAgents implements PhoneAgents {
       name: namesOfSkills[skill.reference] ?? skill.name,
       description: skill.description,
       origin: 'hub',
+      reference: skill.reference,
       version: skill.version,
     );
     skillsOf[agentId] = [...?skillsOf[agentId], info];

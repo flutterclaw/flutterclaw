@@ -7,6 +7,7 @@ import '../../api/agent.dart';
 import '../../api/catalog.dart';
 import '../../api/event.dart';
 import '../../api/refusal.dart';
+import '../../api/skill_fault.dart';
 import '../../kernel/kernel.dart';
 import '../../kernel/refuse.dart';
 import '../shared/atomic_file.dart';
@@ -78,6 +79,7 @@ final class LocalSkills implements SkillEditor {
       unavailableReason: need == null ? null : tellNeed(need, _kernel.say),
       need: need,
       sourceUrl: skill.record.sourceUrl,
+      reference: skill.record.reference,
       path: skill.directory ?? '',
       files: switch (skill.directory) {
         final directory? => SkillLibrary.filesOf(directory),
@@ -381,7 +383,8 @@ final class LocalSkills implements SkillEditor {
         ),
       );
     } on SkillFormatException catch (error) {
-      throw invalid('reference', error.message);
+      throw (error.isTooLarge ? SkillFault.tooLarge : SkillFault.unusable)
+          .refusal(error.message);
     }
   }
 
@@ -414,10 +417,9 @@ final class LocalSkills implements SkillEditor {
     if (current != null &&
         (current.origin != 'hub' ||
             source != null && source != download.reference.toLowerCase())) {
-      throw invalid(
-        'reference',
+      throw SkillFault.nameTaken.refusal(
         'There is already a skill "$name" that did not come from there. '
-            'Delete it first.',
+        'Delete it first.',
       );
     }
 
@@ -442,11 +444,11 @@ final class LocalSkills implements SkillEditor {
       }
       Directory(p.dirname(directory)).createSync(recursive: true);
       Directory(incoming).renameSync(directory);
-    } on FileSystemException {
-      throw invalid(
-        'reference',
-        'The skill could not be stored: the phone is full, or the skill uses '
-            'a name both for a file and for a folder.',
+    } on FileSystemException catch (error) {
+      if (isOutOfSpace(error)) throw storageRefusal(error, noSpaceLeft);
+      throw SkillFault.unusable.refusal(
+        'The skill could not be stored. Perhaps it uses a name both for a file '
+        'and for a folder.',
       );
     } finally {
       final left = Directory(incoming);

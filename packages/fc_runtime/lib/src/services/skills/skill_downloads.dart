@@ -11,11 +11,13 @@ import '../../api/catalog.dart';
 import '../../api/event.dart';
 import '../../api/host.dart';
 import '../../api/refusal.dart';
+import '../../api/skill_fault.dart';
 import '../../kernel/kernel.dart';
 import '../shared/text.dart';
 import 'revoked_skills.dart';
 import 'skill_http.dart';
 import 'skill_hub_account.dart';
+import 'skill_listing.dart';
 import 'skill_package.dart';
 import 'skill_reference.dart';
 import 'skill_scan.dart';
@@ -71,7 +73,7 @@ final class SkillDownloads {
     );
     return [
       for (final item in [...json.objects('results'), ...json.objects('items')])
-        ?_listing(item, _hub),
+        ?skillListing(item, hub: _hub),
     ].take(limit).toList();
   }
 
@@ -84,55 +86,10 @@ final class SkillDownloads {
     );
     if (const {401, 403}.contains(answer.status)) return false;
     if (answer.status != 200) {
-      throw SkillHttp.problemOf(answer.status, _hub.host);
+      throw SkillHttp.problemOf(answer, _hub.host);
     }
     await account.save(token);
     return true;
-  }
-
-  /// Null for what this app cannot install, so that it is not offered.
-  static SkillListing? _listing(JsonMap item, Uri hub) {
-    final slug = item.text('slug');
-    final install = item.object('install');
-    if (slug == null ||
-        !const {null, 'clawhub', 'skills-sh'}.contains(install?.text('kind'))) {
-      return null;
-    }
-    final handle =
-        item.text('ownerHandle') ??
-        item.object('publisher')?.text('handle') ??
-        item.object('owner')?.text('handle');
-    final SkillReference reference;
-    try {
-      reference = SkillReference.parse(
-        install?.text('reference') ??
-            (handle == null ? slug : '@$handle/$slug'),
-        hub: hub,
-      );
-    } on RuntimeRefusal {
-      return null;
-    }
-    final owner =
-        handle ??
-        switch (reference) {
-          HubSkill(:final owner) => owner,
-          SkillsShSkill(:final owner) || GitHubSkill(:final owner) => owner,
-        };
-    return SkillListing(
-      reference: '$reference',
-      name: shorten(oneLine(item.text('displayName') ?? slug), 80),
-      description: shorten(
-        oneLine(item.text('summary') ?? item.text('description') ?? ''),
-        400,
-      ),
-      author: owner ?? '',
-      version: item.text('version') ?? '',
-      isVerified: item.flag('official'),
-      installCount:
-          item.integer('installCount') ??
-          item.object('stats')?.integer('installs') ??
-          item.object('stats')?.integer('downloads'),
-    );
   }
 
   /// Downloads what [reference] names and checks the archive.
@@ -155,7 +112,7 @@ final class SkillDownloads {
     final query = {'ownerHandle': ?skill.owner};
     final install = await _http.askHub('$base/install', query);
     if (!(install.boolean('ok') ?? true)) {
-      throw downloadFailed(
+      throw SkillFault.withheld.refusal(
         oneLine(install.text('message') ?? 'The hub refuses this skill.'),
       );
     }
@@ -216,7 +173,7 @@ final class SkillDownloads {
     final scan = known.object('clawhubScan');
     final status = scan?.text('status');
     if (!const {'clean', _suspicious}.contains(status)) {
-      throw downloadFailed(
+      throw _faultOf(status).refusal(
         'The hub has not found this skill to be clean'
         '${status == null ? '' : ' (${oneLine(status)})'}.',
       );
@@ -229,7 +186,7 @@ final class SkillDownloads {
         github == null ||
         commit == null ||
         reviewed != null && reviewed != commit) {
-      throw downloadFailed(
+      throw SkillFault.withheld.refusal(
         oneLine(
           install.text('message') ??
               'The hub does not say which files of this skill it has checked.',
@@ -259,7 +216,9 @@ final class SkillDownloads {
   }) async {
     final [owner, repo] = switch (github.str('repo')?.split('/')) {
       [final owner, final repo] => [owner, repo],
-      _ => throw downloadFailed('The hub sent an answer that makes no sense.'),
+      _ => throw SkillFault.unreachable.refusal(
+        'The hub sent an answer that makes no sense.',
+      ),
     };
     final source = await _fromGitHub(
       GitHubSkill(
@@ -284,6 +243,10 @@ final class SkillDownloads {
   }
 
   static const String _suspicious = 'suspicious';
+
+  /// For a verdict that keeps a skill out.
+  static SkillFault _faultOf(String? status) =>
+      status == 'malicious' ? SkillFault.harmful : SkillFault.withheld;
 
   /// What the review of the hub has found. A harmful skill is refused, and so is
   /// one about which the hub has not decided. One that it calls suspicious is
@@ -313,10 +276,14 @@ final class SkillDownloads {
         )) {
       return [SkillFinding.ofHub(security?.text('summary'))];
     }
-    throw downloadFailed(
-      'The hub classifies this skill as unsafe'
-      '${reasons.isEmpty ? '' : ' (${reasons.join(', ')})'}.',
+    final isMalware = reasons.any(
+      (reason) => reason.contains('malware') || reason.contains('malicious'),
     );
+    throw (isMalware ? SkillFault.harmful : _faultOf(security?.text('status')))
+        .refusal(
+          'The hub classifies this skill as unsafe'
+          '${reasons.isEmpty ? '' : ' (${reasons.join(', ')})'}.',
+        );
   }
 
   /// Gets the list of harmful repositories when that of today is not there. This

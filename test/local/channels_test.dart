@@ -228,7 +228,11 @@ void main() {
     // It was taken down meanwhile.
     await expectLater(
       agents.installSkill(test.now.agent.id, found.single),
-      throwsA(isA<Trouble>()),
+      throwsA(
+        isA<Trouble>()
+            .having((trouble) => trouble.kind, 'kind', TroubleKind.notFound)
+            .having((trouble) => trouble.reason, 'reason', 'missing'),
+      ),
     );
   });
 }

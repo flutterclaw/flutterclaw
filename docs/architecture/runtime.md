@@ -927,7 +927,8 @@ was added, changed, turned off or deleted since, the next message tells it once,
 did in the same conversation counts as told. A skill whose tools are away for now is no news. Small models and others than the
 owner in a group hear nothing, because they have no skills. What
 a skill lacks is told as `SkillInfo.need` (another system, Linux, or tools by name), so
-an app can lead there; `unavailableReason` says the same as a sentence.
+an app can lead there; `unavailableReason` says the same as a sentence. Why one from elsewhere could
+not be installed or looked for is a `SkillFault`, so that an app says it in its own words.
 
 The skill `flutterclaw` tells where things are in the app, by the names of its pages (`test/words/app_skill_test.dart`
 compares them with the words of the app), and what to do when something does not work. While it is on, the index tells the

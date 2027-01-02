@@ -115,6 +115,7 @@ final class SkillInfo {
     this.unavailableReason,
     this.need,
     this.sourceUrl,
+    this.reference,
     this.path = '',
     this.files = const [],
     this.useCount = 0,
@@ -145,6 +146,9 @@ final class SkillInfo {
   /// [unavailableReason] is.
   final SkillNeed? need;
   final String? sourceUrl;
+
+  /// What was asked for to install it, as in [SkillListing.reference].
+  final String? reference;
 
   /// Directory of the skill.
   final String path;
