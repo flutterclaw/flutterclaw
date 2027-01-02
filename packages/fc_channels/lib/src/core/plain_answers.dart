@@ -91,6 +91,32 @@ const Map<String, ({Set<String> yes, Set<String> no})> plainWords = {
   ),
 };
 
+/// What people write to make somebody stop, by the language of the app, each
+/// word as it is understood when it stands alone. None of them also says no:
+/// that only refuses what was asked.
+const Map<String, Set<String>> stopWords = {
+  'ar': {'توقف', 'توقفي', 'قف'},
+  'cs': {'stop', 'zastav', 'přestaň'},
+  'de': {'stop', 'stopp', 'halt', 'anhalten', 'aufhören'},
+  'en': {'stop'},
+  'es': {'para', 'detente', 'alto'},
+  'fr': {'stop', 'arrête', 'arrete', 'arrêtez'},
+  'hi': {'रुको', 'रुकिए', 'रुक जाओ', 'ruko'},
+  'id': {'berhenti', 'hentikan', 'setop'},
+  'it': {'stop', 'fermati', 'ferma'},
+  'ja': {'止まって', '止めて', 'やめて', 'ストップ', '停止'},
+  'ko': {'멈춰', '멈춰요', '그만', '중지', '스톱'},
+  'nl': {'stop', 'stoppen'},
+  'pl': {'stop', 'przestań', 'zatrzymaj', 'zatrzymaj się'},
+  'pt': {'pare', 'para', 'parar'},
+  'ru': {'стоп', 'остановись', 'остановитесь', 'хватит'},
+  'th': {'หยุด', 'หยุดก่อน'},
+  'tr': {'dur', 'durdur'},
+  'uk': {'стоп', 'зупинись', 'зупиніться', 'досить'},
+  'vi': {'dừng', 'dừng lại', 'ngừng'},
+  'zh': {'停', '停止', '停下', '停下来', '停下來'},
+};
+
 /// Only in English: a lone "y" is "and" in Spanish.
 const ({Set<String> yes, Set<String> no}) _letters = (yes: {'y'}, no: {'n'});
 
@@ -107,16 +133,8 @@ final RegExp _spaces = RegExp(r'\s+');
 /// the whole text has to be one word of the list, in the [language] of the app,
 /// such as `pt` or `zh-Hant`, or in English.
 bool? readPlainAnswer(String text, {required String language}) {
-  final word = text
-      .trim()
-      .replaceAll(_shades, '')
-      .replaceFirst(_ending, '')
-      .replaceAll(_spaces, ' ')
-      .replaceAll('’', "'")
-      // Turkish keyboards begin a line with it.
-      .replaceAll('İ', 'i')
-      .toLowerCase();
-  final own = language.split(RegExp('[-_]')).first;
+  final word = _wordIn(text);
+  final own = _plainLanguage(language);
   final lists = [
     plainWords['en']!,
     ?plainWords[own],
@@ -127,3 +145,23 @@ bool? readPlainAnswer(String text, {required String language}) {
   if (lists.any((list) => list.no.contains(word))) return false;
   return null;
 }
+
+/// Whether [text] only tells the agent to stop, in the [language] of the app or
+/// in English.
+bool isPlainStop(String text, {required String language}) {
+  final word = _wordIn(text);
+  return stopWords['en']!.contains(word) ||
+      (stopWords[_plainLanguage(language)]?.contains(word) ?? false);
+}
+
+String _wordIn(String text) => text
+    .trim()
+    .replaceAll(_shades, '')
+    .replaceFirst(_ending, '')
+    .replaceAll(_spaces, ' ')
+    .replaceAll('’', "'")
+    // Turkish keyboards begin a line with it.
+    .replaceAll('İ', 'i')
+    .toLowerCase();
+
+String _plainLanguage(String language) => language.split(RegExp('[-_]')).first;

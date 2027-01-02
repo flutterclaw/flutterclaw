@@ -264,6 +264,16 @@ INSERT INTO messages (
     return row == null ? null : _codec.messageFromRow(row);
   }
 
+  /// Whether a message of the session was sent under [submissionId]. Reads the
+  /// whole session, so ask only about what a service repeats.
+  bool hasSubmission(String sessionId, String submissionId) =>
+      _db.selectOne(
+        'SELECT 1 FROM messages WHERE session_id = ? AND submission_id = ? '
+        'LIMIT 1',
+        [sessionId, submissionId],
+      ) !=
+      null;
+
   /// The message a channel knows as [externalId].
   MessageRecord? findExternal(String sessionId, String externalId) {
     final row = _db.selectOne(

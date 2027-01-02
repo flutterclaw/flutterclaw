@@ -361,6 +361,15 @@ final class Scheduler {
       .open(sessionId)
       .any((admission) => admission.status == AdmissionStatus.queued);
 
+  /// Whether a turn has notes that wait for an answer when it stops.
+  bool _hasCorrections(String sessionId) {
+    final admissions = _kernel.store.admissions;
+    return admissions
+        .open(sessionId)
+        .expand((admission) => admissions.notesOf(admission.id))
+        .any((note) => note.prompt != null);
+  }
+
   /// Makes the prompts behind a stopped turn wait. Does nothing without any.
   /// Never throws: the turn has to stop also when nothing can be stored.
   void holdQueue(String sessionId) {
@@ -373,7 +382,7 @@ final class Scheduler {
   }
 
   void _storeHold(String sessionId) {
-    if (!_hasQueued(sessionId)) return;
+    if (!_hasQueued(sessionId) && !_hasCorrections(sessionId)) return;
     _kernel.store.sessions.update(sessionId, {'queue_held': 1});
   }
 

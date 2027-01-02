@@ -101,9 +101,9 @@ submit ─▶ queued ─▶ started ─▶ terminal: completed · failed · inte
 principal returns the stored admission, which makes retries safe for clients and
 lets a messaging channel acknowledge a message only once it cannot be lost.
 
-Prompts of one session run in order. In the direct chat of a messenger, what the same person wrote
-while a turn ran is answered together: the next turn takes all of it as one message, in the
-transaction that claims it (`joined_prompts.dart`). A voice note is not put together with writing, and
+Prompts of one session run in order. In the direct chat of a messenger, plain text that the same person writes
+while a turn runs is a note to that turn, see [Steer](#stop-send-next-steer-redirect). What waits there is
+answered together: the next turn takes all of it as one message, in the transaction that claims it (`joined_prompts.dart`). A voice note is not put together with writing, and
 a command or a skill is answered alone. When such a turn goes on after a crash, the message that is
 stored in the conversation is what was asked, because the prompt has only the first part. Up to three sessions run at the same time, two
 when the phone has to save energy. When its battery is almost empty or it is too hot,
@@ -363,6 +363,13 @@ a computer, offer neither.
   The latest pick goes first. Only the rest of a turn that was cut off stays before it.
 - **Steer** adds a note after the current tool, in the envelope Hermes uses. It acts with the rights of the turn, so nobody
   in a group adds one to the turn of somebody else, and a client that may not approve adds none to a turn of the owner.
+- **Steer from a messenger** (`PromptService.correct`, `corrections.dart`) is how a correction arrives in time. It is plain
+  text, without files, a quote or anything forwarded, in a direct chat, from the person the turn works for and with the
+  rights the turn has. It waits as a prompt of its own when the turn asks for something, or when something else of that
+  person waits, because the order would turn around. Nothing is broken off, so there is no pause at the start of a turn
+  as in Hermes, where the message would drop the answer. The note is on disk with the whole prompt it was made of. It
+  becomes that prompt, ahead of the queue, when the turn ends without reading it: with its answer, a failure, a stop, the
+  end of the app, or as `unknown` after a crash. `/queue` waits on purpose.
 - **Redirect** drops the answer being written and continues with the note.
 
 ### Goals

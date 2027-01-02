@@ -40,6 +40,7 @@ final class TurnNote {
     required this.by,
     required this.at,
     this.submissionId,
+    this.prompt,
   });
 
   /// See [SteerReceipt.submissionId]. Null for notes nobody waits to see.
@@ -47,6 +48,10 @@ final class TurnNote {
   final String text;
   final Principal by;
   final DateTime at;
+
+  /// What the note becomes when the turn ends without reading it. Null for one
+  /// that was nothing but a note, whose answer goes where that of the turn goes.
+  final PromptSubmission? prompt;
 }
 
 /// A tool call that began.
@@ -443,40 +448,61 @@ WHERE status = 'queued' AND admission_id = ?''',
               by: principalFromJson(json.requireObject('by')),
               at: dateTimeFromEpochSeconds(json.number('at') ?? 0),
               submissionId: json.str('submission_id'),
+              prompt: switch (json.object('prompt')) {
+                final prompt? => _codec.submissionFromJson(
+                  prompt,
+                  sessionId: json.str('session_id') ?? '',
+                  submissionId: json.str('submission_id') ?? '',
+                ),
+                null => null,
+              },
             ),
     ];
   }
 
-  void addNote(String id, TurnNote note) => _db.transaction(
-    () => _db.run(
-      'UPDATE session_admissions SET notes = ? WHERE admission_id = ?',
-      [
+  void addNote(String id, TurnNote note) =>
+      _db.transaction(() => _writeNotes(id, [...notesOf(id), note]));
+
+  void _writeNotes(String id, List<TurnNote> notes) => _db.run(
+    'UPDATE session_admissions SET notes = ? WHERE admission_id = ?',
+    [
+      if (notes.isEmpty)
+        null
+      else
         jsonEncode([
-          for (final each in [...notesOf(id), note])
+          for (final note in notes)
             {
-              'text': each.text,
-              'by': principalToJson(each.by),
-              'at': each.at.epochSeconds,
-              'submission_id': ?each.submissionId,
+              'text': note.text,
+              'by': principalToJson(note.by),
+              'at': note.at.epochSeconds,
+              'submission_id': ?note.submissionId,
+              if (note.prompt case final prompt?) ...{
+                'session_id': prompt.sessionId,
+                'prompt': _codec.submissionToJson(prompt),
+              },
             },
         ]),
-        id,
-      ],
-    ),
+      id,
+    ],
   );
 
   /// Returns the unread notes and forgets them. Store them elsewhere in the same
-  /// transaction.
-  List<TurnNote> takeNotes(String id) => _db.transaction(() {
-    final notes = notesOf(id);
-    if (notes.isNotEmpty) {
-      _db.run(
-        'UPDATE session_admissions SET notes = NULL WHERE admission_id = ?',
-        [id],
-      );
-    }
-    return notes;
-  });
+  /// transaction. With [onlyPrompts] those that have a [TurnNote.prompt].
+  List<TurnNote> takeNotes(String id, {bool onlyPrompts = false}) =>
+      _db.transaction(() {
+        final notes = notesOf(id);
+        bool isTaken(TurnNote note) => !onlyPrompts || note.prompt != null;
+        if (notes.any(isTaken)) {
+          _writeNotes(id, [
+            for (final note in notes)
+              if (!isTaken(note)) note,
+          ]);
+        }
+        return [
+          for (final note in notes)
+            if (isTaken(note)) note,
+        ];
+      });
 
   /// Hands the waiting prompts of a session over to another one.
   int moveQueued(String fromSessionId, String toSessionId) => _db.run(

@@ -265,5 +265,20 @@ void main() {
         }
       }
     });
+
+    test('to stop are none of those for yes and no', () {
+      expect(stopWords.keys, unorderedEquals(plainWords.keys));
+      for (final MapEntry(key: language, value: words) in stopWords.entries) {
+        for (final word in words) {
+          expect(isPlainStop('$word!', language: language), isTrue);
+          expect(read(word, language), isNull, reason: '$language: $word');
+        }
+      }
+      expect(isPlainStop('STOP', language: 'ja'), isTrue);
+      expect(isPlainStop('Para', language: 'pt-BR'), isTrue);
+      for (final text in ['para', 'stop?', 'stop at six', 'no', '']) {
+        expect(isPlainStop(text, language: 'en'), isFalse, reason: text);
+      }
+    });
   });
 }

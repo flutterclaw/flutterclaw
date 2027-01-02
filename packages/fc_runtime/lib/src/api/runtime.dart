@@ -259,6 +259,14 @@ abstract interface class PromptService {
     required Principal by,
   });
 
+  /// Whether what [by] sent to a session under [submissionId] is on disk, as a
+  /// prompt or as a note of [correct], also after the model has read it.
+  bool hasTaken({
+    required String sessionId,
+    required String submissionId,
+    required Principal by,
+  });
+
   /// Removes a prompt that has not started. Refused with `admission_started`
   /// when it has.
   Future<Admission> cancel(String admissionId);
@@ -295,6 +303,14 @@ abstract interface class PromptService {
     required Principal by,
     int? generation,
   });
+
+  /// Hands [prompt], plain text written in the direct chat of a messenger, as a
+  /// note to the turn that runs for the same person there. When the turn ends
+  /// without reading it, it becomes the next prompt just as it is. On disk when
+  /// this completes with true. With false nothing happened, and it is for
+  /// [submit]: no such turn runs, it asks for something, or other messages of
+  /// this person wait.
+  Future<bool> correct(PromptSubmission prompt, {required Principal by});
 
   /// Drops the answer being written, but keeps finished tool results, and goes
   /// on with [text].

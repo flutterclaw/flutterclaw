@@ -7,6 +7,7 @@ import '../api/session.dart';
 import '../kernel/kernel.dart';
 import '../store/message_store.dart';
 import '../store/state_store.dart';
+import 'corrections.dart';
 import 'goals.dart';
 import 'texts.dart';
 import 'titles.dart';
@@ -117,6 +118,8 @@ final class Recovery {
         // hears about it, and a routine has its list of runs.
         end(orphan, isExplained: true);
       } else {
+        // Whoever wrote them cannot decide from a messenger, and would wait.
+        returnCorrections(_kernel, orphan);
         admissions.markUnknown(orphan.id);
         Goals(_kernel).lost(orphan, isTold: true);
         _tellWriter(orphan);
@@ -132,6 +135,7 @@ final class Recovery {
         (wasSuspended || admissions.resumesOf(orphan.id) < _maxResumes)) {
       admissions.requeue(orphan.id, countsAsCrash: !wasSuspended);
     } else {
+      returnCorrections(_kernel, orphan);
       end(orphan, isExplained: true);
       _tellWriter(orphan);
     }
@@ -229,15 +233,7 @@ final class Recovery {
       for (final note in store.admissions.takeNotes(admission.id)) {
         store.messages.append(
           admission.sessionId,
-          MessageDraft(
-            role: 'user',
-            at: note.at,
-            text: note.text,
-            apiText: steerEnvelope(note.text),
-            displayKind: DisplayKind.steer,
-            turnId: turnId,
-            submissionId: note.submissionId,
-          ),
+          noteRow(note, turnId: turnId),
         );
       }
       if (isExplained) {

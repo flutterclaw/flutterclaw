@@ -15,6 +15,7 @@ import 'keyed_mutex.dart';
 import 'old_chats.dart';
 import 'outlets.dart';
 import 'owner_link.dart';
+import 'plain_answers.dart';
 import 'prompt_desk.dart';
 import 'questions.dart';
 import 'quoted_files.dart';
@@ -313,6 +314,11 @@ final class Inbox {
           );
         }
         if (_isAnswer(event) && await _answer(event)) return;
+        if (_isPlain(event) &&
+            isPlainStop(event.text, language: _runtime.say.language) &&
+            _commands.isWorkingFor(event, agent: agent, by: by)) {
+          return _command(event.saying('/stop'), agent: agent, by: by);
+        }
         if (_questions.approvals.reminder(event, channel: _channel, by: by)
             case final text?) {
           _inBackground(
@@ -354,6 +360,16 @@ final class Inbox {
         null => _runtime.agents.defaultAgent,
         final id => _runtime.agents.find(id),
       };
+
+  /// Whether [message] is nothing but words of its sender, written directly to
+  /// the agent. Only those can reach it while it works: a note says nothing of
+  /// who wrote what.
+  static bool _isPlain(MessageReceived message) =>
+      message.chat.kind == ChatKind.direct &&
+      message.files.isEmpty &&
+      message.forwarded.isEmpty &&
+      message.quoted == null &&
+      !ChatCommands.isCommand(message);
 
   bool _isAnswer(MessageReceived message) =>
       message.files.isEmpty &&
@@ -461,6 +477,7 @@ final class Inbox {
             quotedFiles: quoted.notes,
             isWrittenToOwner: rules.isOwnersAccount && !rules.isOwner(sender),
             cancel: downloads,
+            mayCorrect: left.every(_isPlain),
           );
         } on CancelledException {
           connection.throwIfCancelled();

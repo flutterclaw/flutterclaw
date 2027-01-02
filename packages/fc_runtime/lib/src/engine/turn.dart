@@ -13,6 +13,7 @@ import '../store/admission_store.dart';
 import '../store/message_store.dart';
 import 'accounting.dart';
 import 'call/call_exchange.dart';
+import 'corrections.dart';
 import 'feed.dart';
 import 'lease_keeper.dart';
 import 'safe_pictures.dart';
@@ -312,17 +313,7 @@ final class Turn {
   /// Moves the unread notes into the conversation. Returns their rows.
   List<int> storeNotes() => [
     for (final note in kernel.store.admissions.takeNotes(admissionId))
-      append(
-        MessageDraft(
-          role: 'user',
-          at: note.at,
-          text: note.text,
-          apiText: steerEnvelope(note.text),
-          displayKind: DisplayKind.steer,
-          turnId: turnId,
-          submissionId: note.submissionId,
-        ),
-      ),
+      append(noteRow(note, turnId: turnId)),
   ];
 
   /// What an answer of [model] is shown with, when it did not come to be as

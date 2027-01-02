@@ -112,6 +112,18 @@ final class RefusingPrompts implements PromptService {
   }
 
   @override
+  Future<bool> correct(PromptSubmission prompt, {required Principal by}) =>
+      _real.correct(prompt, by: by);
+
+  @override
+  bool hasTaken({
+    required String sessionId,
+    required String submissionId,
+    required Principal by,
+  }) =>
+      _real.hasTaken(sessionId: sessionId, submissionId: submissionId, by: by);
+
+  @override
   Admission? find(String admissionId) => _real.find(admissionId);
 
   @override

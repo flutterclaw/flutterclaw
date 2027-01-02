@@ -12,6 +12,7 @@ import '../kernel/kernel.dart';
 import '../services/cron/cron_result.dart' show CronResult;
 import '../store/message_store.dart';
 import '../store/stored_replay.dart';
+import 'corrections.dart';
 import 'goal.dart';
 import 'goals.dart';
 import 'model_step.dart';
@@ -248,6 +249,9 @@ final class TurnEnd {
           turnId: turn.turnId,
         );
       }
+      if (reason != StopReason.sessionDeleted) {
+        returnCorrections(_kernel, turn.claim.admission);
+      }
       turn.storeNotes();
       if (isExplained) {
         turn.append(
@@ -278,6 +282,7 @@ final class TurnEnd {
     final error = withLimitEnd(failure, _kernel.now);
     final replyId = _tryStore(() {
       final id = _storePartial('error');
+      returnCorrections(_kernel, turn.claim.admission);
       turn
         ..storeNotes()
         ..append(
@@ -392,22 +397,21 @@ final class TurnEnd {
     final admissions = _kernel.store.admissions;
     for (final (index, note)
         in admissions.takeNotes(_turn.admissionId).indexed) {
-      admissions.admit(
-        PromptSubmission(
-          sessionId: _turn.sessionId,
-          submissionId: note.submissionId ?? 'steer:${_turn.turnId}:$index',
-          text: note.text,
-          authorName: note.by.id == _turn.by.id
-              ? _turn.prompt.authorName
-              : null,
-          deliver: _isForOthers(note.by) ? null : _turn.prompt.deliver,
-        ),
-        id: _kernel.randomId(),
+      admitNote(
+        _kernel,
+        note,
+        note.prompt ??
+            PromptSubmission(
+              sessionId: _turn.sessionId,
+              submissionId: note.submissionId ?? 'steer:${_turn.turnId}:$index',
+              text: note.text,
+              authorName: note.by.id == _turn.by.id
+                  ? _turn.prompt.authorName
+                  : null,
+              deliver: _isForOthers(note.by) ? null : _turn.prompt.deliver,
+            ),
+        sessionId: _turn.sessionId,
         agentId: _turn.agent.id,
-        by: note.by,
-        epoch: _kernel.identity.authorityEpoch,
-        now: _kernel.now,
-        priority: PromptPriority.returnedNote,
       );
     }
   }

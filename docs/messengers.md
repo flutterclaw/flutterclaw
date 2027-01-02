@@ -188,7 +188,13 @@ group everybody has `/stop`, and you also have `/new`, `/compress`, `/help` and 
 
 ## While the agent works
 
-What you write while your agent answers is kept. It answers all of that together afterwards.
+You can correct your agent. What you write to it directly while it works for you, it reads before its next step. What it
+does at that moment it still finishes, and when it is already writing its answer, yours gets the next one. A message that is only the word **stop**, in
+English or the language of the app, ends its work like `/stop`.
+
+Photos, files, voice notes, forwarded messages and replies to a certain message wait until it is done, and so does what
+you write after them, or while it waits for your permission. It answers all of that together. Write `/queue` and your
+text when something should wait on purpose. In a group everything waits, and `/stop` is the way to stop it.
 
 Your message gets an 👀 as soon as the agent has taken it on. What the agent writes before it uses a tool stays in the
 chat, without a sound, so that a long task can be followed. **Show what it is doing** on the page of the messenger turns

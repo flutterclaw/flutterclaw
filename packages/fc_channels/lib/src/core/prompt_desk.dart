@@ -82,6 +82,9 @@ final class PromptDesk {
   /// Submits [messages], which one person wrote in one chat, as one prompt.
   /// When this completes, the prompt is on disk.
   ///
+  /// With [mayCorrect] the agent reads them before its next step if it works for
+  /// this person here. See [PromptService.correct].
+  ///
   /// The messages are noted as parts of the prompt before that, so none of them
   /// can come back as a prompt of its own. The id names all of them: when the
   /// process ends in between and only some are repeated, the prompt made of
@@ -99,6 +102,7 @@ final class PromptDesk {
     QuotedFileNotes quotedFiles = const QuotedFileNotes(),
     bool isWrittenToOwner = false,
     CancelToken? cancel,
+    bool mayCorrect = false,
   }) async {
     final last = messages.last;
     final isGroup = last.chat.kind == ChatKind.group;
@@ -130,45 +134,47 @@ final class PromptDesk {
         ),
         submissionId: ref.submissionId,
       );
-      await _runtime.prompts.submit(
-        PromptSubmission(
-          sessionId: ref.sessionId,
-          submissionId: ref.submissionId,
-          text: text.trim().isNotEmpty
-              ? text
-              : forwarded.isNotEmpty
-              ? '(No text of their own, only what they forwarded.)'
-              : attachments.isEmpty
-              ? '(No text, only files that could not be downloaded.)'
-              : text,
-          displayText:
-              displayText ??
-              (forwarded.isEmpty
-                  ? null
-                  : messages.map((message) => message.shownText).join('\n')),
-          attachments: attachments,
-          context: promptFacts(
-            channelName: channelName,
-            message: last,
-            quoted: quotedIn(messages),
-            quotedFiles: quotedFiles,
-            forwarded: forwarded,
-            thread: thread,
-            overheard: [
-              for (final message in heard)
-                if (!(thread?.contains(message.messageId ?? message.id) ??
-                    false))
-                  quoteOf(message),
-            ],
-            missingFiles: missingFiles,
-            isWrittenToOwner: isWrittenToOwner,
-          ),
-          externalId: last.messageId ?? last.id,
-          authorName: isGroup ? shortLabel(last.sender) : null,
-          deliver: target,
+      final prompt = PromptSubmission(
+        sessionId: ref.sessionId,
+        submissionId: ref.submissionId,
+        text: text.trim().isNotEmpty
+            ? text
+            : forwarded.isNotEmpty
+            ? '(No text of their own, only what they forwarded.)'
+            : attachments.isEmpty
+            ? '(No text, only files that could not be downloaded.)'
+            : text,
+        displayText:
+            displayText ??
+            (forwarded.isEmpty
+                ? null
+                : messages.map((message) => message.shownText).join('\n')),
+        attachments: attachments,
+        context: promptFacts(
+          channelName: channelName,
+          message: last,
+          quoted: quotedIn(messages),
+          quotedFiles: quotedFiles,
+          forwarded: forwarded,
+          thread: thread,
+          overheard: [
+            for (final message in heard)
+              if (!(thread?.contains(message.messageId ?? message.id) ?? false))
+                quoteOf(message),
+          ],
+          missingFiles: missingFiles,
+          isWrittenToOwner: isWrittenToOwner,
         ),
-        by: by,
+        externalId: last.messageId ?? last.id,
+        authorName: isGroup ? shortLabel(last.sender) : null,
+        deliver: target,
       );
+      if (mayCorrect && await _runtime.prompts.correct(prompt, by: by)) {
+        // A note leaves no prompt behind by which it could be found for ever.
+        messages.forEach(markHandled);
+      } else {
+        await _runtime.prompts.submit(prompt, by: by);
+      }
     });
     overheard.forget(last.chat, heard);
     if (last.messageId case final id?) _onAccepted(target, id);
@@ -187,21 +193,20 @@ final class PromptDesk {
             );
   }
 
-  /// Whether the prompt that [event] belongs to exists, or the event was
+  /// Whether the prompt that [event] belongs to is on disk, or the event was
   /// handled in another way.
   bool isHandled(ChannelEvent event) {
     if (!_memory.contains(event.id)) return false;
     final prompt = _memory.promptOf(event.id);
     return prompt == null ||
-        _runtime.prompts.findSubmission(
-              sessionId: prompt.sessionId,
-              submissionId: prompt.submissionId,
-              by: Principal(
-                id: '$channel:${event.sender.id}',
-                surface: Surface.directMessage,
-              ),
-            ) !=
-            null;
+        _runtime.prompts.hasTaken(
+          sessionId: prompt.sessionId,
+          submissionId: prompt.submissionId,
+          by: Principal(
+            id: '$channel:${event.sender.id}',
+            surface: Surface.directMessage,
+          ),
+        );
   }
 
   /// Notes an event that does not become a prompt.

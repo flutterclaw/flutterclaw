@@ -178,8 +178,19 @@ final class ChatCommands {
       sessionKeyOf(agent.id, _desk.channel, chat),
     );
     if (session == null) return;
+    await _cancelWaiting(session.id);
+    if (!await stop(chat, agent: agent, holdQueue: true)) return;
+    try {
+      // What the turn had not read yet waits by now.
+      await _cancelWaiting(session.id);
+    } finally {
+      await _runtime.prompts.resumeQueue(session.id);
+    }
+  }
+
+  Future<void> _cancelWaiting(String sessionId) async {
     final waiting = _runtime.sessions
-        .snapshot(session.id, messageLimit: 0)
+        .snapshot(sessionId, messageLimit: 0)
         .pending
         .where((admission) => admission.status == AdmissionStatus.queued);
     for (final admission in waiting) {
@@ -189,7 +200,6 @@ final class ChatCommands {
         _log.info('A message is answered already: ${refusal.reason.token}');
       }
     }
-    await stop(chat, agent: agent);
   }
 
   Future<bool> _stopHelpers(ChatRef chat, {required AgentProfile agent}) async {
@@ -222,15 +232,41 @@ final class ChatCommands {
     return own.isNotEmpty && !session.isRunning;
   }
 
+  /// Whether the turn that runs in the chat of [message] answers [by].
+  bool isWorkingFor(
+    MessageReceived message, {
+    required AgentProfile agent,
+    required Principal by,
+  }) {
+    final session = _runtime.sessions.findByKey(
+      sessionKeyOf(agent.id, _desk.channel, message.chat),
+    );
+    return session != null &&
+        session.isRunning &&
+        _runtime.sessions
+            .snapshot(session.id, messageLimit: 0)
+            .pending
+            .any(
+              (admission) =>
+                  admission.status == AdmissionStatus.started &&
+                  admission.principalId == by.id,
+            );
+  }
+
   /// Interrupts the turn that runs for [chat]. Messages that wait are answered
-  /// next: other people may have written them. False when nothing runs.
-  Future<bool> stop(ChatRef chat, {required AgentProfile agent}) async {
+  /// next, unless [holdQueue]: other people may have written them. False when
+  /// nothing runs.
+  Future<bool> stop(
+    ChatRef chat, {
+    required AgentProfile agent,
+    bool holdQueue = false,
+  }) async {
     final session = _runtime.sessions.findByKey(
       sessionKeyOf(agent.id, _desk.channel, chat),
     );
     if (session == null || !session.isRunning) return false;
     try {
-      await _runtime.prompts.interrupt(session.id, holdQueue: false);
+      await _runtime.prompts.interrupt(session.id, holdQueue: holdQueue);
     } on RuntimeRefusal catch (refusal) {
       _log.info('Nothing was stopped: ${refusal.reason.token}');
       return false;

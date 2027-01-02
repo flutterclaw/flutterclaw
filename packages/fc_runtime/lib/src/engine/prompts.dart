@@ -11,6 +11,7 @@ import '../kernel/kernel.dart';
 import '../kernel/refuse.dart';
 import '../store/admission_store.dart';
 import '../tools/pipeline/untrusted.dart';
+import 'corrections.dart';
 import 'failed_helpers.dart';
 import 'first_conversation.dart';
 import 'goals.dart';
@@ -196,6 +197,38 @@ final class LocalPrompts implements PromptService, TurnHost {
       .firstOrNull;
 
   @override
+  bool hasTaken({
+    required String sessionId,
+    required String submissionId,
+    required Principal by,
+  }) {
+    final store = _kernel.store;
+    return store.sessions
+        .chainOf(sessionId)
+        .any(
+          (id) =>
+              store.admissions.findSubmission(
+                    sessionId: id,
+                    submissionId: submissionId,
+                    principalId: by.id,
+                  ) !=
+                  null ||
+              store.admissions
+                  .open(id)
+                  .any(
+                    (admission) => store.admissions
+                        .notesOf(admission.id)
+                        .any(
+                          (note) =>
+                              note.by.id == by.id &&
+                              note.submissionId == submissionId,
+                        ),
+                  ) ||
+              store.messages.hasSubmission(id, submissionId),
+        );
+  }
+
+  @override
   Future<Admission> cancel(String admissionId) async {
     final store = _kernel.store;
     final admission = store.admissions.require(admissionId);
@@ -329,6 +362,31 @@ final class LocalPrompts implements PromptService, TurnHost {
     required Principal by,
     int? generation,
   }) async => _note(sessionId, text, by: by, generation: generation);
+
+  @override
+  Future<bool> correct(PromptSubmission prompt, {required Principal by}) async {
+    final store = _kernel.store;
+    final sessionId = store.sessions.resolve(prompt.sessionId);
+    final turn = _scheduler.turnOf(sessionId);
+    if (turn == null ||
+        _mayBeAgent(by) ||
+        !mayCorrect(_kernel, turn, prompt: prompt, by: by)) {
+      return false;
+    }
+    store.durable(
+      () => store.admissions.addNote(
+        turn.admissionId,
+        TurnNote(
+          text: prompt.text,
+          by: by,
+          at: _kernel.now,
+          submissionId: prompt.submissionId,
+          prompt: prompt,
+        ),
+      ),
+    );
+    return true;
+  }
 
   @override
   Future<SteerReceipt> redirect(
