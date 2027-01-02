@@ -128,6 +128,7 @@ final class ReadFileTool extends Tool
           parts: parts,
           callId: context.callId,
         );
+    final isOfOthers = files.isOfOthersInTrash(resolved);
     final document = mayBeDocument(bytes)
         ? await _documentAt(resolved, shown, context)
         : null;
@@ -140,6 +141,7 @@ final class ReadFileTool extends Tool
         note: document.isCut
             ? 'The document has more text than can be read here.'
             : null,
+        quotesOthers: isOfOthers,
         // RTF is text all the same, so one that was read can be written anew.
         onShown:
             documentKindOf(bytes) == DocumentKind.richText && !document.isCut
@@ -169,6 +171,7 @@ final class ReadFileTool extends Tool
               'as $guess, which can be wrong. It cannot be edited with patch. '
               'Write a new one instead.',
       },
+      quotesOthers: isOfOthers,
       onShown: seen,
     );
   }
@@ -192,6 +195,7 @@ final class ReadFileTool extends Tool
     JsonMap arguments,
     ToolContext context, {
     String? note,
+    bool quotesOthers = false,
     void Function(int first, int last, int count, List<SeenPart> parts)?
     onShown,
   }) {
@@ -255,6 +259,7 @@ final class ReadFileTool extends Tool
     if (note != null) out.write('\n[$note]');
     return ToolResult(
       text: out.toString().trimRight(),
+      quotesOthers: quotesOthers,
       summary: first == 1 && last == count
           ? context.say('{path}, lines: {count}', {
               'path': path,

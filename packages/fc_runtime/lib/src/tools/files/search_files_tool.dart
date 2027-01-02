@@ -64,6 +64,8 @@ final class SearchFilesTool extends Tool implements HasVariableTrust {
   @override
   bool returnsUntrustedText(JsonMap arguments, ToolResult result) =>
       SpillStore.isUntrustedPath(arguments.str('path')?.trim() ?? '') ||
+      // Only searched when it is named, and then versions of attachments too.
+      WorkspaceFiles.isInTrash(arguments.str('path') ?? '') ||
       result.text.contains('$attachmentsFolder/');
 
   @override

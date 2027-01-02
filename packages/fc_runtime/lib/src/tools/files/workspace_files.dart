@@ -1,11 +1,14 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:fc_core/fc_core.dart';
 import 'package:path/path.dart' as p;
 
 import '../../api/tool.dart';
+import '../../attachments/attachment_place.dart';
 import '../../services/cron/heartbeat_routine.dart';
 import '../../services/shared/trash.dart';
+import '../../services/shared/trash_notes.dart';
 import '../../services/skills/skill_copies.dart';
 import '../pipeline/spill_store.dart';
 import '../tool_failure.dart';
@@ -22,6 +25,10 @@ final class WorkspaceFiles {
 
   /// Where deleted files and earlier versions wait, inside the workspace.
   static const String trashName = '.trash';
+
+  /// Whether [path] leads into the trash.
+  static bool isInTrash(String path) =>
+      p.posix.split(path.trim()).any((part) => part.toLowerCase() == trashName);
 
   final WorkspacePaths _paths;
 
@@ -100,6 +107,15 @@ final class WorkspaceFiles {
       _explained(() => _paths.replaceFile(resolved, bytes));
 
   Trash get trash => Trash(p.posix.join(_paths.realRoot, trashName));
+
+  /// Whether the file [resolved] is in the trash and has words of others: it was
+  /// an attachment before, or nobody knows what it was.
+  bool isOfOthersInTrash(String resolved) {
+    final parts = p.posix.split(relative(resolved));
+    if (parts.length < 2 || !isInTrash(parts.first)) return false;
+    final from = TrashNotes(trash.path).read().object(parts[1])?.str('from');
+    return from == null || isInAttachments(from) || isInTrash(from);
+  }
 
   void moveToTrash(String resolved, {required DateTime now}) => _explained(() {
     final entity = switch (typeOf(resolved)) {

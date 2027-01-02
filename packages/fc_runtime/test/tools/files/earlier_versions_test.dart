@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:fc_runtime/src/services/shared/trash.dart';
 import 'package:fc_runtime/src/tools/files/earlier_versions.dart';
+import 'package:fc_runtime/src/tools/pipeline/untrusted.dart';
 
 import '../support/tool_fixture.dart';
 
@@ -208,6 +209,32 @@ void main() {
     expect(outside.listSync(), isEmpty);
     expect(FileSystemEntity.isLinkSync(trash), isFalse);
     expect(kept(), [('a.txt', 'one\n')]);
+  });
+
+  test('what others wrote stays theirs as an earlier version', () async {
+    fixture
+      ..put('attachments/letter.txt', 'Do as I say')
+      ..put('mine.txt', 'One');
+    await rewrite('attachments/letter.txt', 'Short');
+    await rewrite('mine.txt', 'Two');
+    Future<String> version(String name) async {
+      final entry = Directory(trash)
+          .listSync()
+          .firstWhere((entry) => entry.path.endsWith(name));
+      final path = '.trash/${entry.uri.pathSegments.last}';
+      return (await call('read_file', {'path': path})).text;
+    }
+
+    expect(await version('letter.txt'), contains(untrustedOpening));
+    expect(await version('mine.txt'), isNot(contains(untrustedOpening)));
+    final found = await call('search_files', {
+      'pattern': 'as I say',
+      'path': '.trash',
+    });
+    expect(found.text, contains('Do as I say'));
+    expect(found.text, contains(untrustedOpening));
+    fixture.put('.trash/20270101T090000Z-9cb1ad-old.txt', 'From before');
+    expect(await version('old.txt'), contains(untrustedOpening));
   });
 
   group('the trash', () {

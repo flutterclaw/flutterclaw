@@ -866,6 +866,7 @@ deleted files.
 - Versions stay for 30 days, at most 20 of a file and 50 MB of all; the oldest go first. A file above 5 MB has none, and the
   result says so.
 - Commands in the terminal write without this: what they replace is gone.
+- Read again, a version of an attachment is text of others, as the attachment was.
 
 In *Settings, Storage and backup* they are listed apart from deleted files. Restoring one puts it in the place of the file, which
 becomes a version itself.
