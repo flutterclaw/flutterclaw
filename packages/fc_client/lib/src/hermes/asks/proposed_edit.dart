@@ -6,10 +6,11 @@ import 'package:fc_core/fc_core.dart';
 /// or the state of a chat has it in [raw]. Null when it is about no files.
 ({String path, String diff})? proposedEditOf(JsonMap raw) {
   final edit = raw.object('edit');
+  final listed = raw['edit_changes'];
   final changes = [
     // Several files have a list of their own. Then `edit` has the patch in
     // place of their texts.
-    if (raw['edit_changes'] case final List<Object?> all)
+    if (listed case final List<Object?> all)
       for (final change in all)
         if (change case [
           final String path,
@@ -18,6 +19,8 @@ import 'package:fc_core/fc_core.dart';
         ])
           (path: path, before: before, after: after ?? ''),
   ];
+  // A list that is not understood whole would hide a change. The patch has all.
+  if (listed is List && changes.length != listed.length) changes.clear();
   if (changes.isEmpty) {
     final after = edit?.str('new_text');
     if (edit == null || after == null) return null;

@@ -201,6 +201,22 @@ void main() {
     });
   });
 
+  test('no change is hidden when the list of them is not understood', () {
+    final ask = _ask({
+      'command': 'Edit a.txt, b.txt',
+      'edit': {
+        'path': 'a.txt, b.txt',
+        'old_text': null,
+        'new_text': '*** Begin Patch\n*** Add File: b.txt',
+      },
+      'edit_changes': [
+        ['a.txt', null, 'new'],
+        ['b.txt', null, 5],
+      ],
+    });
+    expect(ask.diff, contains('+*** Add File: b.txt'));
+  });
+
   test('an empty content is kept, a missing one is unknown', () {
     expect(_ask({'command': 'x', 'tool_content': ''}).content, '');
     expect(_ask({'command': 'x', 'tool_content': 5}).content, isNull);
