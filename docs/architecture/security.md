@@ -1359,7 +1359,8 @@ settings.
 - Tools never return secrets to the model, and the environment of the sandbox does
   not contain them. In logs, errors and exports, everything that looks like a secret is hidden (`redactSecrets`). In what an agent
   works with, which is the output of a command, the code of a page and a summary (`redactForReading`), links stay whole and lines that
-  only name a secret stay as they are. Where a value was hidden in an output, a sentence below tells the agent not to save it like that.
+  only name a secret stay as they are. The log and an export without secrets (`redactForSharing`) also hide what stands behind names like
+  `TODOIST_TOKEN=`; a setting is not refused for such a name. Where a value was hidden in an output, a sentence below tells the agent not to save it like that.
 - The model cannot add an MCP server without a yes, change permissions, approve its own requests
   or read the settings of the gateway. The two ways around, a client and a chat on the same
   phone, are closed as described above.

@@ -90,5 +90,5 @@ JsonMap exportResult({
 }) => {
   'format': format,
   'filename': exportFilename(sessionId, format),
-  'content': redact ? redactSecrets(content) : content,
+  'content': redact ? redactForSharing(content) : content,
 };

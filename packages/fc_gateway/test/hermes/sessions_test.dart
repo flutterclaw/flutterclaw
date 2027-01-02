@@ -316,6 +316,23 @@ void main() {
       expect(refused.reason, 'invalid_params');
     });
 
+    test(
+      'an export for others has no value behind the name of a key',
+      () async {
+        final id = await talked(
+          1,
+          params: {'title': 'TODOIST_TOKEN=madeup4711'},
+        );
+        final text = await client.call('session.export', {
+          'session_id': id,
+          'format': 'md',
+          'redact': true,
+        });
+        expect(text['content'], contains('TODOIST_TOKEN=[redacted]'));
+        expect(text['content'], contains('Answer 1.'));
+      },
+    );
+
     test('info, stats, history and export', () async {
       final id = await talked(2, params: {'title': 'Rome'});
       final params = {'session_id': id};

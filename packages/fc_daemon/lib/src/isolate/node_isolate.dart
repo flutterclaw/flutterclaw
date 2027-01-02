@@ -207,7 +207,7 @@ Future<void> _main(_Start start) async {
         _LogLine(
           record.loggerName,
           record.level,
-          redactSecrets('${record.message}$error$stack'),
+          redactForSharing('${record.message}$error$stack'),
         ),
       );
     });

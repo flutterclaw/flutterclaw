@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:fc_core/fc_core.dart' show errorOutline, redactSecrets;
+import 'package:fc_core/fc_core.dart' show errorOutline, redactForSharing;
 import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
 
@@ -69,7 +69,7 @@ final class LogLine {
     required this.level,
     required this.source,
     required String text,
-  }) : text = redactSecrets(text);
+  }) : text = redactForSharing(text);
 
   final DateTime at;
   final Level level;

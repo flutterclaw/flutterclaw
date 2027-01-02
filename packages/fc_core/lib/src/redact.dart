@@ -17,6 +17,18 @@ String redactSecrets(String text) => _apply(_rules, text);
 /// secret in it.
 String redactForReading(String text) => _apply(_rulesForReading, text);
 
+/// Like [redactSecrets], for a log or an export that somebody passes on. It also
+/// hides what stands behind a name in capitals, such as `TODOIST_TOKEN=`.
+///
+/// Not for the question whether a text has a secret in it: there a setting such as
+/// `SORT_KEY=created_at2` would be refused.
+String redactForSharing(String text) => _apply(_rulesForSharing, text);
+
+/// Hides only keys that are known by their shape. They have no sign in them that
+/// means something to a shell, so that somebody who judges a command still sees
+/// all of it that does something.
+String redactKeys(String text) => _apply(_keys, text);
+
 String _apply(List<(RegExp, String Function(Match))> rules, String text) {
   var out = text;
   for (final (pattern, replace) in rules) {
@@ -51,6 +63,34 @@ final List<(RegExp, String Function(Match))> _rules = [
   ..._everywhere,
   _named(''),
   ..._shapes,
+  // Whoever has the address of a webhook can write there.
+  (
+    RegExp(
+      r'(\bdiscord(?:app)?\.com/api/(?:v\d+/)?webhooks/\d+/)[\w-]{30,}',
+      caseSensitive: false,
+    ),
+    _keepPrefix,
+  ),
+  (
+    RegExp(
+      r'(\bhooks\.slack\.com/(?:services|workflows|triggers)/)[\w/-]{20,}',
+      caseSensitive: false,
+    ),
+    _keepPrefix,
+  ),
+];
+
+final List<(RegExp, String Function(Match))> _rulesForSharing = [
+  ..._rules,
+  // Only a value with letters and digits and without a slash, which is no path,
+  // no number and no name of a column.
+  (
+    RegExp(
+      r'''(\b(?:(?:[A-Z][A-Z0-9_]*_)?(?:TOKEN|SECRET|PASS|PASSWORD)|[A-Z][A-Z0-9_]*_KEY)["']?\s*=\s*["']?)'''
+      r'''(?![$<{%]|[^\s\\"',}]*/)(?=[^\s\\"',}]*[0-9])(?=[^\s\\"',}]*[A-Za-z])[^\s\\"',}]{6,}''',
+    ),
+    _keepPrefix,
+  ),
 ];
 
 final List<(RegExp, String Function(Match))> _rulesForReading = [
@@ -125,6 +165,22 @@ final List<(RegExp, String Function(Match))> _everywhere = [
 ];
 
 final List<(RegExp, String Function(Match))> _shapes = [
+  ..._keys,
+  // A whole private key. The longest have some 10,000 characters, and a search
+  // without an end fails in a text of several megabytes.
+  (
+    RegExp(
+      r'(-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----)'
+      r'((?:[^-]|-(?!----)){40,20000})(?=-----END )',
+    ),
+    // A program that only puts the two lines around a key has none.
+    (m) => _keyLine.hasMatch(m[2]!) ? _keepPrefix(m) : m[0]!,
+  ),
+];
+
+final RegExp _keyLine = RegExp('[A-Za-z0-9+/]{40}');
+
+final List<(RegExp, String Function(Match))> _keys = [
   // Well-known token shapes, wherever they appear.
   (
     RegExp(
@@ -141,6 +197,16 @@ final List<(RegExp, String Function(Match))> _shapes = [
       r'[0-9a-f]{32}\.[A-Za-z0-9_-]{20,}|'
       // A signed token, which a sign-in ends with.
       r'eyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]*|'
+      // Payments, mail, packages, notes, tables, servers, voices and shops.
+      r'(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{16,}|whsec_[A-Za-z0-9+/=]{24,}|'
+      r'SG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{32,}|key-[0-9a-f]{32}\b|'
+      r'npm_[A-Za-z0-9]{36}|pypi-[A-Za-z0-9_-]{50,}|'
+      r'(?:secret|ntn)_[A-Za-z0-9]{40,}|lin_api_[A-Za-z0-9]{32,}|'
+      r'pat[A-Za-z0-9]{14}\.[0-9a-f]{64}|do[opr]_v1_[0-9a-f]{64}|'
+      r'sbp_[0-9a-f]{40}|vcp_[A-Za-z0-9]{40,}|shp(?:at|ca|pa|ss)_[0-9a-fA-F]{32}|'
+      r'r8_[A-Za-z0-9]{37}|sk_[0-9a-f]{40,}|fc-[0-9a-f]{32}\b|csk-[a-z0-9]{40,}|'
+      // A bot of Discord: its number, the time and a signature.
+      r'(?:M[DTjz]|N[DTjz]|O[DT])[A-Za-z0-9]{22,26}\.[A-Za-z0-9_-]{6}\.[A-Za-z0-9_-]{27,}|'
       // Our own: access keys, access and refresh tokens of the gateway.
       r'fc(?:gw|at|rt)_[A-Za-z0-9_-]{20,})',
     ),

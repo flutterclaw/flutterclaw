@@ -33,6 +33,13 @@ void main() {
     expect(echo.map((line) => '$line\n').join(), log.text);
   });
 
+  test('hides what stands behind the name of a key', () {
+    final log = LogBook()..listen();
+    addTearDown(log.dispose);
+    Logger('runtime').warning('It printed TODOIST_TOKEN=madeup4711');
+    expect(log.text, contains('TODOIST_TOKEN=[redacted]'));
+  });
+
   test('repeats nothing of what somebody has said', () async {
     final log = LogBook()..listen();
     addTearDown(log.dispose);
