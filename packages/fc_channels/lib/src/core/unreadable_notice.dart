@@ -22,7 +22,7 @@ final class UnreadableNotice {
   Future<void> answer(MessageReceived message) async {
     _desk.markHandled(message);
     if (message.chat.kind != ChatKind.direct || !_isDue(message.chat)) return;
-    await _desk.reply(
+    await _desk.tell(
       message,
       _runtime.say(
         'I cannot read this kind of message. Send it as text or as a file.',
