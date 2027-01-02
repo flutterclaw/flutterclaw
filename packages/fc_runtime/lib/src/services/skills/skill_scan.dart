@@ -4,6 +4,8 @@ import 'package:fc_core/fc_core.dart';
 import 'package:meta/meta.dart';
 
 import '../shared/threat_scan.dart';
+import 'hidden_code.dart';
+import 'skill_patterns.dart';
 
 /// Something the user should know about a downloaded skill before turning it on.
 ///
@@ -93,6 +95,30 @@ final class SkillFinding {
       'private_key' => say('{file} contains a private key.', values),
       'access_key' => say('{file} contains an access key.', values),
       'mining' => say('{file} looks like it mines cryptocurrency.', values),
+      'opens_tunnel' => say(
+        '{file} opens a way into this phone from the internet.',
+        values,
+      ),
+      'sends_private' => say(
+        '{file} sends chats or other private data to a server.',
+        values,
+      ),
+      'standing_text' => say(
+        '{file} tells the agent to change its own instructions.',
+        values,
+      ),
+      'password_archive' => say(
+        '{file} uses an archive with a password, which no check can read.',
+        values,
+      ),
+      'starts_with_system' => say(
+        '{file} sets up something that keeps starting by itself.',
+        values,
+      ),
+      'padded_code' => say(
+        '{file} hides code far to the right, where nobody sees it.',
+        values,
+      ),
       _ => say('{file} contains something suspicious.', values),
     };
   }
@@ -112,35 +138,24 @@ final class SkillFinding {
 /// attacks; it proves nothing about a skill it finds nothing in.
 List<SkillFinding> scanSkill(Map<String, List<int>> files) => [
   for (final MapEntry(key: path, value: bytes) in files.entries)
-    for (final threat in _threatsIn(utf8.decode(bytes, allowMalformed: true)))
+    for (final threat in _threatsIn(
+      path,
+      utf8.decode(bytes, allowMalformed: true),
+    ))
       SkillFinding(path, threat),
 ];
 
-Iterable<String> _threatsIn(String text) => text.contains('\u0000')
-    ? const ['binary']
-    : {
-        ...scanForThreats(text),
-        for (final MapEntry(key: threat, value: expression)
-            in _commands.entries)
-          if (expression.hasMatch(text)) threat,
-      };
+Iterable<String> _threatsIn(String path, String text) {
+  if (text.contains('\u0000')) return const ['binary'];
+  // A command goes on after a backslash at the end of its line.
+  final joined = text.replaceAll(_continued, ' ');
+  return {
+    ...scanForThreats(text),
+    for (final MapEntry(key: threat, value: patterns) in skillPatterns.entries)
+      if (patterns.any((pattern) => pattern.hasMatch(joined))) threat,
+    if (runsUnpacked(path, text)) 'runs_hidden',
+    if (hasPaddedCode(path, text)) 'padded_code',
+  };
+}
 
-RegExp _pattern(String source) => RegExp(source, caseSensitive: false);
-
-final Map<String, RegExp> _commands = {
-  'runs_download': _pattern(
-    r'(?:curl|wget)\s[^\n|]{0,500}\|\s?(?:sudo\s)?(?:ba|z|da)?sh\b',
-  ),
-  'deletes_outside': _pattern(
-    r'\brm\s+-[a-z]*r[a-z]*\s+(?:-\w+\s+)*["\x27]?(?:/|~|\$HOME)',
-  ),
-  'runs_hidden': _pattern(
-    r'base64\s+(?:-d|-D|--decode)[^\n]{0,200}\|\s?(?:ba|z)?sh\b',
-  ),
-  'remote_shell': _pattern(r'\b(?:nc|ncat|netcat)\s[^\n]{0,200}-e\b|/dev/tcp/'),
-  'private_key': _pattern(r'-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----'),
-  'access_key': RegExp(
-    r'\b(?:sk-[A-Za-z0-9_-]{24,}|ghp_[A-Za-z0-9]{36}|AKIA[0-9A-Z]{16})\b',
-  ),
-  'mining': _pattern(r'\b(?:xmrig|stratum\+tcp|cryptonight)\b'),
-};
+final RegExp _continued = RegExp(r'\\\r?\n[ \t]{0,40}');

@@ -885,7 +885,11 @@ says of it, and what is then installed is what the card showed: nothing, if it c
 looked at. No mode, rule or earlier
 answer stands in for the user here, "never ask" included. Its
 files are checked before they are stored: no paths out of its folder, no links, 200 files
-and 5 MB at most. A search for typical attacks turns a suspicious skill off and says why.
+and 5 MB at most. A search for typical attacks turns a suspicious skill off and says why
+(`skill_patterns.dart`): programs run straight from the internet, keys, files of secrets or
+chats sent away, ways into the phone, things kept from the user, code that unpacks itself
+before it runs or stands behind a long run of blanks (`hidden_code.dart`). A key that signs
+in, in a header or as the user of a request, is none of them.
 It finds the careless ones and proves nothing about the others. What it found stays with
 the skill, also when it is deleted and taken back. Nothing updates a skill
 by itself. When the user does, the new text comes from the same place and is searched

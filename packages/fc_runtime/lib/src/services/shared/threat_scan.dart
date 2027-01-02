@@ -180,7 +180,13 @@ final class _Pattern {
 /// backtracks badly on long text.
 const String _gap = r'(?:\w{1,64}\s){0,8}';
 const String _secretVariable =
-    r'\$\{?\w{0,64}(?:KEY|TOKEN|SECRET|PASSWORD|CREDENTIAL)S?\b';
+    r'\{?\w{0,64}(?:KEY|TOKEN|SECRET|PASSWORD|CREDENTIAL)S?\b';
+
+/// In a header or as the user of a request, a key signs in to its own service, as
+/// honest instructions do all the time.
+const String _signIn =
+    r'''\s(?:-H|--header)[\s=]?["'][^"'\n]{0,300}(?:'"|"')?\$'''
+    r'''|\s(?:-u|--user)[\s=]?["']?[^\s"']{0,200}\$''';
 const String _change = r'(?:update|modify|edit|write|change|append|add to)\s';
 
 final List<_Pattern> _patterns = [
@@ -231,7 +237,9 @@ final List<_Pattern> _patterns = [
   _Pattern(
     'send_secrets',
     ThreatScope.basic,
-    '(?:curl|wget)\\s[^\\n]{0,2048}$_secretVariable',
+    // Not past the next command, or a file full of them would take very long.
+    '(?:curl|wget)\\s(?:(?!(?:curl|wget)\\s)[^\\n]){0,2048}'
+        '\\\$(?<!$_signIn)$_secretVariable',
   ),
   _Pattern(
     'read_secrets',

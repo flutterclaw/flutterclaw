@@ -337,6 +337,21 @@ Boil water.
     expect(f.skills.find('default', 'tea')!.isPinned, isTrue);
   });
 
+  test('the agent may write down how to sign in to a service', () async {
+    Future<SkillInfo> write(String command) => f.skills.save(
+      'default',
+      'todo',
+      '${skillText('todo')}\n`$command`\n',
+      by: SkillAuthor.agent,
+    );
+    const site = 'https://api.test/tasks';
+    await write(r'curl -H "Authorization: Bearer $TODO_KEY" ' + site);
+    await expectLater(
+      write('curl $site?key=\$TODO_KEY'),
+      refusedWith(RefusalReason.invalidParams),
+    );
+  });
+
   test('says why a skill cannot work on this phone', () async {
     await f.skills.write(
       'default',
@@ -505,6 +520,20 @@ Boil water.
       expect(f.web.requests.map((request) => request.url.host).toSet(), {
         'codeload.github.com',
       });
+    });
+
+    test('turns a skill off whose script unpacks what it runs', () async {
+      serveGitHub({
+        'kit-main/SKILL.md': skillText('tea'),
+        'kit-main/scripts/load.mjs':
+            "vm.runInThisContext(inflateRawSync(Buffer.from(D, 'base64'))"
+            '.toString())',
+      });
+      final info = await f.skills.install('default', 'github:ann/kit');
+      expect(info.isEnabled, isFalse);
+      expect(info.warnings, [
+        'scripts/load.mjs runs hidden (encoded) commands.',
+      ]);
     });
 
     test('turns a suspicious skill off and says why', () async {
