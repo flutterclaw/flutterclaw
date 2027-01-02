@@ -3,13 +3,13 @@ import 'package:fc_core/fc_core.dart';
 import '../../api/session.dart';
 import '../../api/tool.dart';
 import '../../engine/system_prompt.dart' show isGroupChat;
-import '../../engine/texts.dart' show DisplayKind;
 import '../../kernel/kernel.dart';
 import '../../store/search_words.dart';
 import '../policy/session_state.dart';
 import '../text_window.dart';
 import '../tool_failure.dart';
 import 'found_notes.dart';
+import 'said_around.dart';
 import 'said_text.dart';
 import 'search_advice.dart';
 import 'search_span.dart';
@@ -54,7 +54,13 @@ final class SessionSearch {
     final session = _sessionOf(id, _agentId);
     if (_arguments.integer('around_message_id') case final around?) {
       final window = (_arguments.integer('window') ?? 5).clamp(1, 20);
-      final messages = _window(session.id, around, window);
+      final messages = saidAround(
+        _kernel,
+        session.id,
+        around,
+        size: window,
+        roles: _roles,
+      );
       if (messages.isEmpty) {
         throw const ToolFailure('There is no such message.');
       }
@@ -286,8 +292,7 @@ final class SessionSearch {
           // Only the best match is shown with what was said around it.
           if (index == 0)
             if (hit.messageId case final id?)
-              for (final message in _window(hit.session.id, id, 3))
-                '   ${_said.lineOf(hit.session, message)}',
+              ..._around(hit.session, id, isHere: hit.session.id == hereId),
         ],
         ...notes,
         '',
@@ -298,6 +303,25 @@ final class SessionSearch {
       summary: _summaryOf(shown.length + notes.length),
       data: _dataOf(shown.map((hit) => hit.session)),
     );
+  }
+
+  /// What was said around the match [id], and what people wrote there later.
+  /// With an order by time the caller looks for that by itself.
+  List<String> _around(SessionRecord session, int id, {required bool isHere}) {
+    final window = saidAround(_kernel, session.id, id, size: 3, roles: _roles);
+    return [
+      for (final message in window) '   ${_said.lineOf(session, message)}',
+      if (window.isNotEmpty &&
+          _roles.contains('user') &&
+          _arguments.text('sort') == null)
+        ...saidLater(
+          _kernel,
+          _said,
+          session,
+          afterId: window.last.id,
+          onlyReplaced: isHere,
+        ),
+    ];
   }
 
   static const String _onlySome =
@@ -431,33 +455,6 @@ final class SessionSearch {
           : '[Earlier messages are left out. Go on with before: '
                 '${_said.secondOf(page.messages.first.at, isEnd: true)}.]',
     );
-  }
-
-  /// [size] messages on each side of [messageId], and itself.
-  List<MessageRecord> _window(String sessionId, int messageId, int size) {
-    final center = _kernel.store.messages.find(sessionId, messageId);
-    if (center == null || !(center.isActive || center.isCompacted)) {
-      return const [];
-    }
-    List<MessageRecord> next({int? beforeId, int? afterId}) => _kernel.sessions
-        .messages(
-          sessionId,
-          MessageQuery(
-            beforeId: beforeId,
-            afterId: afterId,
-            limit: size,
-            roles: _roles,
-            onlySaid: true,
-          ),
-        )
-        .messages;
-    return [
-      ...next(beforeId: messageId),
-      if (_roles.contains(center.role) &&
-          center.displayKind != DisplayKind.hidden)
-        center,
-      ...next(afterId: messageId),
-    ];
   }
 
   ToolResult _shown(

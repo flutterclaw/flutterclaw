@@ -820,7 +820,8 @@ words it tells what was said at a time: the conversations of that day and the no
 routines come behind the chats, so that one each hour does not hide them. Only the owner is "user" in a result: others stand in
 brackets with the name they have chosen, as in the conversation itself, and what a routine was asked is its "task". Of the
 conversation it is called in it shows what a summary has replaced, which
-the model does not see any more. The prompt of a group conversation never
+the model does not see any more. After the best match stand up to six later messages of the people in that conversation
+(`saidLater`), because "actually, the other one" has none of the words that are looked for. The prompt of a group conversation never
 has it, whoever writes there. A group has two prompts, one for its owner and one for everybody else
 (`Principal.isOwnerInGroup`), and a turn gets the one of the person it answers.
 
