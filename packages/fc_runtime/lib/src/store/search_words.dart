@@ -8,7 +8,8 @@ enum SearchRoute {
   words,
 
   /// The index of all parts with three letters, for scripts without spaces
-  /// between words and words with signs between their letters.
+  /// between words, words with signs between their letters, and words inside
+  /// others.
   parts,
 
   /// Every message. Such scripts have words of one or two letters, which are in
@@ -22,6 +23,7 @@ final class SearchWords {
   const SearchWords._(
     this.groups, {
     this.isLoose = false,
+    this.isInside = false,
     this.leftOut = const [],
   });
 
@@ -52,10 +54,24 @@ final class SearchWords {
   /// Whether one word is enough.
   final bool isLoose;
 
+  /// Whether each may also be a part of a longer word.
+  final bool isInside;
+
   /// The short words that [loose] does not look for.
   final List<String> leftOut;
 
   bool get isEmpty => groups.isEmpty;
+
+  /// The same for texts in which the words are parts of longer ones, such as
+  /// "versicherung" of "Krankenversicherung". Null when that finds no more, and
+  /// for short words, which are in many others by chance. Accents count here,
+  /// because the index of parts has them.
+  SearchWords? get inside =>
+      isEmpty ||
+          route != SearchRoute.words ||
+          _all.any((word) => _lengthOf(word) < 4)
+      ? null
+      : SearchWords._(groups, isInside: true);
 
   /// The same for texts with only some of the words. Null when that finds no
   /// more.
@@ -100,8 +116,9 @@ final class SearchWords {
   bool get mayBeJoined =>
       _all.any((word) => word.contains(_unspaced) && word.runes.length > 2);
 
-  SearchRoute get route =>
-      !_all.any((word) => word.contains(_unspaced) || word.contains(_sign))
+  SearchRoute get route => isInside
+      ? SearchRoute.parts
+      : !_all.any((word) => word.contains(_unspaced) || word.contains(_sign))
       ? SearchRoute.words
       : _all.any((word) => word.runes.length < 3)
       ? SearchRoute.scan
@@ -127,22 +144,36 @@ final class SearchWords {
   /// The same as a condition for [column], with its values.
   (String, List<String>) conditionFor(String column) => (
     '(${[
-      for (final group in groups) [for (final _ in group) _has(column)].join(' AND '),
+      for (final group in groups) [for (final word in group) _has(column, word)].join(' AND '),
     ].join(' OR ')})',
     _patterns,
   );
 
   /// How many of the words are in [column], with the values.
   (String, List<String>) countIn(String column) => (
-    '(${[for (final _ in _all) '(${_has(column)})'].join(' + ')})',
+    '(${[for (final word in _all) _has(column, word)].join(' + ')})',
     _patterns,
   );
 
-  static String _has(String column) => "$column LIKE ? ESCAPE '\\'";
+  static String _has(String column, String word) =>
+      '(${[for (final _ in _casesOf(word)) "$column LIKE ? ESCAPE '\\'"].join(' OR ')})';
 
   List<String> get _patterns => [
-    for (final word in _all) '%${escapeLike(word)}%',
+    for (final word in _all)
+      for (final form in _casesOf(word)) '%${escapeLike(form)}%',
   ];
+
+  /// LIKE takes "a" for "A" but not "ä" for "Ä".
+  static Set<String> _casesOf(String word) {
+    if (word.runes.every((rune) => rune < 0x80)) return {word};
+    final small = word.toLowerCase();
+    final first = String.fromCharCode(small.runes.first);
+    return {
+      word,
+      small,
+      '${first.toUpperCase()}${small.substring(first.length)}',
+    };
+  }
 
   /// [items] with the most of the words first, and otherwise in their order.
   List<T> mostFirst<T>(List<T> items, String Function(T) textOf) {

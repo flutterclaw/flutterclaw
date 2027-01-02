@@ -203,7 +203,8 @@ abstract interface class SessionService {
   MessageRecord? message(String sessionId, int messageId);
 
   /// Full-text search over titles and messages, in chats that are [archived] or
-  /// not, or both without it.
+  /// not, or both without it. Where nothing has the words, what has them inside
+  /// longer ones is found.
   List<SearchHit> search(
     String text, {
     String? agentId,

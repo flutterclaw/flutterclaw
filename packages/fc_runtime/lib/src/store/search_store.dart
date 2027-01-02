@@ -113,10 +113,16 @@ final class SearchStore {
     );
   }
 
-  /// None where looking for any of the words finds no more than for all.
-  static SearchWords _wordsOf(String text, {required bool anyWord}) {
+  /// None where looking for any of the words, or inside others, finds no more
+  /// than for all.
+  static SearchWords _wordsOf(
+    String text, {
+    required bool anyWord,
+    required bool insideWords,
+  }) {
     final words = SearchWords.of(text);
-    return anyWord ? words.loose ?? const SearchWords.none() : words;
+    if (!anyWord && !insideWords) return words;
+    return (anyWord ? words.loose : words.inside) ?? const SearchWords.none();
   }
 
   /// The condition for a session whose title has [words]. Without any nothing
@@ -132,7 +138,8 @@ final class SearchStore {
       : words.conditionFor('title');
 
   /// Titles that match [text], best first. With [anyWord] those with some of its
-  /// words count, and with [archived] only chats that are, or are not.
+  /// words count, with [insideWords] those with all of them in longer ones, and
+  /// with [archived] only chats that are, or are not.
   List<SessionRecord> titles(
     String text, {
     String? agentId,
@@ -140,9 +147,10 @@ final class SearchStore {
     Set<String> excludeSources = const {},
     bool? archived,
     bool anyWord = false,
+    bool insideWords = false,
     int limit = 20,
   }) {
-    final words = _wordsOf(text, anyWord: anyWord);
+    final words = _wordsOf(text, anyWord: anyWord, insideWords: insideWords);
     if (words.isEmpty) return const [];
     final isIndexed = words.route == SearchRoute.words;
     final (named, values) = isIndexed
@@ -189,7 +197,8 @@ LIMIT ?''',
   /// per session unless [sessionId] narrows it to one; [exceptSessionId] is left
   /// out. It was said [after] one time, or at it, and [before] another one, by
   /// one of [roles]. With [isReplaced] only what a summary has taken the place
-  /// of, and with [anyWord] also what has only some of the words.
+  /// of, with [anyWord] also what has only some of the words, and with
+  /// [insideWords] what has all of them in longer ones.
   List<SearchHit> messages(
     String text, {
     String? agentId,
@@ -203,10 +212,11 @@ LIMIT ?''',
     DateTime? before,
     bool isReplaced = false,
     bool anyWord = false,
+    bool insideWords = false,
     int limit = 20,
     int offset = 0,
   }) {
-    final words = _wordsOf(text, anyWord: anyWord);
+    final words = _wordsOf(text, anyWord: anyWord, insideWords: insideWords);
     if (words.isEmpty) return const [];
     final table = switch (words.route) {
       SearchRoute.words => 'messages_fts',
@@ -319,12 +329,13 @@ ORDER BY s.source = '${SessionSource.cron}',
 
   Map<int, SearchHit> _hits(String? table, SearchWords words, List<int> ids) {
     if (ids.isEmpty) return const {};
-    // The plus keeps FTS5 from evaluating the search once for each id.
+    // The plus keeps FTS5 from evaluating the search once for each id. Where
+    // every letter counts as a word, a text with spaces needs more of them.
     final rows = _db.select(
       '''
 SELECT m.id AS message_id, m.role AS message_role, m.timestamp AS message_at,
   m.display_kind AS message_kind, m.author_name AS message_author,
-  ${table == null ? 'm.content' : "snippet($table, 0, '>>>', '<<<', '…', 24)"}
+  ${table == null ? 'm.content' : "snippet($table, 0, '>>>', '<<<', '…', ${words.isInside ? 64 : 24})"}
   AS snippet, s.*
 FROM messages m
 ${table == null ? '' : 'JOIN $table ON m.id = $table.rowid'}

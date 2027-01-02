@@ -69,6 +69,40 @@ void main() {
     expect(ids, [...ids]..sort((a, b) => b!.compareTo(a!)));
   });
 
+  test('finds words inside longer ones, for those who ask for it', () {
+    chat('de', [
+      'Die Krankenversicherung hat geschrieben, der Haustürschlüssel ist weg.',
+    ], title: 'Rohübersetzung für Zahnärzte');
+    chat('zh', ['修改youer服务端']);
+    final search = store.search;
+    for (final (query, chat, excerpt) in [
+      ('versicherung', 'de', 'Kranken>>>versicherung<<< hat'),
+      ('Versicherung schlüssel', 'de', 'Haustür>>>schlüssel<<< ist'),
+      ('youer', 'zh', '修改>>>youer<<<服务端'),
+    ]) {
+      expect(search.messages(query), isEmpty, reason: query);
+      final hit = search.messages(query, insideWords: true).single;
+      expect(hit.session.id, chat);
+      expect(hit.snippet, contains(excerpt));
+    }
+    for (final query in ['Übersetzung', 'ärzte', 'ÄRZTE übersetzung']) {
+      expect(search.titles(query), isEmpty, reason: query);
+      expect(search.titles(query, insideWords: true).single.id, 'de');
+    }
+    // Too short, not there, the accent left out, and a phrase in another order.
+    for (final query in [
+      'hat',
+      'weg versicherung',
+      'versicherungen',
+      'schlussel',
+      '"schlüssel versicherung"',
+      '提醒我',
+      '',
+    ]) {
+      expect(search.messages(query, insideWords: true), isEmpty, reason: query);
+    }
+  });
+
   test('a search asks the index first, whatever it leaves out', () {
     for (final archived in [null, true]) {
       for (final exclude in [
@@ -88,6 +122,12 @@ void main() {
               agentId: 'default',
               excludeSources: exclude,
               archived: archived,
+            )
+            ..messages(
+              text,
+              excludeSources: exclude,
+              archived: archived,
+              insideWords: true,
             );
         }
       }
@@ -96,7 +136,7 @@ void main() {
       for (final MapEntry(:key, :value) in store.queryPlans.entries)
         if (key.contains('MATCH')) value,
     ];
-    expect(searches, hasLength(12));
+    expect(searches, hasLength(16));
     for (final steps in searches) {
       expect(
         steps.firstWhere((step) => step.startsWith(RegExp('SCAN|SEARCH'))),

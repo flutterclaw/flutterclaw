@@ -56,6 +56,30 @@ void main() {
     }
   });
 
+  test('says when the words are only parts of others', () async {
+    const inside = 'here they are parts of longer ones';
+    final whole = say('Der Schlüssel liegt unter der Matte.');
+    final part = say('Die Krankenversicherung sucht den Haustürschlüssel.');
+    for (final sessionId in [null, part]) {
+      final found = await search('versicherung', sessionId: sessionId);
+      expect(found, contains(inside));
+      expect(found, contains('>>>versicherung<<<'));
+      expect(found, contains(part));
+      // Better than what has one of the words alone.
+      final both = await search('versicherung schlüssel', sessionId: sessionId);
+      expect(both, contains(inside));
+      expect(both, isNot(contains(whole)));
+      expect(
+        await search('versicherung fahrrad', sessionId: sessionId),
+        isNot(contains(inside)),
+      );
+    }
+    final exact = await search('schlüssel');
+    expect(exact, contains(whole));
+    expect(exact, isNot(contains(part)));
+    expect(exact, isNot(contains(inside)));
+  });
+
   test('a message with every word stands alone', () async {
     final whole = say('The garden fence is green.');
     final some = say('The garden has apples.');

@@ -4,7 +4,6 @@ import '../../api/session.dart';
 import '../../api/tool.dart';
 import '../../engine/system_prompt.dart' show isGroupChat;
 import '../../kernel/kernel.dart';
-import '../../store/search_words.dart';
 import '../policy/session_state.dart';
 import '../text_window.dart';
 import '../tool_failure.dart';
@@ -13,6 +12,7 @@ import 'said_around.dart';
 import 'said_text.dart';
 import 'search_advice.dart';
 import 'search_span.dart';
+import 'session_matches.dart';
 import 'session_status.dart';
 
 /// One call of `session_search` for the conversations of [_agentId].
@@ -241,10 +241,9 @@ final class SessionSearch {
     final hereId = _agentId == _context.agentId ? _context.sessionId : null;
     final excluded = _excluded;
     final limit = _limitOr(3);
-    List<SearchHit> hitsFor({required bool anyWord}) => [
-      for (final hit in _matches(query, hereId, anyWord: anyWord))
-        if (!excluded.contains(hit.session.id)) hit,
-    ];
+    final matches = _matchesOf(query);
+    (List<SearchHit>, MatchFit) hitsFor(List<MatchFit> fits) =>
+        matches.first(fits, hereId: hereId, excluded: excluded);
     List<String> notesFor({required bool anyWord}) => switch (_withNotes) {
       final agent? => foundNotes(
         agent,
@@ -257,14 +256,15 @@ final class SessionSearch {
       ),
       null => const [],
     };
-    final hits = hitsFor(anyWord: false);
+    var (hits, fit) = hitsFor(const [MatchFit.words, MatchFit.insideWords]);
     _sort(hits);
     var shown = hits.take(limit).toList();
+    // These have parts of words among the others.
     var notes = notesFor(anyWord: false);
     // Places with only some of the words are better than none.
-    final isLoose = shown.isEmpty && notes.isEmpty;
-    if (isLoose) {
-      shown = _bestOf(query, hitsFor(anyWord: true)).take(limit).toList();
+    if (shown.isEmpty && notes.isEmpty) {
+      (hits, fit) = hitsFor(const [MatchFit.someWords]);
+      shown = hits.take(limit).toList();
       _sort(shown);
       notes = notesFor(anyWord: true);
     }
@@ -279,7 +279,7 @@ final class SessionSearch {
     }
     return ToolResult(
       text: [
-        if (isLoose) _onlySome,
+        if (shown.isNotEmpty || fit == MatchFit.someWords) ?fit.note,
         for (final (index, hit) in shown.indexed) ...[
           '${_said.heading(hit.session)}'
               '${hit.session.id == hereId ? ' (this one, before its summary)' : ''}',
@@ -324,84 +324,21 @@ final class SessionSearch {
     ];
   }
 
-  static const String _onlySome =
-      'Nothing has every word; these have some of them.';
-
-  static List<SearchHit> _bestOf(String query, List<SearchHit> hits) =>
-      SearchWords.of(query).loose?.mostFirst(hits, (hit) => hit.snippet) ??
-      hits;
+  SessionMatches _matchesOf(String query) => SessionMatches(
+    _kernel.store.search,
+    query,
+    agentId: _agentId,
+    roles: _roles,
+    span: _span,
+  );
 
   String get _atThatTime => _span.isEverything
       ? '.'
       : ' at that time. Try it without after and before.';
 
-  /// The best match of each conversation, those whose name fits first. The model
-  /// sees what is in the present one, [hereId], but not what a summary has
-  /// replaced there. With [anyWord] some of the words are enough.
-  Iterable<SearchHit> _matches(
-    String query,
-    String? hereId, {
-    required bool anyWord,
-  }) sync* {
-    final search = _kernel.store.search;
-    if (hereId != null) {
-      yield* search.messages(
-        query,
-        sessionId: hereId,
-        roles: _roles,
-        after: _span.after,
-        before: _span.before,
-        isReplaced: true,
-        anyWord: anyWord,
-        limit: 1,
-      );
-    }
-    final said = {
-      for (final hit in search.messages(
-        query,
-        agentId: _agentId,
-        exceptSessionId: hereId,
-        roles: _roles,
-        after: _span.after,
-        before: _span.before,
-        anyWord: anyWord,
-        limit: 100,
-      ))
-        hit.session.id: hit,
-    };
-    final SearchSpan(:after, :before) = _span;
-    for (final session in search.titles(
-      query,
-      agentId: _agentId,
-      anyWord: anyWord,
-      limit: 100,
-    )) {
-      if (session.id == hereId) continue;
-      if (said.remove(session.id) case final hit?) {
-        yield hit;
-      } else if ((after == null || !session.lastActivityAt.isBefore(after)) &&
-          (before == null || session.startedAt.isBefore(before))) {
-        yield SearchHit(session: session, snippet: session.title ?? '');
-      }
-    }
-    yield* said.values;
-  }
-
   /// The matches in one conversation.
   ToolResult _inside(SessionRecord session, String query) {
-    List<SearchHit> hitsFor({required bool anyWord}) =>
-        _kernel.store.search.messages(
-          query,
-          sessionId: session.id,
-          roles: _roles,
-          after: _span.after,
-          before: _span.before,
-          anyWord: anyWord,
-          limit: 20,
-        );
-    var hits = hitsFor(anyWord: false);
-    final isLoose = hits.isEmpty;
-    if (isLoose) hits = _bestOf(query, hitsFor(anyWord: true));
+    final (hits, fit) = _matchesOf(query).inside(session.id);
     _sort(hits);
     return ToolResult(
       text: hits.isEmpty
@@ -410,7 +347,7 @@ final class SessionSearch {
               ...adviceAfterNothing(query),
             ].join(' ')
           : [
-              if (isLoose) _onlySome,
+              ?fit.note,
               _said.heading(session),
               for (final hit in hits)
                 '#${hit.messageId} (${_said.minuteOf(hit.at!)}, '

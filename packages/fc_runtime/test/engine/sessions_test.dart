@@ -379,6 +379,19 @@ void main() {
     expect(engine.sessions.search('  '), isEmpty);
   });
 
+  test('parts of words are found where nothing has the words', () async {
+    final part = await engine.newSession(title: 'Insurance');
+    await engine.ask(part.id, 'Was kostet die Krankenversicherung?');
+    List<String> found(String text, {int offset = 0}) => [
+      for (final hit in engine.sessions.search(text, offset: offset))
+        hit.session.id,
+    ];
+    expect(found('versicherung'), [part.id]);
+    final whole = await engine.newSession(title: 'Versicherung');
+    expect(found('versicherung'), [whole.id]);
+    expect(found('versicherung', offset: 1), isEmpty);
+  });
+
   test('an unread mark follows the replies', () async {
     final session = await engine.newSession();
     engine.clock.advance(const Duration(seconds: 1));

@@ -94,6 +94,9 @@ matches OpenClaw's. Chats of the app and of Hermes clients have no key.
 - **Search** (`SearchStore`) gives each conversation one place, for its best message, before the limit counts: one long chat
   would take all places otherwise. What a search leaves out, such as routines or the archive, is left out in the query for the
   same reason. The app says "at least" when an answer is as long as it can be (`ChatFeedState.isCut`).
+  Only when nothing has the words, and each has four letters or more, the index of parts is asked for them inside longer
+  words ("versicherung" in "Krankenversicherung"); accents count there. `session_search` tells the model so, and looks for places
+  with only some of the words after that.
 
 Two numbers protect clients from acting on old information. `revision` grows with
 every change, and a mutation names the one it was based on. `generation` grows

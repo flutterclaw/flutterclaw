@@ -199,7 +199,33 @@ final class LocalSessions implements SessionService {
     int offset = 0,
   }) {
     if (text.trim().isEmpty) return const [];
-    final wanted = limit + offset;
+    List<SearchHit> found({required bool insideWords}) => _found(
+      text,
+      agentId: agentId,
+      sources: sources,
+      excludeSources: excludeSources,
+      archived: archived,
+      insideWords: insideWords,
+      limit: limit + offset,
+    );
+    final hits = found(insideWords: false);
+    // Parts of words only where nothing has the words themselves.
+    return (hits.isEmpty ? found(insideWords: true) : hits)
+        .skip(offset)
+        .take(limit)
+        .toList();
+  }
+
+  /// Chats whose title fits first, then those in which the words were said.
+  List<SearchHit> _found(
+    String text, {
+    required String? agentId,
+    required Set<String>? sources,
+    required Set<String> excludeSources,
+    required bool? archived,
+    required bool insideWords,
+    required int limit,
+  }) {
     final titles = [
       for (final session in _kernel.store.search.titles(
         text,
@@ -207,7 +233,8 @@ final class LocalSessions implements SessionService {
         sources: sources,
         excludeSources: excludeSources,
         archived: archived,
-        limit: wanted,
+        insideWords: insideWords,
+        limit: limit,
       ))
         SearchHit(session: session, snippet: session.title ?? ''),
     ];
@@ -220,10 +247,11 @@ final class LocalSessions implements SessionService {
         sources: sources,
         excludeSources: excludeSources,
         archived: archived,
-        limit: wanted + titles.length,
+        insideWords: insideWords,
+        limit: limit + titles.length,
       ))
         if (!known.contains(hit.session.id)) hit,
-    ].skip(offset).take(limit).toList();
+    ];
   }
 
   @override
