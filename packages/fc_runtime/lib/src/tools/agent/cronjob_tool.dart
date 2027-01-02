@@ -39,6 +39,8 @@ final class CronjobTool extends Tool
   final RoutineApps _apps;
   final RoutineNames _names;
 
+  String? get _phoneZone => _kernel.host.status.timeZone;
+
   @override
   final ToolDescriptor descriptor = ToolDescriptor(
     name: 'cronjob_manage',
@@ -429,9 +431,7 @@ final class CronjobTool extends Tool
         return ToolResult(
           text: jobs.isEmpty
               ? 'There are no routines.'
-              : canonicalJson({
-                  'jobs': [for (final job in jobs) cronjobView(job)],
-                }),
+              : cronjobList(jobs, phoneZone: _phoneZone),
           summary: context.say('Routines: {count}', {'count': jobs.length}),
         );
     }
@@ -445,9 +445,7 @@ final class CronjobTool extends Tool
     switch (action) {
       case 'list':
         return ToolResult(
-          text: canonicalJson({
-            'jobs': [cronjobView(job, whole: true)],
-          }),
+          text: cronjobList([job], phoneZone: _phoneZone, whole: true),
           summary: context.say('Looked at: {name}', {'name': job.name}),
         );
       case 'update':
@@ -465,12 +463,13 @@ final class CronjobTool extends Tool
           saved,
           'Changed',
           context.say('Changed: {name}', {'name': job.name}),
+          phoneZone: _phoneZone,
           isKnown: arguments.text('prompt') != null,
           zoneNote: keptZone(
             arguments,
             before: job.schedule,
             after: saved.schedule,
-            phoneZone: _kernel.host.status.timeZone,
+            phoneZone: _phoneZone,
           ),
           missing: _names.missingFor(saved, context.sessionId, context.say),
         );
@@ -479,12 +478,14 @@ final class CronjobTool extends Tool
           await _switched(job, CronJobState.paused, context),
           'Paused',
           context.say('Paused: {name}', {'name': job.name}),
+          phoneZone: _phoneZone,
         );
       case 'resume':
         return cronjobSaved(
           await _switched(job, CronJobState.active, context),
           'Resumed',
           context.say('Resumed: {name}', {'name': job.name}),
+          phoneZone: _phoneZone,
         );
       case 'remove':
         if (_isInRoutine(context)) return _end(job, context);
@@ -524,7 +525,10 @@ final class CronjobTool extends Tool
           context,
         );
       case 'runs':
-        return cronjobRuns(_kernel.cron.runs(id, limit: 10));
+        return cronjobRuns(
+          _kernel.cron.runs(id, limit: 10),
+          phoneZone: _phoneZone,
+        );
     }
     throw ToolFailure('The action "$action" is not known.');
   }
@@ -565,6 +569,7 @@ final class CronjobTool extends Tool
       job,
       'Created',
       context.say('Created: {name}', {'name': job.name}),
+      phoneZone: _phoneZone,
       isKnown: true,
       missing: _names.missingFor(job, context.sessionId, context.say),
     );
@@ -613,7 +618,7 @@ final class CronjobTool extends Tool
       arguments,
       now: _kernel.now,
       present: present,
-      phoneZone: _kernel.host.status.timeZone,
+      phoneZone: _phoneZone,
     );
   }
 

@@ -5,6 +5,7 @@ import 'package:fc_core/fc_core.dart';
 
 import '../../api/cron.dart';
 import '../../api/tool.dart';
+import '../../kernel/zones.dart';
 import '../schema.dart';
 import '../text_window.dart';
 import '../tool_failure.dart';
@@ -164,10 +165,49 @@ String? promptProblem(CronJob job, JsonMap arguments) =>
           'of it. Call "list" with job_id "${job.id}" to read it, then "update" '
           'with the whole new prompt and the prompt_id that is shown there.';
 
+/// Says by which clock the times of an answer are written. They are those of the
+/// clock the user sees, because small models repeat them as they are, and each
+/// has its offset, so that `schedule` of a later call understands it.
+JsonMap _timesIn(String? phoneZone) => {'times_in': zoneOrUtc(phoneZone).name};
+
+JsonMap _shownSchedule(CronSchedule schedule, String? phoneZone) =>
+    switch (schedule) {
+      RunOnce(:final at) => {
+        'kind': 'once',
+        'at': isoClock(at, zoneOrUtc(phoneZone)),
+      },
+      RunOnCron(:final expression, :final timeZone) => withoutNulls({
+        'kind': 'cron',
+        'expr': expression,
+        'timezone': timeZone,
+      }),
+      RunEvery() || RunByHand() || RunWhen() => schedule.toJson(),
+    };
+
+/// The routines of an agent, as `list` shows them.
+String cronjobList(
+  List<CronJob> jobs, {
+  required String? phoneZone,
+  bool whole = false,
+}) => canonicalJson({
+  'jobs': [
+    for (final job in jobs)
+      _cronjobView(job, phoneZone: phoneZone, whole: whole),
+  ],
+  ..._timesIn(phoneZone),
+});
+
 /// What the model gets to know about [job], with the [whole] task or only its
 /// beginning. [isKnown] says that the model has just written the task itself.
-JsonMap cronjobView(CronJob job, {bool whole = false, bool isKnown = false}) {
+JsonMap _cronjobView(
+  CronJob job, {
+  required String? phoneZone,
+  bool whole = false,
+  bool isKnown = false,
+}) {
   final isLong = job.prompt.length > _shownPrompt;
+  String? shown(DateTime? at, [String? zone]) =>
+      at == null ? null : isoClock(at, zoneOrUtc(zone ?? phoneZone));
   return withoutNulls({
     'job_id': job.id,
     'name': job.name,
@@ -177,10 +217,13 @@ JsonMap cronjobView(CronJob job, {bool whole = false, bool isKnown = false}) {
           'This is only the beginning of ${job.prompt.length} characters. '
           'Call list with this job_id for all of it.',
     if (isLong && (whole || isKnown)) 'prompt_id': _promptIdOf(job),
-    'schedule': job.schedule.toJson(),
+    'schedule': _shownSchedule(job.schedule, phoneZone),
     'state': job.state.name,
-    'next_run_at': job.nextRunAt?.toIso8601String(),
-    'last_run_at': job.lastRunAt?.toIso8601String(),
+    'next_run_at': shown(job.nextRunAt),
+    if (job.schedule case RunOnCron(:final timeZone?)
+        when timeZone != phoneZone)
+      'next_run_there': shown(job.nextRunAt, timeZone),
+    'last_run_at': shown(job.lastRunAt),
     'last_status': job.lastStatus,
     'last_error': job.lastError,
     'deliver': job.deliver == null ? 'local' : addressOf(job.deliver!),
@@ -191,18 +234,25 @@ JsonMap cronjobView(CronJob job, {bool whole = false, bool isKnown = false}) {
   });
 }
 
+String _toldOf(CronJob job, String? phoneZone, {required bool isKnown}) =>
+    canonicalJson({
+      ..._cronjobView(job, phoneZone: phoneZone, isKnown: isKnown),
+      ..._timesIn(phoneZone),
+    });
+
 /// What the model hears after [job] was stored. [missing] are tools that its
 /// task needs and that it may not use.
 ToolResult cronjobSaved(
   CronJob job,
   String verb,
   String summary, {
+  required String? phoneZone,
   bool isKnown = false,
   String? zoneNote,
   List<String> missing = const [],
 }) => ToolResult(
   text: [
-    '$verb: ${canonicalJson(cronjobView(job, isKnown: isKnown))}',
+    '$verb: ${_toldOf(job, phoneZone, isKnown: isKnown)}',
     ?zoneNote,
     if (job.schedule case RunWhen(trigger: WebhookCame()))
       'The address and the key for it are on the page of the routine in '
@@ -219,21 +269,27 @@ ToolResult cronjobSaved(
 );
 
 /// The last [runs] of a job, as a model reads them.
-ToolResult cronjobRuns(List<CronRun> runs) => ToolResult(
-  text: canonicalJson({
-    'runs': [
-      for (final run in runs)
-        withoutNulls({
-          'status': run.status,
-          'scheduled_for': run.scheduledFor.toIso8601String(),
-          'ended_at': run.endedAt?.toIso8601String(),
-          'summary': run.summary == null ? null : oneLine(run.summary!, 300),
-          'error': run.error,
-          'session_id': run.sessionId,
-        }),
-    ],
-  }),
-);
+ToolResult cronjobRuns(List<CronRun> runs, {required String? phoneZone}) {
+  final zone = zoneOrUtc(phoneZone);
+  return ToolResult(
+    text: canonicalJson({
+      ..._timesIn(phoneZone),
+      'runs': [
+        for (final run in runs)
+          withoutNulls({
+            'status': run.status,
+            'scheduled_for': isoClock(run.scheduledFor, zone),
+            'ended_at': run.endedAt == null
+                ? null
+                : isoClock(run.endedAt!, zone),
+            'summary': run.summary == null ? null : oneLine(run.summary!, 300),
+            'error': run.error,
+            'session_id': run.sessionId,
+          }),
+      ],
+    }),
+  );
+}
 
 /// What a look at what the job called [name] watches found.
 ToolResult cronjobLook(LookAnswer answer, String name, ToolContext context) {

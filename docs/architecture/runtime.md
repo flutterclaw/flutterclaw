@@ -1056,7 +1056,8 @@ about such a job is special: runs, limits, permissions, delivery and `[SILENT]` 
 call that gives the `prompt_id` shown there, so an agent cannot lose what it has not read.
 
 A routine in the time zone of another city stays there when its time is changed without a zone, and the answer of the tool says so,
-because the user may have meant their own clock. The card shows the zone.
+because the user may have meant their own clock. The card shows the zone. Every time the tool gives is one of the clock of the
+phone with its offset (`2027-01-05T08:00:00+01:00`, `times_in` names the zone), because small models repeat it as it is.
 
 The tool has one parameter for all of them, `when`, next to `schedule`. Its action `look` looks at once at
 the page or the file of a job and says whether something is new, without running the job.

@@ -35,7 +35,7 @@ CronSchedule? timesIn(
 }
 
 /// The same for the card of the call: in the words of the agent, and with the
-/// zone when it is not that of the phone.
+/// zone when it does not follow the phone.
 String? shownTimes(
   JsonMap arguments, {
   required DateTime now,

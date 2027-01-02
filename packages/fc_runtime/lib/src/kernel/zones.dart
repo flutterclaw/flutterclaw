@@ -44,6 +44,18 @@ DateTime wallClock(DateTime instant, tz.Location zone) =>
       isUtc: true,
     );
 
+/// [instant] as a clock in [zone] shows it, with the distance to UTC:
+/// `2027-01-05T08:00:00+01:00`.
+String isoClock(DateTime instant, tz.Location zone) {
+  final wall = wallClock(instant, zone);
+  final ahead =
+      (wall.millisecondsSinceEpoch - instant.millisecondsSinceEpoch) ~/
+      Duration.millisecondsPerMinute;
+  String two(int value) => value.toString().padLeft(2, '0');
+  return '${wall.toIso8601String().substring(0, 19)}${ahead < 0 ? '-' : '+'}'
+      '${two(ahead.abs() ~/ 60)}:${two(ahead.abs() % 60)}';
+}
+
 /// The moment at which a clock in [zone] shows the fields of [local], whatever
 /// zone that is in. The reverse of [wallClock].
 DateTime momentOf(DateTime local, tz.Location zone) => tz.TZDateTime(
