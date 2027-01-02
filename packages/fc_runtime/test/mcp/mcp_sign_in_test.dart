@@ -441,6 +441,20 @@ void main() {
       expect(failed.text, contains('<untrusted_tool_result'));
     });
 
+    test('is not shown when the service repeats it', () async {
+      await signIn();
+      service.tokenFailure = (
+        status: 403,
+        json: {
+          'error': 'not_now',
+          'error_description': 'Nothing is known of refresh-1 today.',
+        },
+      );
+      fixture.clock.advance(const Duration(minutes: 61));
+      final result = await fixture.call('mcp_notes_echo', {'a': 1}, here);
+      expect(result.text, contains('Nothing is known of *** today.'));
+    });
+
     test('stays in use while the next one is fetched', () async {
       await signIn();
       fixture.clock.advance(const Duration(minutes: 59));

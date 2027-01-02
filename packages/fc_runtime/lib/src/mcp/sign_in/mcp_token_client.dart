@@ -6,6 +6,7 @@ import 'package:fc_llm/fc_llm.dart' show Pkce;
 import '../../api/refusal.dart';
 import '../../api/service_sign_in.dart';
 import '../../tools/net/safe_http.dart';
+import '../mcp_protocol.dart' show McpException;
 import '../mcp_refusal.dart' show shownReason;
 import '../mcp_settings.dart' show originOfServer;
 import 'mcp_authority.dart';
@@ -294,6 +295,11 @@ final class McpTokenClient {
     }, cancel);
   }
 
+  /// What of a request is worth something to others.
+  static const Set<String> _secretFields = {
+    'code', 'code_verifier', 'device_code', 'refresh_token', 'token', //
+  };
+
   Future<_Answer> _token(
     Uri endpoint,
     Uri server,
@@ -321,6 +327,7 @@ final class McpTokenClient {
           'authorization':
               'Basic ${base64.encode(utf8.encode('${encoded(app.id)}:${encoded(secret)}'))}',
       },
+      secrets: [?secret, for (final name in _secretFields) ?fields[name]],
     );
   }
 
@@ -331,6 +338,7 @@ final class McpTokenClient {
     String body,
     CancelToken cancel, {
     Map<String, String> credentials = const {},
+    List<String> secrets = const [],
   }) async {
     try {
       final response = await _http.send(
@@ -352,7 +360,7 @@ final class McpTokenClient {
       final json = tryDecodeJsonObject(
         utf8.decode(bytes, allowMalformed: true),
       );
-      return _Answer(response.status, json ?? const {});
+      return _Answer(response.status, json ?? const {}, secrets);
     } on SafeHttpException catch (error) {
       throw SignInProblem.unreachable.refusal(error.message);
     }
@@ -386,7 +394,10 @@ final class McpTokenClient {
 
   static Exception _refused(_Answer answer, String what) {
     final why = shownReason(
-      answer.json.text('error_description') ?? _errorIn(answer.json) ?? '',
+      McpException.withoutSecrets(
+        answer.json.text('error_description') ?? _errorIn(answer.json) ?? '',
+        answer.secrets,
+      ),
     );
     return (answer.isBusy ? SignInProblem.unreachable : SignInProblem.refused)
         .refusal(
@@ -397,10 +408,13 @@ final class McpTokenClient {
 }
 
 final class _Answer {
-  const _Answer(this.status, this.json);
+  const _Answer(this.status, this.json, this.secrets);
 
   final int status;
   final JsonMap json;
+
+  /// What was sent, and may come back in an error.
+  final List<String> secrets;
 
   bool get isOk => status >= 200 && status < 300;
 
