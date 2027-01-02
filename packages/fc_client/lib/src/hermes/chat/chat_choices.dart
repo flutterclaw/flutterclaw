@@ -8,10 +8,13 @@ import '../../ports/memory.dart';
 ///
 /// The machine can want the user to agree to a model first. It hands out a
 /// `consent` with its `question`, and takes the model when that comes back.
+/// `agreed` is a question that the list of models had, and that the user said
+/// yes to when they chose.
 typedef ChatChoice = ({
   String? model,
   String? provider,
   String? effort,
+  String? agreed,
   String? question,
   Object? consent,
 });
@@ -35,6 +38,7 @@ final class ChatChoices {
           model: choice.text('model'),
           provider: choice.text('provider'),
           effort: choice.text('effort'),
+          agreed: choice.str('agreed'),
           question: choice.str('question'),
           consent: choice['consent'],
         ),
@@ -44,14 +48,19 @@ final class ChatChoices {
 
   ChatChoice? of(String chatId) => _all[chatId];
 
-  void setModel(String chatId, String model, {String? provider}) =>
-      _set(chatId, (
-        model: model,
-        provider: provider,
-        effort: _all[chatId]?.effort,
-        question: null,
-        consent: null,
-      ));
+  void setModel(
+    String chatId,
+    String model, {
+    String? provider,
+    String? agreed,
+  }) => _set(chatId, (
+    model: model,
+    provider: provider,
+    effort: _all[chatId]?.effort,
+    agreed: agreed,
+    question: null,
+    consent: null,
+  ));
 
   void setEffort(String chatId, String effort) {
     final known = _all[chatId];
@@ -59,6 +68,7 @@ final class ChatChoices {
       model: known?.model,
       provider: known?.provider,
       effort: effort,
+      agreed: known?.agreed,
       question: known?.question,
       consent: known?.consent,
     ));
@@ -80,22 +90,30 @@ final class ChatChoices {
   }) async {
     final choice = _all[temporary];
     if (choice == null) return;
-    final (:model, :provider, :effort, :question, :consent) = choice;
+    final (:model, :provider, :effort, :agreed, :question, :consent) = choice;
     try {
       if (model != null) {
-        final change = await changes.setModel(
+        Future<HermesMutation> send(Object? consent) => changes.setModel(
           sessionId,
           model: model,
           provider: provider,
-          confirmToken: question != null && question == agreedTo
-              ? consent
-              : null,
+          confirmToken: consent,
         );
+        var change = await send(
+          question != null && question == agreedTo ? consent : null,
+        );
+        // The same words again. Anything more is for the user to read.
+        if (agreed != null &&
+            change.confirmation == agreed &&
+            change.confirmToken != null) {
+          change = await send(change.confirmToken);
+        }
         if (change.confirmation case final asked?) {
           _set(temporary, (
             model: model,
             provider: provider,
             effort: effort,
+            agreed: agreed,
             question: asked,
             consent: change.confirmToken,
           ));
@@ -125,13 +143,14 @@ final class ChatChoices {
   void _save() => _memory.setFact(_machineId, _fact, {
     for (final MapEntry(
           :key,
-          value: (:model, :provider, :effort, :question, :consent),
+          value: (:model, :provider, :effort, :agreed, :question, :consent),
         )
         in _all.entries)
       key: {
         'model': ?model,
         'provider': ?provider,
         'effort': ?effort,
+        'agreed': ?agreed,
         'question': ?question,
         'consent': ?consent,
       },

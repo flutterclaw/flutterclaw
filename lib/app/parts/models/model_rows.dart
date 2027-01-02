@@ -55,7 +55,7 @@ class ModelRow extends StatelessWidget {
           )
         : null;
     final problem =
-        (saysWarning ? option.warning : null) ??
+        (saysWarning ? words.problemOf(option) : null) ??
         (model.trains
             ? words.pickModelTrains
             : option.isListed

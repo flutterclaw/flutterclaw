@@ -98,6 +98,33 @@ void main() {
       defaultId: 'gpt-6.2-sol',
     );
 
+    testWidgets('a provider that did not answer says so above its models', (
+      tester,
+    ) async {
+      ModelOption at(String provider, String name, {bool isSilent = false}) =>
+          ModelOption(
+            id: '$provider-$name',
+            name: name,
+            provider: provider,
+            providerName: provider,
+            isUnreachable: isSilent,
+          );
+      await open(
+        tester,
+        ModelMenu(
+          options: [
+            for (var i = 0; i < 20; i++) at('Studio', 'old $i', isSilent: true),
+            for (var i = 0; i < 20; i++) at('Acme', 'new $i'),
+          ],
+          defaultId: 'Acme-new 1',
+        ),
+      );
+      final silent = find.text(shownWords.pickModelNoAnswer('Studio'));
+      expect(silent, findsNothing);
+      await tap(tester, 'Studio');
+      expect(silent, findsOneWidget);
+    });
+
     testWidgets('all of them are there', (tester) async {
       await open(tester, menu);
       expect(tester.takeException(), isNull);

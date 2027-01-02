@@ -18,6 +18,8 @@ final class ModelOption {
     this.isListed = true,
     this.warning,
     this.trainsOnChats = false,
+    this.isUnreachable = false,
+    this.question,
   });
 
   /// As the machine wants it back.
@@ -52,6 +54,15 @@ final class ModelOption {
   /// The machine says that the company behind it trains on what people write.
   /// Nobody gets it without having agreed.
   final bool trainsOnChats;
+
+  /// Its provider did not answer the machine, so that the list of its models can
+  /// be old.
+  final bool isUnreachable;
+
+  /// What the user has to agree to before a new chat may use it, for example
+  /// that its maker learns from what one writes. Null when there is nothing. A
+  /// chat that exists asks at the change.
+  final String? question;
 }
 
 @immutable

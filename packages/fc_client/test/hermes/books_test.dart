@@ -116,6 +116,34 @@ void main() {
     expect(answers, hasLength(2));
   });
 
+  test('models that need a yes, and a provider that did not answer', () async {
+    final server = FakeHermes();
+    server.methods['model.options'] = (_) => {
+      'providers': [
+        {
+          'slug': 'a',
+          'name': 'A',
+          'models': ['learns', 'plain'],
+          'selection_warnings': {'learns': 'It learns from you. Use it?'},
+        },
+        {
+          'slug': 'b',
+          'name': 'Studio',
+          'models': ['saved'],
+          'unreachable': true,
+        },
+      ],
+    };
+    final rig = Rig(server: server);
+    await rig.connect();
+    await rig.machine.models.refresh();
+
+    final [learns, plain, saved] = rig.machine.models.menu.value.options;
+    expect(learns.question, 'It learns from you. Use it?');
+    expect((plain.question, plain.warning), (null, null));
+    expect((plain.isUnreachable, saved.isUnreachable), (false, true));
+  });
+
   test('models of set up providers, with their efforts', () async {
     final server = FakeHermes();
     server.methods['model.options'] = (_) => {

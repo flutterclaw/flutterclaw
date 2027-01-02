@@ -105,6 +105,15 @@
       }
     }
   },
+  "pickModelNoAnswer": "{company} didn’t answer. This list of its models can be old.",
+  "@pickModelNoAnswer": {
+    "description": "Above or below the models of an AI provider, when the user’s computer asked it for its models and got no answer. company is an AI provider or a server of the user, such as “OpenAI” or “Ollama”",
+    "placeholders": {
+      "company": {
+        "type": "String"
+      }
+    }
+  },
   "pickModelAbout": "About {model}",
   "@pickModelAbout": {
     "description": "Label of a button that shows the facts about a model",

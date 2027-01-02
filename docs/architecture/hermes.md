@@ -92,6 +92,10 @@ otherwise.
   not as usual: `model` (the name of the model), `stands_in_for` (`battery`, `offline`) when another model than the usual one
   answered, and `effort` when the words of the message asked for more or less thought. All of this is ours.
 - **The face of an agent.** Hermes knows no emoji for a profile. Ours is a note in the open part of the row, `ui_meta.emoji`.
+- **Models that need a yes.** `selection_warnings` in the row of a provider has the question for each model that learns from
+  what one writes. A new chat has no session that could ask, so the app asks before it keeps the choice. If the server asks the
+  same at the first message, the answer counts; if it asks more, the user reads that too. A provider with `unreachable` did not
+  answer the server, and the list of models says so.
 - **Which models see pictures.** `model.options` of Hermes does not say it. Ours is `vision_models` in the row of a provider,
   from model to yes or no, without the models where that would be a guess. It is not in `capabilities`, which the schema
   of Hermes closes. The app asks when a picture is attached, and says so before it is sent.

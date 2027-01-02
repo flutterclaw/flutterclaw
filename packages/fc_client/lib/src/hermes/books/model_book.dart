@@ -140,6 +140,8 @@ final class HermesModelBook implements ModelBook {
         isListed: provider.modelFacts == null || facts != null,
         warning: provider.warning,
         trainsOnChats: provider.selectionWarnings.containsKey(model),
+        isUnreachable: provider.isUnreachable,
+        question: provider.selectionWarnings[model],
       );
     }
   }

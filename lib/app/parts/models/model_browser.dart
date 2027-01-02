@@ -8,6 +8,7 @@ import 'model_filters.dart';
 import 'model_lists.dart';
 import 'model_shelf.dart';
 import 'model_start.dart';
+import 'model_words.dart';
 import 'typed_models.dart';
 
 /// All models of a [ModelMenu] in a sheet: a short first view, and behind it the
@@ -259,8 +260,9 @@ class _ModelBrowserState extends State<ModelBrowser> {
         ? account.models
         : account.models.where((it) => (it.maker ?? '') == maker).toList();
     final shown = _filtered(models);
+    final words = context.words;
     return [
-      if (account.warning case final warning?)
+      if (words.problemOf(account.models.first.option) case final warning?)
         SliverToBoxAdapter(
           child: Padding(
             padding: EdgeInsets.fromLTRB(

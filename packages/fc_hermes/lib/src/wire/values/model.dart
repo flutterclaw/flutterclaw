@@ -35,12 +35,13 @@ final class HermesModelProvider {
     this.isCurrent = false,
     this.isUserDefined = false,
     this.isAuthenticated = true,
+    this.isUnreachable = false,
     this.warning,
+    this.selectionWarnings = const {},
     this.apiUrl,
     this.capabilities = const {},
     this.visionModels = const {},
     this.modelFacts,
-    this.selectionWarnings = const {},
   });
 
   factory HermesModelProvider.fromJson(JsonMap json) => HermesModelProvider(
@@ -52,7 +53,15 @@ final class HermesModelProvider {
     isCurrent: json.flag('is_current'),
     isUserDefined: json.flag('is_user_defined'),
     isAuthenticated: json.flag('authenticated', orElse: true),
+    isUnreachable: json.flag('unreachable'),
     warning: json.text('warning'),
+    selectionWarnings: {
+      for (final e
+          in (json.object('selection_warnings') ?? const <String, Object?>{})
+              .entries)
+        if (e.value case final String text when text.trim().isNotEmpty)
+          e.key: text,
+    },
     apiUrl: json.text('api_url'),
     capabilities: {
       for (final e
@@ -71,12 +80,6 @@ final class HermesModelProvider {
       },
       null => null,
     },
-    selectionWarnings: {
-      for (final e
-          in (json.object('selection_warnings') ?? const <String, Object?>{})
-              .entries)
-        if (e.value case final String text) e.key: text,
-    },
   );
 
   /// The id sent as `provider`.
@@ -88,7 +91,16 @@ final class HermesModelProvider {
   final bool isCurrent;
   final bool isUserDefined;
   final bool isAuthenticated;
+
+  /// The server asked it for its models and got no answer. The list is an old
+  /// one then, or the one that the settings name.
+  final bool isUnreachable;
   final String? warning;
+
+  /// What a person has to agree to before a model is taken, by model id: that
+  /// its company trains on what they write. A new chat has no session yet whose
+  /// change could ask.
+  final Map<String, String> selectionWarnings;
   final String? apiUrl;
 
   /// What each model can do, as the server words it, by model id.
@@ -100,8 +112,4 @@ final class HermesModelProvider {
   /// Name, size and price of each model that the provider lists, by model id.
   /// Only the phone says it; null from others.
   final Map<String, JsonMap>? modelFacts;
-
-  /// What a person has to agree to before a model is taken, by model id: that
-  /// its company trains on what they write.
-  final Map<String, String> selectionWarnings;
 }

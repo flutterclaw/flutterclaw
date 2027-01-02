@@ -1,3 +1,4 @@
+import 'package:fc_client/fc_client.dart' show ModelOption;
 import 'package:fc_llm/fc_llm.dart' show ModelRole, PriceLevel;
 
 import '../../../words/words.dart';
@@ -7,6 +8,11 @@ import 'model_shelf.dart';
 typedef ModelLine = ({String shown, String spoken});
 
 extension ModelShelfWords on Words {
+  /// What is wrong with the account of [option]. Null when nothing is known.
+  String? problemOf(ModelOption option) =>
+      option.warning ??
+      (option.isUnreachable ? pickModelNoAnswer(companyOf(option)) : null);
+
   /// Why the model is recommended, in one of a few plain words. With the best
   /// ones of several accounts next to each other, [isOneOfMany], it says of whom.
   String? reasonOf(ShelfModel model, {bool isOneOfMany = false}) =>

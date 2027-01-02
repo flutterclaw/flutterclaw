@@ -21,14 +21,24 @@ final class ChatSettings {
 
   /// Throws a [Trouble] with a question if the user has to agree first.
   Future<void> setModel(ModelOption model) async {
-    if (_chat.ref.isUnborn) {
-      _chat.around.choices.setModel(_id, model.id, provider: model.provider);
-      return _chat.view.show();
-    }
     final asked = _asked;
     _asked = null;
     final isSame =
         asked?.model.id == model.id && asked?.model.provider == model.provider;
+    if (_chat.ref.isUnborn) {
+      final question = model.question;
+      if (question != null && !(isSame && asked?.model.question == question)) {
+        _asked = (model: model, consent: null);
+        throw ChatChoices.askFirst(question);
+      }
+      _chat.around.choices.setModel(
+        _id,
+        model.id,
+        provider: model.provider,
+        agreed: question,
+      );
+      return _chat.view.show();
+    }
     final change = await _chat.now(
       () => _changes.setModel(
         _id,

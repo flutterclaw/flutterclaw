@@ -84,8 +84,11 @@ final class ShelfAccount {
   final String name;
   final List<ShelfModel> models;
 
-  /// What is wrong with the account, in the words of its machine.
-  String? get warning => models.firstOrNull?.option.warning;
+  /// Whether something is wrong with the account, see `Words.problemOf`.
+  bool get hasProblem => switch (models.firstOrNull?.option) {
+    final option? => option.warning != null || option.isUnreachable,
+    null => false,
+  };
 
   /// As many fit into a list that one looks through without searching.
   static const int few = 12;
@@ -214,10 +217,10 @@ final class ModelShelf {
   List<ShelfModel> picks({ShelfModel? used}) {
     final usedAccount = used?.option.provider;
     final sorted = [
-      ...accounts.where((it) => it.id == usedAccount && it.warning == null),
-      ...accounts.where((it) => it.id != usedAccount && it.warning == null),
+      ...accounts.where((it) => it.id == usedAccount && !it.hasProblem),
+      ...accounts.where((it) => it.id != usedAccount && !it.hasProblem),
     ];
-    final broken = accounts.where((it) => it.warning != null);
+    final broken = accounts.where((it) => it.hasProblem);
     final chosen = <ShelfModel>[];
     // The same model can be there with a key of its maker and through a router.
     final names = {if (used != null) squashed(used.option.name)};

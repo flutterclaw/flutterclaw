@@ -32,7 +32,7 @@ class ModelAbout extends StatelessWidget {
     final isPlan = paysByPlan(option.provider);
     final price = option.price;
     final warning =
-        option.warning ??
+        words.problemOf(option) ??
         (model.trains ? words.pickModelTrainsText(option.name) : null);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
