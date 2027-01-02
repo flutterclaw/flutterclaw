@@ -105,12 +105,14 @@ final class DraftDesk {
 
   /// Puts [message] into the composer. What is there comes back later.
   void beginEditing(UserMessage message) {
-    if (editing.value == null) {
+    final isFirst = editing.value == null;
+    if (isFirst) {
       flush();
       _aside = this.message;
     }
     editing.value = message;
     _put(ChatMessage(text: message.text, files: message.files));
+    if (!isFirst && _isTouched) _save();
     controller.focus();
   }
 
@@ -119,6 +121,8 @@ final class DraftDesk {
     editing.value = null;
     _put(_aside ?? const ChatMessage());
     _aside = null;
+    // Without a change the chat may know a newer draft than this one.
+    if (_isTouched) _save();
   }
 
   /// To be called before something is sent. The chat forgets the draft with every
@@ -178,7 +182,7 @@ final class DraftDesk {
     if (now.text == _seen.text && listEquals(now.ids, _seen.ids)) return;
     _seen = now;
     _touch();
-    if (editing.value == null) _savesLater();
+    _savesLater();
   }
 
   void _touch() {
@@ -195,10 +199,28 @@ final class DraftDesk {
   void _save() {
     _saving?.cancel();
     _saving = null;
-    final begun = editing.value == null
-        ? message
-        : _aside ?? const ChatMessage();
+    final begun = switch (editing.value) {
+      null => message,
+      final earlier => _changesOf(
+        earlier,
+      ).followedBy(_aside ?? const ChatMessage()),
+    };
     _handle.saveDraft(_leaving?.followedBy(begun) ?? begun);
+  }
+
+  /// What the user has written instead of [earlier]. Should they not come back to
+  /// it, it is a draft like any other, and sending that removes nothing.
+  ChatMessage _changesOf(UserMessage earlier) {
+    // The files of the earlier message are with the machine.
+    final known = {for (final file in earlier.files) file.id};
+    final now = message;
+    final added = [
+      for (final file in now.files)
+        if (!known.contains(file.id)) file,
+    ];
+    return now.text == earlier.text && added.isEmpty
+        ? const ChatMessage()
+        : ChatMessage(text: now.text, files: added);
   }
 
   /// Saves at once what is not saved yet. For when the user goes somewhere else.

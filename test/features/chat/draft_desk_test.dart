@@ -127,9 +127,89 @@ void main() {
     expect(desk.controller.text.text, 'Earlier');
     desk.controller.text.text = 'Earlier, but better';
     await tester.pump(const Duration(seconds: 1));
-    expect(chat.draft.value.text, 'My draft');
     desk.endEditing();
     expect(desk.controller.text.text, 'My draft');
+    expect(chat.draft.value.text, 'My draft');
+    await tester.pump(const Duration(seconds: 1));
+    expect(desk.controller.text.text, 'My draft');
+  });
+
+  group('a changed message that was not sent', () {
+    const file = FakeFile(id: 'f', name: 'b.png', mimeType: 'image/png');
+    const earlier = UserMessage(id: '1', text: 'Earlier', files: [file]);
+
+    /// What the field says after the user has come back.
+    ChatMessage cameBack() {
+      final desk = open();
+      expect(desk.editing.value, isNull);
+      return desk.message;
+    }
+
+    testWidgets('is the draft above the older one', (tester) async {
+      chat.saveDraft(const ChatMessage(text: 'My draft'));
+      final desk = open()..beginEditing(earlier);
+      desk.controller.text.text = 'Earlier, but better';
+      desk.addFiles(const [_picture]);
+      await tester.pump(const Duration(seconds: 1));
+      expect(desk.controller.text.text, 'Earlier, but better');
+      final draft = cameBack();
+      expect(draft.text, 'Earlier, but better\n\nMy draft');
+      // What belongs to the earlier message stays there.
+      expect(draft.files, [_picture]);
+    });
+
+    testWidgets('is kept at once when leaving', (tester) async {
+      final desk = open()..beginEditing(earlier);
+      desk.controller.text.text = 'Earlier, but better';
+      desk.flush();
+      expect(cameBack().text, 'Earlier, but better');
+    });
+
+    testWidgets('is nothing new when it says the same', (tester) async {
+      chat.saveDraft(const ChatMessage(text: 'My draft'));
+      final desk = open()..beginEditing(earlier);
+      desk.controller.text.text = 'Earlier, but better';
+      await tester.pump(const Duration(seconds: 1));
+      desk.controller.text.text = 'Earlier';
+      await tester.pump(const Duration(seconds: 1));
+      expect(cameBack().text, 'My draft');
+    });
+
+    testWidgets('does not come back after it was sent', (tester) async {
+      final app = TestApp()..fillWithSamples();
+      final chat = app.chatNamed('Trip to Lisbon')
+        ..add(const UserMessage(id: 'e', text: 'In May', canEdit: true))
+        ..saveDraft(const ChatMessage(text: 'And a hotel'));
+      await app.pump(tester, at: chatAt(chat.ref));
+      await tester.longPress(find.text('In May'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Edit').last);
+      await tester.pumpAndSettle();
+      await tester.enterText(field(), 'In June');
+      await tester.play(const Duration(seconds: 1));
+      expect(chat.draft.value.text, 'In June\n\nAnd a hotel');
+      await tester.write('In June');
+      await tester.play(const Duration(seconds: 2));
+      expect(chat.calls.join(' '), contains('edit e'));
+      expect(tester.written, 'And a hotel');
+      expect(chat.draft.value.text, 'And a hotel');
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('leaves a draft alone that came meanwhile', (tester) async {
+      final desk = open()..beginEditing(earlier);
+      chat.saveDraft(const ChatMessage(text: 'From a talk'));
+      desk.endEditing();
+      expect(chat.draft.value.text, 'From a talk');
+    });
+
+    testWidgets('is forgotten when another one is changed', (tester) async {
+      final desk = open()..beginEditing(earlier);
+      desk.controller.text.text = 'Earlier, but better';
+      await tester.pump(const Duration(seconds: 1));
+      desk.beginEditing(const UserMessage(id: '2', text: 'Later'));
+      expect(chat.draft.value.isEmpty, isTrue);
+    });
   });
 
   testWidgets('nothing old is saved after a message was sent', (tester) async {
