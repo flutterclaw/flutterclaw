@@ -51,7 +51,7 @@ final class McpGrants {
 
   /// The token for a request to [server], or null without a sign-in.
   Future<String?> tokenFor(McpServer server) async {
-    final grant = await _read(server);
+    final grant = await at(server);
     if (grant == null) return null;
     final expiresAt = grant.expiresAt;
     if (expiresAt == null || grant.refreshToken == null) return grant.token;
@@ -69,7 +69,7 @@ final class McpGrants {
   /// The server has not accepted [refused]. Returns whether there is another
   /// token to try.
   Future<bool> replace(McpServer server, String refused) async {
-    final grant = await _read(server);
+    final grant = await at(server);
     if (grant == null) return false;
     if (grant.token != refused) return true;
     if (grant.refreshToken == null) {
@@ -81,11 +81,8 @@ final class McpGrants {
     return await _renew(server, grant) != null;
   }
 
-  /// What the user has already agreed to at [server].
-  Future<String?> scopeOf(McpServer server) async =>
-      (await _read(server))?.scope;
-
-  Future<McpGrant?> _read(McpServer server) async {
+  /// What the user has agreed to at [server]. Null without a sign-in.
+  Future<McpGrant?> at(McpServer server) async {
     if (of(server) != McpSignIn.active) return null;
     final grant = McpGrant.read(
       await _kernel.host.secrets.read(secretOf(server.name)),

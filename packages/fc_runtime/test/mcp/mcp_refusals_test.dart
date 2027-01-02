@@ -237,8 +237,29 @@ void main() {
         );
         expect(result.wasExecuted, isFalse);
         expect(server.of('tools/call'), hasLength(1));
+        // It can be reached, as its answer shows.
+        expect(fixture.mcp.servers.single.state, McpConnectionState.ready);
       });
     }
+
+    test('of something else than the call leaves the server broken', () async {
+      McpServer known() => fixture.mcp.servers.single;
+      for (final status in [404, 405, 500]) {
+        await refused(status, '{"error":"Nobody is here"}');
+        expect(known().state, McpConnectionState.failed, reason: '$status');
+      }
+      final server = await FakeMcpServer.start('2025-06-18');
+      await add(server);
+      answering(
+        server,
+        (_) => true,
+        status: 403,
+        body: '{"error":"Your account is closed"}',
+      );
+      await fixture.mcp.reconnect('fake');
+      expect((await call()).text, contains('Your account is closed'));
+      expect(known().state, McpConnectionState.failed);
+    });
 
     test('is told when it is plain text', () async {
       final (result, _) = await refused(

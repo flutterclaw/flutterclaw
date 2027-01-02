@@ -260,6 +260,7 @@ final class McpTokenClient {
       refreshToken: answer.json.text('refresh_token') ?? refresh,
       expiresAt: _expiryIn(answer.json, asked),
       scope: _scopeIn(answer.json) ?? grant.scope,
+      refused: grant.refused,
     );
   }
 

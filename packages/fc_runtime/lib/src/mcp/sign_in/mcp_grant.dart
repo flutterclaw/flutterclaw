@@ -34,6 +34,7 @@ final class McpGrant {
     this.refreshToken,
     this.expiresAt,
     this.scope,
+    this.refused = const [],
   });
 
   /// Null for something else than a grant.
@@ -62,6 +63,7 @@ final class McpGrant {
           ? null
           : DateTime.fromMillisecondsSinceEpoch(expires, isUtc: true),
       scope: json.text('scope'),
+      refused: json.strings('refused'),
     );
   }
 
@@ -76,7 +78,44 @@ final class McpGrant {
 
   /// Null when the service did not say.
   final DateTime? expiresAt;
+
+  /// What the service says it gave, or what it was asked for when it said
+  /// nothing.
   final String? scope;
+
+  /// The access the user signed in for and did not get. It ends with the
+  /// sign-in, so that a better account or plan gets another chance.
+  final List<String> refused;
+
+  /// Each access in [scope], and an empty name when the service named none.
+  static List<String> namesIn(String? scope) => scope == null
+      ? const ['']
+      : [
+          for (final name in scope.split(' '))
+            if (name.isNotEmpty) name,
+        ];
+
+  /// Whether signing in once more for [wanted] gives nothing new.
+  bool hasInVain(String? wanted) {
+    final known = {...refused, if (scope != null) ...namesIn(scope)};
+    return namesIn(wanted).every(known.contains);
+  }
+
+  /// The same with a note of what of [wanted] it does not have.
+  McpGrant without(Set<String> wanted) => McpGrant(
+    origin: origin,
+    token: token,
+    app: app,
+    tokenEndpoint: tokenEndpoint,
+    revokeEndpoint: revokeEndpoint,
+    resource: resource,
+    refreshToken: refreshToken,
+    expiresAt: expiresAt,
+    scope: scope,
+    refused: [
+      ...wanted.difference({if (scope != null) ...namesIn(scope)}),
+    ],
+  );
 
   JsonMap toJson() => {
     'origin': origin,
@@ -90,5 +129,6 @@ final class McpGrant {
     'refresh': ?refreshToken,
     'expires': ?expiresAt?.millisecondsSinceEpoch,
     'scope': ?scope,
+    if (refused.isNotEmpty) 'refused': refused,
   };
 }

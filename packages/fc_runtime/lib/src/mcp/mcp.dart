@@ -577,10 +577,20 @@ final class LocalMcp implements McpService, McpToolSource {
       if (error.code <= -32600 && !isOurs) _catalog.expire(name);
       rethrow;
     } on McpLoginRequired catch (error) {
-      _needsLogin(name, link, error);
-      rethrow;
+      if (!error.isForMore || !_logins.isThere(server)) {
+        _needsLogin(name, link, error);
+        rethrow;
+      }
+      // The service has looked at the login and knows it.
+      _catalog.noteLogin(name, link.identity, isWanted: false);
+      _setState(link, McpConnectionState.ready);
+      throw await _logins.missing(server, error);
     } on McpTransportError catch (error) {
-      _setState(link, McpConnectionState.failed, error: error.message);
+      if (!isOurs && error.isRefusal) {
+        _setState(link, McpConnectionState.ready);
+      } else {
+        _setState(link, McpConnectionState.failed, error: error.message);
+      }
       rethrow;
     }
   }

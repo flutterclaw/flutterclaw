@@ -6,12 +6,14 @@ import '../../kernel/kernel.dart';
 import '../../kernel/refuse.dart';
 import '../../tools/net/address_guard.dart';
 import '../../tools/net/safe_http.dart';
-import '../mcp_protocol.dart' show McpLoginRequired;
+import '../mcp_protocol.dart' show McpAccessMissing, McpLoginRequired;
+import '../mcp_refusal.dart' show shownReason;
 import '../mcp_server_check.dart';
 import '../mcp_settings.dart';
 import '../registered_app.dart';
 import 'mcp_authority.dart';
 import 'mcp_challenge.dart';
+import 'mcp_grant.dart';
 import 'mcp_grants.dart';
 import 'mcp_sign_ins.dart';
 import 'mcp_token_client.dart';
@@ -87,7 +89,52 @@ final class McpLogins {
   /// The server [name] wants another login, for the reason in [error].
   void wants(String name, McpLoginRequired error) {
     if (error.scope case final scope?) _wanted[name] = scope;
-    if (error.isForMore) _wantsMore.add(name);
+    // The page of the server offers it.
+    if (error.isForMore && _wantsMore.add(name)) _kernel.toolsChanged();
+  }
+
+  /// Whether [server] gets a key or a sign-in with each request.
+  bool isThere(McpServer server) =>
+      _settings.hasCredential(server) || of(server) == McpSignIn.active;
+
+  /// What to say when the login at [server] is fine but does not cover a call.
+  ///
+  /// The user is asked for more only as long as that can help: not for what the
+  /// service has not given to them before, and not for what it says it gave.
+  Future<McpAccessMissing> missing(
+    McpServer server,
+    McpLoginRequired error,
+  ) async {
+    final needs = shownReason(error.shownScope ?? '');
+    McpAccessMissing telling(String advice) => McpAccessMissing(
+      'The service refused this call, because the login there does not cover '
+      'it${needs == null ? '' : ' (needs: $needs)'}. Its other tools go on '
+      'working. $advice',
+      quotesServer: needs != null,
+    );
+    if (_settings.hasCredential(server)) {
+      return telling(
+        'Do not call this tool again. Tell the user: a key that covers it can '
+        'be entered in the app, under Connectors.',
+      );
+    }
+    final grant = await grants.at(server);
+    if (grant != null && grant.hasInVain(error.scope)) {
+      return telling(
+        'The user has signed in for this and the service still does not allow '
+        'it, so their account or plan may not have it. Do not call this tool '
+        'again and do not ask them to sign in again. Tell them. Once their '
+        'account has it, they sign out and in again in the app, under '
+        'Connectors.',
+      );
+    }
+    wants(server.name, error);
+    return telling(
+      'Do not call this tool again before the user has allowed it. Ask them '
+      'whether they want to. In a chat with them, mcp_manage with connect and '
+      'its name shows them a button for that. They can also do it in the app, '
+      'under Connectors.',
+    );
   }
 
   /// Whether a tool of [server] needs more access than the user has given. Its
@@ -116,7 +163,7 @@ final class McpLogins {
       isSame ? await _settings.addresses.of(before) : url,
       app: _appFor(server),
       scope: isSame
-          ? joinedScopes(await grants.scopeOf(before), _wanted[name])
+          ? joinedScopes((await grants.at(before))?.scope, _wanted[name])
           : null,
     );
   }
@@ -124,10 +171,17 @@ final class McpLogins {
   void take(String id, Uri redirect) => _signIns.take(id, redirect);
 
   Future<SignedIn> finish(String id) async {
-    final done = await _signIns.finish(id);
-    _wanted.remove(done.server.name);
-    _wantsMore.remove(done.server.name);
-    return done;
+    final (:server, :grant) = await _signIns.finish(id);
+    final before = await grants.at(server);
+    final wanted = _wanted.remove(server.name);
+    final isForMore = _wantsMore.remove(server.name);
+    return (
+      server: server,
+      grant: grant.without({
+        ...?before?.refused,
+        if (isForMore) ...McpGrant.namesIn(wanted),
+      }),
+    );
   }
 
   void cancel(String id) => _signIns.cancel(id);

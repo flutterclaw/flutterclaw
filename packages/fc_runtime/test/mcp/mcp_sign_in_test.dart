@@ -5,6 +5,7 @@ import 'package:fc_runtime/src/mcp/sign_in/mcp_grants.dart';
 import 'package:fc_runtime/src/tools/agent/mcp_connecting.dart';
 
 import '../tools/support/tool_fixture.dart';
+import '../tools/support/web_server.dart' show mentions;
 import 'fake_mcp_server.dart';
 import 'fake_sign_in.dart';
 
@@ -473,24 +474,51 @@ void main() {
     });
   });
 
-  test('more access is asked for when the server wants it', () async {
-    service.tokens = {'scope': 'notes:read'};
-    await signIn();
+  /// The server wants more access for [method], and calls it [scope].
+  void wantMore({String? scope = 'notes:write', String method = 'tools/call'}) {
     final answer = server.intercept!;
     server.intercept = (request, json) async {
-      if (json['method'] != 'tools/call') return answer(request, json);
+      if (json['method'] != method) return answer(request, json);
       request.response
         ..statusCode = 403
         ..headers.set(
           'www-authenticate',
-          'Bearer error="insufficient_scope", scope="notes:write"',
+          'Bearer error="insufficient_scope"'
+              '${scope == null ? '' : ', scope="$scope"'}',
         );
       await request.response.close();
       return true;
     };
-    final result = await fixture.call('mcp_notes_echo', {'a': 1}, here);
+  }
+
+  Future<ToolResult> echo() => fixture.call('mcp_notes_echo', {'a': 1}, here);
+
+  test('more access is asked for when the server wants it', () async {
+    service.tokens = {'scope': 'notes:read'};
+    await signIn();
+    final answer = server.intercept!;
+    wantMore();
+    final changes = <CatalogChanged>[];
+    fixture.kernel.events.stream
+        .where((event) => event is CatalogChanged)
+        .listen((event) => changes.add(event as CatalogChanged));
+    final result = await echo();
     expect(result.isError, isTrue);
-    expect(fixture.mcp.servers.single.state, McpConnectionState.needsLogin);
+    expect(result.wasExecuted, isFalse);
+    expect(
+      result.text,
+      mentions([
+        '<untrusted_tool_result',
+        '(needs: notes:write)',
+        'mcp_manage with connect',
+      ]),
+    );
+    // Only this call was refused.
+    final refused = fixture.mcp.servers.single;
+    expect((refused.state, refused.error), (McpConnectionState.ready, null));
+    expect(refused.wantsMore, isTrue);
+    await pumpEventQueue();
+    expect(changes, hasLength(1));
     // Another tool works, and the missing access is still missing.
     server.intercept = answer;
     await fixture.call('mcp_notes_echo', {'a': 1}, here);
@@ -505,6 +533,77 @@ void main() {
     await service.agree(started.page);
     final saved = await done;
     expect((saved.state, saved.wantsMore), (McpConnectionState.ready, false));
+  });
+
+  group('more access that the service does not give', () {
+    for (final (name, scope, tokens) in [
+      ('says so', 'notes:write', {'scope': 'notes:read', 'expires_in': 3600}),
+      ('says nothing', 'notes:write', {'expires_in': 3600}),
+      ('names nothing', null, {'scope': 'notes:read', 'expires_in': 3600}),
+    ]) {
+      test('is not asked for again when it $name', () async {
+        service.tokens = tokens;
+        await signIn();
+        wantMore(scope: scope);
+        expect((await echo()).text, contains('mcp_manage with connect'));
+        await signIn();
+        // It is kept with the sign-in, also when the token is renewed.
+        expect(kept(), contains('token-2'));
+        fixture.clock.advance(const Duration(minutes: 61));
+        final result = await echo();
+        expect(result.text, contains('do not ask them to sign in again'));
+        expect(result.text, isNot(contains('mcp_manage')));
+        final known = fixture.mcp.servers.single;
+        expect(known.state, McpConnectionState.ready);
+        expect(known.wantsMore, isFalse);
+        // The plan may be a better one by now.
+        await fixture.mcp.removeCredential('notes');
+        service.tokens = {'scope': 'notes:read', 'expires_in': 3600};
+        await signIn();
+        expect((await echo()).text, contains('mcp_manage with connect'));
+      });
+    }
+
+    test('is remembered while another access is asked for', () async {
+      service.tokens = {'scope': 'notes:read'};
+      await signIn();
+      final answer = server.intercept!;
+      for (final scope in ['notes:write', 'notes:share']) {
+        server.intercept = answer;
+        wantMore(scope: scope);
+        await echo();
+        await signIn();
+      }
+      server.intercept = answer;
+      wantMore();
+      expect((await echo()).text, contains('do not ask them'));
+    });
+  });
+
+  test(
+    'missing access to the whole server is a login that is missing',
+    () async {
+      service.tokens = {'scope': 'notes:read'};
+      await signIn();
+      wantMore(method: 'initialize');
+      await fixture.mcp.reconnect('notes');
+      final result = await echo();
+      expect(result.text, isNot(contains('other tools')));
+      expect(fixture.mcp.servers.single.state, McpConnectionState.needsLogin);
+    },
+  );
+
+  test('a key that does not cover a call is no broken server', () async {
+    server.token = 'correct-horse-battery';
+    await fixture.mcp.save(notes(), credential: 'correct-horse-battery');
+    wantMore(scope: 'correct-horse-battery/write');
+    final result = await echo();
+    expect(
+      result.text,
+      mentions(['(needs: ***/write)', 'a key that covers it']),
+    );
+    final known = fixture.mcp.servers.single;
+    expect((known.state, known.wantsMore), (McpConnectionState.ready, false));
   });
 
   group('signing out', () {

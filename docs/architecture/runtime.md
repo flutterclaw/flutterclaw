@@ -654,6 +654,11 @@ refused request that says it, as servers made with the TypeScript SDK do with a 
 answer with 200 come from a tool and lead to nothing. A refusal without JSON-RPC (a quota, a plan, a missing right) gives its
 reason to the model, marked as text of others, and below 500 the call counts as not carried out (`mcp_refusal.dart`).
 A 403 without a reason is a server that wants a login only when no key was sent.
+A service that says no to one call works: it stays connected after an answer from 400 to 499 to the call itself that has a reason,
+and after a 429. It does not after a 404 or 405 (a wrong address), or when opening the connection is refused. When the login is
+fine but does not cover the call (`insufficient_scope`), the model reads how the service names what is missing, and the page of the
+service offers *Give it more access*. What the user signed in for and did not get is kept with the sign-in (`refused` in
+`McpGrant`) until they sign out, so nobody is sent to sign in for it a second time.
 
 What a tool returns reaches the model whole (`mcp_results.dart`): its texts, and `structuredContent` too unless a text
 has the same data. A picture or a recording is shown. Any other file is saved in `attachments/` of the workspace under a free

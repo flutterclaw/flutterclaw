@@ -31,18 +31,23 @@ sealed class McpException implements Exception {
 
   /// The same without the [secrets] that a server may have repeated.
   McpException without(List<String> secrets) {
-    var text = message;
+    final text = withoutSecrets(message, secrets);
+    return text == message ? this : _with(message: text);
+  }
+
+  static String withoutSecrets(String text, List<String> secrets) {
     for (final secret in secrets) {
       for (final spelling in {secret, decodedPart(secret) ?? secret}) {
         // Something shorter is a part of ordinary words.
         if (spelling.length >= 4) text = text.replaceAll(spelling, '***');
       }
     }
-    return text == message ? this : _with(message: text);
+    return text;
   }
 
   /// The same for a request that the server did or did not get, whatever went
-  /// wrong afterwards or on the way to it.
+  /// wrong afterwards or on the way to it. What the server said was not about
+  /// this request then, so it proves nothing about the others.
   McpException forRequest({required bool wasSent}) =>
       _with(wasExecuted: wasSent);
 
@@ -87,8 +92,9 @@ final class McpServerError extends McpException {
 
 /// The server wants a valid token.
 final class McpLoginRequired extends McpException {
-  const McpLoginRequired({this.scope, this.isForMore = false})
-    : super(
+  const McpLoginRequired({this.scope, this.isForMore = false, String? shownScope})
+    : shownScope = shownScope ?? scope,
+      super(
         'The server wants the user to sign in. In a chat with them, mcp_manage '
         'with connect and its name shows them a button for that. They can also '
         'do it in the app, under Connectors.',
@@ -98,11 +104,38 @@ final class McpLoginRequired extends McpException {
   /// The access that the login must cover, when the one there is does not.
   final String? scope;
 
+  /// What of [scope] people and models may see.
+  final String? shownScope;
+
   /// Whether the login is fine for other calls.
   final bool isForMore;
 
   @override
-  McpException _with({String? message, bool? wasExecuted}) => this;
+  McpException without(List<String> secrets) => switch (shownScope) {
+    final shown? => McpLoginRequired(
+      scope: scope,
+      isForMore: isForMore,
+      shownScope: McpException.withoutSecrets(shown, secrets),
+    ),
+    null => this,
+  };
+
+  @override
+  McpException _with({String? message, bool? wasExecuted}) =>
+      McpLoginRequired(scope: scope, shownScope: shownScope);
+}
+
+/// The login is fine, but it does not cover this call.
+final class McpAccessMissing extends McpException {
+  const McpAccessMissing(super.message, {required this.quotesServer})
+    : super(wasExecuted: false);
+
+  @override
+  final bool quotesServer;
+
+  @override
+  McpException _with({String? message, bool? wasExecuted}) =>
+      McpAccessMissing(message ?? this.message, quotesServer: quotesServer);
 }
 
 /// The server does not speak the protocol, or broke off.
@@ -114,8 +147,19 @@ final class McpTransportError extends McpException {
     this.quotesServer = false,
   });
 
-  /// The HTTP status of the answer that caused it. Null when there was none.
+  /// The HTTP status of the answer that caused it. Null when there was none to
+  /// this request.
   final int? status;
+
+  /// Whether the service itself said no to this one request. It can be reached
+  /// then, and its other tools may work. A wrong address (404, 405) and a page
+  /// of whatever is in front of it are no such answer.
+  bool get isRefusal => switch (status) {
+    404 || 405 => false,
+    429 => true,
+    final status? => status >= 400 && status < 500 && quotesServer,
+    null => false,
+  };
 
   @override
   final bool quotesServer;
@@ -126,7 +170,7 @@ final class McpTransportError extends McpException {
   @override
   McpException _with({String? message, bool? wasExecuted}) => McpTransportError(
     message ?? this.message,
-    status: status,
+    status: wasExecuted == null ? status : null,
     wasExecuted: wasExecuted ?? this.wasExecuted,
     quotesServer: quotesServer,
   );
