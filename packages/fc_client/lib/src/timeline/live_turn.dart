@@ -7,6 +7,7 @@ import 'message_texts.dart';
 import 'step_writer.dart';
 import 'stretch.dart';
 import 'tool_facts.dart';
+import 'wait_words.dart';
 
 /// The turn that runs: writes its events into the [stretch] at the end of the
 /// chat.
@@ -165,13 +166,18 @@ final class LiveTurn {
         return facts != null;
       case final SubagentEvent event:
         return _writer.helperChanged(event);
+      case ReasoningStartedEvent():
+        final haveEnded = endTools();
+        return _unpause() || haveEnded;
+      case TurnFinishingEvent():
+        // Nothing more is written, although the turn goes on for a while.
+        final isWriting = stretch.steps.lastOrNull?.text?.live != null;
+        if (isWriting) _writer.sealText();
+        return _unpause() || isWriting;
       case final StatusUpdateEvent event:
         return _status(event);
-      case ThinkingEvent(text: ''):
-        return switch (stretch.pause?.reason) {
-          null || WorkPauseReason.user || WorkPauseReason.compaction => false,
-          _ => _unpause(),
-        };
+      case ThinkingEvent(:final text):
+        return _line(text);
       case final TurnErrorEvent event:
         error = event;
         return false;
@@ -184,6 +190,7 @@ final class LiveTurn {
     AgentStepEvent() ||
     MessageDeltaEvent() ||
     MessageInterimEvent() ||
+    ReasoningStartedEvent() ||
     ReasoningDeltaEvent() ||
     ReasoningAvailableEvent() ||
     ToolGeneratingEvent() => true,
@@ -196,15 +203,33 @@ final class LiveTurn {
     return true;
   }
 
-  static final RegExp _retry = RegExp(
-    r'retry(?:ing)?\b.*?\bin (\d+(?:\.\d+)?) ?s',
-    caseSensitive: false,
-  );
+  /// The wait that the line of the machine told of.
+  WorkPause? _lineWait;
 
-  static final RegExp _limit = RegExp(
-    r'rate.?limit|\b429\b|quota',
-    caseSensitive: false,
-  );
+  /// The line that the machine shows while the model works is [text] now.
+  bool _line(String text) {
+    if (waitInLine(text) case final wait?) {
+      final isNew = pauseFor(wait);
+      if (isNew) _lineWait = wait;
+      return isNew;
+    }
+    return switch (stretch.pause?.reason) {
+      null || WorkPauseReason.user || WorkPauseReason.compaction => false,
+      // Most lines only say that the model works, also before the next try.
+      _ when text.isNotEmpty => _endLineWait(),
+      _ => _unpause(),
+    };
+  }
+
+  /// A wait that another event told of ends with another event.
+  bool _endLineWait() => identical(stretch.pause, _lineWait) && _unpause();
+
+  /// Takes the [line] that the machine showed when somebody came to the turn.
+  bool joinWait(String line) {
+    final hasChanged = line.isEmpty ? _endLineWait() : _line(line);
+    if (hasChanged) stretch.touch();
+    return hasChanged;
+  }
 
   bool _status(StatusUpdateEvent event) {
     switch (event.kind) {
@@ -214,27 +239,8 @@ final class LiveTurn {
         return stretch.pause?.reason == WorkPauseReason.compaction &&
             _unpause();
     }
-    final told = switch (event.waitsFor) {
-      'provider' => WorkPauseReason.provider,
-      'limit' => WorkPauseReason.limit,
-      'network' => WorkPauseReason.network,
-      'phone' => WorkPauseReason.phone,
-      _ => null,
-    };
-    if (told != null) return pauseFor(WorkPause(told, until: event.retryAt));
-    // A Hermes server only has words for people.
-    final seconds = double.tryParse(_retry.firstMatch(event.text)?[1] ?? '');
-    if (seconds == null || seconds > 86400) return false;
-    return pauseFor(
-      WorkPause(
-        _limit.hasMatch(event.text)
-            ? WorkPauseReason.limit
-            : WorkPauseReason.provider,
-        until: _clock.now().add(
-          Duration(milliseconds: (seconds * 1000).round()),
-        ),
-      ),
-    );
+    final wait = waitOf(event, now: _clock.now());
+    return wait != null && pauseFor(wait);
   }
 
   /// [pause] is null when it goes on. An answer of the user does not end a wait
@@ -260,7 +266,19 @@ final class LiveTurn {
   void complete(MessageCompleteEvent event, {required bool storesStop}) {
     final now = _clock.now();
     final failed = event.status == TurnStatus.error;
+    if (event.isSilent && !failed) {
+      _writer.forgetWords();
+      stretch
+        ..isOver = true
+        ..isSilent = true;
+      return _over(now);
+    }
     final isEmpty = event.failureReason == 'empty_response';
+    // A reason says more than the limit, which is often the same.
+    final limit = failed || event.failureReason != null ? null : event.limit;
+    final reason = limit == TurnLimit.steps
+        ? 'step_limit'
+        : event.failureReason;
     _thinkWhole(event.reasoning);
     final message = event.error ?? error?.message;
     final text = failed
@@ -278,6 +296,7 @@ final class LiveTurn {
       _writer.replyDone(
         text,
         end: switch (event.status) {
+          TurnStatus.complete when limit == TurnLimit.tokens => ReplyEnd.cut,
           TurnStatus.complete => ReplyEnd.complete,
           TurnStatus.interrupted => ReplyEnd.stopped,
           TurnStatus.error => ReplyEnd.failed,
@@ -296,12 +315,12 @@ final class LiveTurn {
         pictures: event.pictures,
       );
     }
-    if (failed || isEmpty || isStepLimit(event.failureReason)) {
+    if (failed || isEmpty || isStepLimit(reason)) {
       stretch.failure = failureOf(
         id: stretch.failureId,
         at: now,
         surface: event.errorSurface ?? error?.surface,
-        reason: event.failureReason ?? error?.code ?? 'unknown',
+        reason: reason ?? error?.code ?? 'unknown',
         message: isEmpty ? null : message,
         hadEffects: _hadUses || stretch.hadUses,
       );

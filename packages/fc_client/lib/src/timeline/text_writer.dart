@@ -127,6 +127,20 @@ abstract base class TextWriter {
     return true;
   }
 
+  /// Takes back what was thought and said here and is in no row.
+  void forgetWords() {
+    final stored = {...stretch.rowSteps.values};
+    for (final step in stretch.steps) {
+      if (stored.contains(step.id)) continue;
+      step.thought?.live?.finish('');
+      step.text?.live?.finish('');
+      step
+        ..thought = null
+        ..text = null;
+    }
+    stretch.steps.removeWhere((step) => step.isEmpty);
+  }
+
   /// The text of the last step is complete. Without [whole] it is what arrived.
   void sealText({String? whole, bool isInterim = false}) {
     final last = _last;

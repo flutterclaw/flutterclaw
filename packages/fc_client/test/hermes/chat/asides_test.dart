@@ -126,6 +126,22 @@ void main() {
     );
   });
 
+  test(
+    'a task that found nothing to tell only ends where it was asked',
+    () async {
+      void end(String id) => server.tell('background.complete', {
+        'task_id': id,
+        'text': '[SILENT] nothing new',
+        'silent': true,
+      });
+
+      await chat.run('/background Look for news');
+      end('bg_7');
+      end('bg_1');
+      await viewer.sees(['me: Hello', 'agent: Hi', 'task: Look for news > ']);
+    },
+  );
+
   test('without words the field gets the command to go on', () async {
     final reply = await chat.run('/btw');
     expect((reply as CommandFillsComposer).text, '/btw ');

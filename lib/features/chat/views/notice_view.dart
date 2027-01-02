@@ -5,6 +5,7 @@ import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../../words/words.dart';
+import 'chat_scope.dart';
 import 'command_output.dart';
 
 /// Something that nobody said: a quiet line, or a card for what a command
@@ -22,6 +23,14 @@ class NoticeView extends StatelessWidget {
       final at? => When.of(context).time(at),
       null => null,
     };
+    if (notice.chatId case final chat?) {
+      return FcReceipt(
+        icon: FcIcon.chats,
+        text: words.chatGoesOnElsewhere,
+        time: time,
+        onTap: () => ChatScope.of(context).acts.openHelper(chat),
+      );
+    }
     return switch (notice.kind) {
       NoticeKind.compacted => FcReceipt(
         icon: FcIcon.history,

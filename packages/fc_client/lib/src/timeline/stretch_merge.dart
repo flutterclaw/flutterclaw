@@ -150,7 +150,11 @@ void _mergeStep(Stretch into, Step stored, Step shown) {
       // It can also be taken back.
       delivery: text.delivery,
       pictures: text.pictures,
-      end: text.end,
+      // Rows do not say when a limit cut it off.
+      end: switch ((text.end, shown.text?.end)) {
+        (ReplyEnd.complete, ReplyEnd.cut) => ReplyEnd.cut,
+        (final end, _) => end,
+      },
     );
   }
   final known = {for (final use in shown.uses) use.id: use};

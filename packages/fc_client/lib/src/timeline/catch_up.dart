@@ -257,6 +257,7 @@ final class CatchUp {
     ToolCompleteEvent() ||
     TerminalOutputEvent() ||
     SubagentEvent() ||
+    TurnFinishingEvent() ||
     StatusUpdateEvent() => true,
     _ => _isWriting(event),
   };
@@ -265,6 +266,7 @@ final class CatchUp {
       frame.event is AgentStepEvent || _isWriting(frame.event);
 
   static bool _isWriting(HermesEvent event) =>
+      event is ReasoningStartedEvent ||
       event is ReasoningDeltaEvent ||
       event is MessageDeltaEvent ||
       event is ToolGeneratingEvent;

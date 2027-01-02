@@ -51,7 +51,7 @@ final class SessionLeases {
 
   SessionLease _lease(String sessionId, Future<HermesSnapshot> opening) {
     _holders.update(sessionId, (n) => n + 1, ifAbsent: () => 1);
-    final lease = SessionLease._(this, sessionId);
+    final lease = SessionLease._(this, sessionId, _profiles[sessionId]);
     lease._snapshot = opening.then(
       (snapshot) => snapshot,
       onError: (Object error, StackTrace stack) {
@@ -91,10 +91,13 @@ final class SessionLeases {
 
 /// One holder of a session.
 final class SessionLease {
-  SessionLease._(this._leases, this.sessionId);
+  SessionLease._(this._leases, this.sessionId, this.profile);
 
   final SessionLeases _leases;
   final String sessionId;
+
+  /// The agent of the session, if it was said.
+  final String? profile;
   late final Future<HermesSnapshot> _snapshot;
   bool _isReleased = false;
 

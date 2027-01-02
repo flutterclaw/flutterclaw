@@ -61,10 +61,11 @@ final class AwaitedTurns {
   }
 
   /// Waits for the turn that a message to [chat] has started.
-  void _await(ChatRef chat) {
-    final id = chat.chatId;
+  void _await(ChatRef chat) => _follow(chat.chatId, chat.agentId);
+
+  void _follow(String id, String? profile) {
     if (_turns.containsKey(id)) return;
-    final lease = _turns[id] = _line.leases.hold(id, profile: chat.agentId);
+    final lease = _turns[id] = _line.leases.hold(id, profile: profile);
     _onChanged();
     unawaited(
       lease.snapshot.then((snapshot) {
@@ -84,7 +85,13 @@ final class AwaitedTurns {
       SessionSnapshotEvent(:final snapshot) => !snapshot.isRunning,
       _ => false,
     };
-    if (isOver) _end(frame.sessionId);
+    if (!isOver) return;
+    // What somebody waits for comes in another chat.
+    if (frame.event case MessageCompleteEvent(:final continuedSessionId?)
+        when _turns.containsKey(frame.sessionId)) {
+      _follow(continuedSessionId, _turns[frame.sessionId]!.profile);
+    }
+    _end(frame.sessionId);
   }
 
   void _end(String sessionId) {

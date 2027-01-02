@@ -15,6 +15,8 @@ final Map<String, _Decoder> _decoders = {
   'reasoning.delta': (p, _) => ReasoningDeltaEvent(p.requireStr('text')),
   'reasoning.available': (p, _) =>
       ReasoningAvailableEvent(p.requireStr('text')),
+  'reasoning.started': (_, _) => const ReasoningStartedEvent(),
+  'turn.finishing': (_, _) => const TurnFinishingEvent(),
   'thinking.delta': (p, _) => ThinkingEvent(p.requireStr('text')),
   'status.update': (p, _) => StatusUpdateEvent(
     kind: p.str('kind') ?? '',
@@ -124,6 +126,7 @@ final Map<String, _Decoder> _decoders = {
   for (final topic in ChangeTopic.values)
     topic.wireName: (_, _) => ChangedEvent(topic),
   // Surfaces a phone does not draw, decoded so that they are not unknown
+  'plugins.changed': (_, _) => const PluginsChangedEvent(),
   'skin.changed': (p, _) => SkinChangedEvent(p),
   'display.status': (p, _) =>
       DisplayEvent(DisplayChange.status, p.text('profile_key'), p),

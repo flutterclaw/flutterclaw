@@ -24,6 +24,7 @@ import 'chat_page.dart';
 import 'chat_sync.dart';
 import 'chat_view.dart';
 import 'handovers.dart';
+import 'moved_turn.dart';
 import 'own_gateway.dart';
 import 'remote_file.dart';
 import 'side_requests.dart';
@@ -91,6 +92,7 @@ final class HermesChat implements SyncedChat {
   late final TimelineBook book;
   final ChatFacts facts = ChatFacts();
   late final ChatAsks asks;
+  final MovedTurn moved = MovedTurn();
   late final ChatView view = ChatView(this);
 
   /// Null while only this phone knows the chat.
@@ -242,7 +244,10 @@ final class HermesChat implements SyncedChat {
   }
 
   @override
-  void takeOpenAsks(HermesSnapshot snapshot) => asks.takeOpen(snapshot.prompts);
+  void takeWaits(HermesSnapshot snapshot) {
+    asks.takeOpen(snapshot.prompts);
+    if (snapshot.waitNotice case final line?) book.joinWait(line);
+  }
 
   @override
   void takeOpenRequests() => around.line.connection.openServerRequests
@@ -258,6 +263,7 @@ final class HermesChat implements SyncedChat {
       admissionId: frame.admissionId,
     );
     if (asks.take(frame)) hasChanged = true;
+    if (isNews && moved.take(event, _ref)) hasChanged = true;
     if (isNews && _takeNews(event)) hasChanged = true;
     if (hasChanged) view.show(isUrgent: !_comesOften(event));
   }
@@ -470,6 +476,7 @@ final class HermesChat implements SyncedChat {
     String? insteadOf,
   }) {
     final outgoing = around.outbox.add(_ref, message, mode: mode);
+    moved.said(outgoing.id);
     if (insteadOf != null) book.keys.setName(outgoing.id, insteadOf);
     view.suggestions.value = const [];
     _placeOutgoing();

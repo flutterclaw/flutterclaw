@@ -314,6 +314,7 @@ final class RowReader {
           text: isModel
               ? modelNameIn(row.storedText, row.metadata)
               : _remarkIn(row),
+          chatId: row.continuedSessionId,
         );
       default:
         return null;

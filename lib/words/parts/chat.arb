@@ -700,6 +700,10 @@
   "@chatSideKept": {
     "description": "Small print on the card: question and answer are gone when the app is started again"
   },
+  "chatGoesOnElsewhere": "The answer comes in a new chat",
+  "@chatGoesOnElsewhere": {
+    "description": "Line in the chat of a routine after the user has written there: the agent answers in another chat, and a tap opens it"
+  },
   "chatSideOpen": "Open its chat",
   "@chatSideOpen": {
     "description": "Button on the card of a task: opens the chat in which it was done"

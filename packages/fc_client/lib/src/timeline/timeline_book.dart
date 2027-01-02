@@ -196,6 +196,10 @@ final class TimelineBook {
     }
   }
 
+  /// The turn that runs waits for what [line] says, or for nothing. Returns
+  /// whether [items] changed.
+  bool joinWait(String line) => _tracker.live?.joinWait(line) ?? false;
+
   /// Whether the last turn is here from its beginning. It cannot be joined
   /// otherwise, because its events count what came before them.
   bool get hasTurnStart {

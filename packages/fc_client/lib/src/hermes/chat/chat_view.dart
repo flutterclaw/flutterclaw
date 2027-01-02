@@ -107,6 +107,7 @@ final class ChatView {
       isReadOnly: originOf(facts.source) == ChatOrigin.helper,
       messenger: facts.messenger,
       isShared: _chat.isShared,
+      continuesIn: _chat.moved.target,
       summary: ref.isUnborn ? null : _chat.around.directory.store.row(ref),
     );
   }
@@ -125,6 +126,7 @@ final class ChatView {
       a.isReadOnly == b.isReadOnly &&
       a.messenger == b.messenger &&
       a.isShared == b.isShared &&
+      a.continuesIn == b.continuesIn &&
       a.summary == b.summary;
 
   void close() {

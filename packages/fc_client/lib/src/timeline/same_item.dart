@@ -56,7 +56,7 @@ bool isSameItem(TimelineItem a, TimelineItem b) {
           a.canContinue == b.canContinue &&
           a.canRetry == b.canRetry,
     (final ChatNotice a, final ChatNotice b) =>
-      a.kind == b.kind && a.text == b.text,
+      a.kind == b.kind && a.text == b.text && a.chatId == b.chatId,
     _ => false,
   };
 }

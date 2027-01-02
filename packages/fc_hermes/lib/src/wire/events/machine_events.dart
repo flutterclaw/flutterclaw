@@ -132,6 +132,11 @@ final class TipShowEvent extends HermesEvent {
   final String? title;
 }
 
+/// The page that a plugin adds to the desktop app is another one now.
+final class PluginsChangedEvent extends HermesEvent {
+  const PluginsChangedEvent();
+}
+
 /// The colours of the server's own apps changed.
 final class SkinChangedEvent extends HermesEvent {
   const SkinChangedEvent(this.skin);

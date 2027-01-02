@@ -14,12 +14,17 @@ final class SideTaskCompleteEvent extends HermesEvent {
   SideTaskCompleteEvent._(this.kind, JsonMap json)
     : taskId = json.requireStr('task_id'),
       text = json.str('text') ?? '',
-      question = json.text('question');
+      question = json.text('question'),
+      isSilent = json.flag('silent');
 
   final SideTaskKind kind;
   final String taskId;
   final String text;
   final String? question;
+
+  /// The agent found nothing worth telling. [text] says so to itself, and stays
+  /// in the chat of the task.
+  final bool isSilent;
 }
 
 /// Progress while the server restarts a preview.

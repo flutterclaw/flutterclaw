@@ -175,6 +175,9 @@ final class Stretch {
   /// The machine said that the turn ended here. When it was stopped before it
   /// said anything, nothing else shows that.
   bool isOver = false;
+
+  /// The agent did something here and chose not to say anything about it.
+  bool isSilent = false;
   WorkPause? pause;
   Duration? duration;
 
@@ -337,7 +340,7 @@ final class Stretch {
   /// Whether it says anything at its end, so that what follows without a word
   /// of the user is something new.
   bool get hasEnding {
-    if (failure != null) return true;
+    if (failure != null || isSilent) return true;
     final reply = replyStep?.text;
     return reply != null &&
         (reply.end == ReplyEnd.complete || reply.end == ReplyEnd.stopped);

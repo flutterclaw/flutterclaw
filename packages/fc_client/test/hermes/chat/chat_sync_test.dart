@@ -105,6 +105,22 @@ void main() {
     ]);
   });
 
+  test('A chat that is opened while the agent waits says for what', () async {
+    server
+      ..submit({'submission_id': 'm1', 'text': 'First'})
+      ..tell('thinking.delta', {'text': '⏳ waiting on some-model — 30s'})
+      ..waitNotice = '🌐 Waiting for network';
+    final chat = await rig.chat();
+    WorkPause? pause() =>
+        chat.timeline.value.items.whereType<Work>().singleOrNull?.waitsFor;
+    await until(() => pause() != null);
+    expect(pause()?.reason, WorkPauseReason.network);
+
+    server.waitNotice = null;
+    await rig.reconnect();
+    await until(() => pause() == null);
+  });
+
   group('A connection that breaks in the middle of a reply', () {
     late ChatHandle chat;
     late Viewer viewer;

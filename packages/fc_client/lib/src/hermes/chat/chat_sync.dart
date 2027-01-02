@@ -180,7 +180,7 @@ final class ChatSync {
     if (!snapshot.isRunning && _chat.book.stopRunning()) needRows();
     _chat
       ..takeState(snapshot)
-      ..takeOpenAsks(snapshot)
+      ..takeWaits(snapshot)
       ..syncChanged();
     _noteRevision(snapshot.revision);
   }
@@ -358,13 +358,13 @@ final class ChatSync {
         final isNews = HeldEvents.isAfter(position, frame);
         if (isNews && !isPast) {
           isPast = true;
-          _chat.takeOpenAsks(from);
+          _chat.takeWaits(from);
         }
         _apply(frame, isNews: isNews);
       },
     );
     _postponed.release();
-    if (!isPast) _chat.takeOpenAsks(from);
+    if (!isPast) _chat.takeWaits(from);
     isCurrent = true;
     isGone = false;
     trouble = null;

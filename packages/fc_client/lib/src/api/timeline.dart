@@ -589,9 +589,13 @@ final class ChatNotice extends TimelineItem {
     super.at,
     required this.kind,
     this.text = '',
+    this.chatId,
   });
 
   final NoticeKind kind;
+
+  /// The chat of the same agent that it leads to.
+  final String? chatId;
 
   /// Markdown, for those kinds that have a text. Of [NoticeKind.compacted] it is
   /// the summary, or empty when the machine keeps that to itself.

@@ -113,6 +113,7 @@ final class HermesSnapshot {
     this.openRequests = const [],
     this.todos,
     this.inflightText,
+    this.waitNotice,
     this.info = const HermesSessionInfo(),
     this.raw = const {},
   });
@@ -158,6 +159,9 @@ final class HermesSnapshot {
       openRequests: json.objects('open_requests'),
       todos: json.object('todo_state')?.objects('todos'),
       inflightText: inflight?.str('assistant') ?? inflight?.str('text'),
+      waitNotice: json.containsKey('wait_notice')
+          ? json.str('wait_notice') ?? ''
+          : null,
       info: HermesSessionInfo.fromJson(info),
       raw: json,
     );
@@ -197,6 +201,10 @@ final class HermesSnapshot {
 
   /// Text of the running answer so far, on the older protocol.
   final String? inflightText;
+
+  /// The newest line of the running turn, as `ThinkingEvent` has it. Empty when
+  /// there is none, null when the server does not say it.
+  final String? waitNotice;
   final HermesSessionInfo info;
   final JsonMap raw;
 }

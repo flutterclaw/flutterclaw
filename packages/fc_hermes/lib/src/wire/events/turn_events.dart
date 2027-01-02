@@ -67,6 +67,15 @@ final class MessageInterimEvent extends HermesEvent {
 /// How a turn ended.
 enum TurnStatus { complete, error, interrupted }
 
+/// A limit that ended a turn short of an answer.
+enum TurnLimit {
+  /// The model may not write more at once.
+  tokens,
+
+  /// The agent may not do more steps.
+  steps,
+}
+
 /// A turn ended. Exactly one per turn, also for failed ones.
 final class MessageCompleteEvent extends HermesEvent {
   MessageCompleteEvent._(JsonMap json)
@@ -96,6 +105,13 @@ final class MessageCompleteEvent extends HermesEvent {
       },
       isPartial = json.flag('partial'),
       isPaused = json.flag('paused'),
+      isSilent = json.flag('silent'),
+      limit = switch (json.str('stop_reason')) {
+        'max_tokens' => TurnLimit.tokens,
+        'max_turn_requests' => TurnLimit.steps,
+        _ => null,
+      },
+      continuedSessionId = json.text('continued_session_id'),
       wasPreviewed = json.boolean('response_previewed'),
       wasReused = json.boolean('response_reused'),
       userRowId = json.object('persisted_turn')?.integer('user_row_id'),
@@ -130,6 +146,18 @@ final class MessageCompleteEvent extends HermesEvent {
   final HermesErrorSurface? errorSurface;
   final bool isPartial;
   final bool isPaused;
+
+  /// The agent was woken and chose not to say anything. The machine hides what
+  /// it stored of that, so nobody is told and the thought goes.
+  final bool isSilent;
+
+  /// What ended the turn short of an answer. Null when nothing did, and from
+  /// servers that do not say it.
+  final TurnLimit? limit;
+
+  /// The chat in which the message is answered instead. A reply to what a
+  /// routine has written goes on in a new one.
+  final String? continuedSessionId;
 
   /// Whether [text] was shown already, as a message between two tools. Servers
   /// leave it out when it was not, and older ones always do.
@@ -193,6 +221,17 @@ final class ReactionEvent extends HermesEvent {
   const ReactionEvent(this.kind);
 
   final String kind;
+}
+
+/// The model began to think. What it thinks can come much later, or never.
+final class ReasoningStartedEvent extends HermesEvent {
+  const ReasoningStartedEvent();
+}
+
+/// The model has answered, and the machine only tidies up. The turn still ends
+/// with a [MessageCompleteEvent].
+final class TurnFinishingEvent extends HermesEvent {
+  const TurnFinishingEvent();
 }
 
 /// A piece of the model's reasoning.

@@ -121,7 +121,8 @@ extension RowFacts on HermesMessage {
       case final kind when isRemark(kind):
         return RowRole.wakeUp;
       case 'internal_notification':
-        return metadata.str('presentation') == 'notice'
+        return metadata.str('presentation') == 'notice' ||
+                continuedSessionId != null
             ? RowRole.wakeUp
             : RowRole.user;
     }
@@ -155,6 +156,9 @@ extension RowFacts on HermesMessage {
         if (id != first) id,
     ];
   }
+
+  /// The chat in which a message that was typed here is answered.
+  String? get continuedSessionId => metadata.text('continued_session_id');
 
   /// Why the model never got this message, or is not to read it any more.
   String? get noticeOfRefusal => displayKind == 'content_refused'

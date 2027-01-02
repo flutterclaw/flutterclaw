@@ -50,6 +50,9 @@ final class ChatServer implements HttpRequester {
   bool isRunning = false;
   bool isQueueHeld = false;
 
+  /// What the turn that runs waits for, in the words of the server.
+  String? waitNotice;
+
   /// While this is set nobody answers.
   bool isCut = false;
 
@@ -376,6 +379,7 @@ final class ChatServer implements HttpRequester {
       ],
       'queue_held': isQueueHeld,
       'prompts': prompts,
+      'wait_notice': waitNotice,
     },
     'open_requests': [
       for (final MapEntry(:key, value: (:method, :params)) in requests.entries)

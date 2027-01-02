@@ -99,7 +99,7 @@ final class SideRequests {
       SideTaskKind.previewRestart => null,
     };
     if (kind == null) return;
-    final text = event.text.trim();
+    final text = event.isSilent ? '' : event.text.trim();
     _books
         .of(chat.chatId)
         .told(
@@ -114,6 +114,7 @@ final class SideRequests {
                 )
               : SideAnswered(text),
           ask: event.question,
+          isSilent: event.isSilent,
           items: items,
           chat: _chatOf(chat, kind, event.taskId),
         );

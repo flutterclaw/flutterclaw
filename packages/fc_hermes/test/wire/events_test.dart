@@ -26,7 +26,7 @@ void main() {
   });
 
   test('knows every event of the published contract', () {
-    expect(contract.eventNames, hasLength(83));
+    expect(contract.eventNames, hasLength(86));
     for (final name in contract.eventNames) {
       for (final isFull in [false, true]) {
         final payload = asJsonMap(contract.event(name).sample(isFull: isFull))!;

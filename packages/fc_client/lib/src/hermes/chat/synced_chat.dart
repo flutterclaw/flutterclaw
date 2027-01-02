@@ -21,7 +21,7 @@ abstract interface class SyncedChat {
   void eventsLost();
 
   /// Everything up to [snapshot] is shown. Takes what waits for the user.
-  void takeOpenAsks(HermesSnapshot snapshot);
+  void takeWaits(HermesSnapshot snapshot);
 
   /// Everything is shown. Takes the requests on the socket that came before
   /// somebody looked at the chat.

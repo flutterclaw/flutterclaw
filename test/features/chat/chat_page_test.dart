@@ -482,6 +482,46 @@ void main() {
     expect(find.text('Get to know me'), findsNothing);
   });
 
+  group('a reply to what a routine has written', () {
+    ChatRef nextOf(FakeChat chat) => ChatRef(
+      machineId: chat.ref.machineId,
+      agentId: chat.ref.agentId,
+      chatId: 'next',
+    );
+    List<Object> trail() => app.navigator.place.trailOf(Destination.chats);
+
+    testWidgets('leads to the chat in which it is answered', (tester) async {
+      final chat = app.chatNamed('Trip to Lisbon');
+      final next = nextOf(chat);
+      await app.pump(tester, at: chatAt(chat.ref), look: AppLooks.material);
+      chat.update(continuesIn: next);
+      await tester.play(const Duration(seconds: 1));
+      expect(trail().last, ChatSpot(next));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('can be followed later as well', (tester) async {
+      final chat = app.chatNamed('Trip to Lisbon');
+      final next = nextOf(chat);
+      chat
+        ..update(continuesIn: next)
+        ..add(
+          ChatNotice(
+            id: 'note',
+            kind: NoticeKind.message,
+            text: 'Continuing in a new chat',
+            chatId: next.chatId,
+          ),
+        );
+      await app.pump(tester, at: chatAt(chat.ref), look: AppLooks.material);
+      await tester.play(const Duration(seconds: 1));
+      expect(trail().last, ChatSpot(chat.ref));
+      await tester.tap(find.text('The answer comes in a new chat'));
+      await tester.play(const Duration(seconds: 1));
+      expect(trail().last, ChatSpot(next));
+    });
+  });
+
   group('the user asks for another agent', () {
     testWidgets('and a new chat with it opens', (tester) async {
       final chat = app.chatNamed('Trip to Lisbon');

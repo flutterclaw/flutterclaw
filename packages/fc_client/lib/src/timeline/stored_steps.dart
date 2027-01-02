@@ -178,6 +178,7 @@ final class StoredSteps {
   /// Whether [event] says nothing new about a step that is there.
   bool tells(HermesEvent event) => switch (event) {
     AgentStepEvent() ||
+    ReasoningStartedEvent() ||
     ReasoningDeltaEvent() ||
     ReasoningAvailableEvent() ||
     MessageDeltaEvent() ||

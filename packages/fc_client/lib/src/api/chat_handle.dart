@@ -28,6 +28,7 @@ final class ChatDetails {
     this.isReadOnly = false,
     this.messenger,
     this.isShared = false,
+    this.continuesIn,
     this.summary,
   });
 
@@ -75,6 +76,10 @@ final class ChatDetails {
   /// [messenger]. Remembered for each chat, and false until then.
   final bool isShared;
 
+  /// The chat in which the last thing that was written here is answered. Null
+  /// when that is this one.
+  final ChatRef? continuesIn;
+
   /// The chat as the lists show it: where it was begun, when it was used last,
   /// whether it is pinned or in the archive. Null while the machine has not said
   /// that, and before it knows the chat.
@@ -96,6 +101,7 @@ final class ChatDetails {
     isReadOnly: isReadOnly,
     messenger: messenger,
     isShared: isShared,
+    continuesIn: continuesIn,
     summary: summary,
   );
 }

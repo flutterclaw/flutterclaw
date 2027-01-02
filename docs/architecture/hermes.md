@@ -238,7 +238,13 @@ its words will be. This is how the app makes one chat of them. The code is in
 - **Waiting.** `waits_for` (`provider`, `limit`, `network`, `phone`) and `retry_at` in a
   `status.update` are ours: the app says in its own words what a turn waits for. An empty
   `thinking.delta` ends the wait. A Hermes server has only a sentence, where the app looks
-  for "retrying in … s" and for a limit.
+  for "retrying in … s" and for a limit, and the line of `thinking.delta`, of which the app takes those that begin with
+  the sign of a wait. `wait_notice` of `session.resume` is that line for somebody who comes later.
+- **How a turn of a Hermes server ends.** `turn.finishing` ends the writing and not the turn. `stop_reason` says that an answer
+  is incomplete or that the agent may not do more steps, unless there is a `failure_reason`. After `silent` nothing is left
+  of what the agent thought, and a task in the background that ends so is only seen by the one who asked for it here.
+- **A reply in the chat of a scheduled job** is answered in a new chat, `continued_session_id`. The app in which it was written
+  goes there, once. The others, and whoever comes later, have a line in the old chat that leads to it.
 - **What a Hermes server asks.** A paid job (`spend`), a folder (`access`) and changes of files (`edit`, `edit_changes`) have cards
   of their own kind; the changes are shown as a diff that our code makes. The `title` of a question stands among the words of
   the machine and is never the title of the card.

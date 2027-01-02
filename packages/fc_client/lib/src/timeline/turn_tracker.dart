@@ -121,6 +121,7 @@ final class TurnTracker {
   /// Whether the model has gone on after its tools when [event] comes.
   static bool _reads(HermesEvent event) =>
       event is AgentStepEvent ||
+      event is ReasoningStartedEvent ||
       event is ReasoningDeltaEvent ||
       event is MessageDeltaEvent;
 
@@ -366,6 +367,10 @@ final class TurnTracker {
       _nameRow(_stretches.startOfTurn(live.stretch), row, event.submissionId);
     }
     _end(live, at: countUp());
+    final ended = live.stretch;
+    if (ended.isSilent && ended.isBlank) {
+      _stretches.replace(_stretches.indexOf(ended), 1, const []);
+    }
     return true;
   }
 

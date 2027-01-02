@@ -76,7 +76,8 @@ final class SideBook {
   }
 
   /// The machine has told how what it calls [name] ended. It can have been
-  /// asked for elsewhere, while the chat had [items].
+  /// asked for elsewhere, while the chat had [items]. Then nobody hears of one
+  /// that [isSilent].
   void told(
     SideKind kind,
     String name,
@@ -84,11 +85,19 @@ final class SideBook {
     required List<TimelineItem>? items,
     String? ask,
     ChatRef? chat,
+    bool isSilent = false,
   }) {
     var side = _sides.where((side) => side.name == name).firstOrNull;
     if (side == null && _sides.any((it) => it.kind == kind && it.isNameless)) {
-      _early[name] ??= () =>
-          told(kind, name, state, items: items, ask: ask, chat: chat);
+      _early[name] ??= () => told(
+        kind,
+        name,
+        state,
+        items: items,
+        ask: ask,
+        chat: chat,
+        isSilent: isSilent,
+      );
       return;
     }
     // The connection broke before the machine had said what it calls it.
@@ -102,6 +111,7 @@ final class SideBook {
               side.isOpen,
         )
         .firstOrNull;
+    if (side == null && isSilent) return;
     side ??= _add(kind, ask, items);
     // The machine can repeat itself.
     if (!side.isOpen) return;

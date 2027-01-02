@@ -19,6 +19,7 @@ import 'change_model.dart';
 import 'chat_sounds.dart';
 import 'composer/draft_desk.dart';
 import 'composer/linux_offer.dart';
+import 'following.dart';
 import 'lines/stop_place.dart';
 import 'repairs.dart';
 import 'views/file_viewer.dart';
@@ -39,6 +40,7 @@ final class ChatActs {
   }) : stopsBelow = StopPlace(handle, desk) {
     desk.controller.addListener(_onFiles);
     _items = handle.timeline.changes.listen((_) => _onFiles());
+    _following = Following(this);
   }
 
   final Machine machine;
@@ -65,6 +67,7 @@ final class ChatActs {
   final StopPlace stopsBelow;
 
   late final Repairs repairs = Repairs(this, _page, _ref);
+  late final Following _following;
 
   /// Plays voice messages where they are.
   final ChatSounds sounds;
@@ -125,6 +128,7 @@ final class ChatActs {
   void close() {
     _isClosed = true;
     repairs.close();
+    _following.close();
     unawaited(_items.cancel());
     desk.controller.removeListener(_onFiles);
     stopsBelow.dispose();
