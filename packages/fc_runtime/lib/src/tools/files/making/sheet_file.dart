@@ -268,11 +268,7 @@ final class _Sheet {
           : type == ColumnType.number
           ? double.tryParse(text.trim())
           : null;
-      // With more digits than this Excel makes zeros of the last ones, as in
-      // the number of a card.
-      if (number != null &&
-          number.isFinite &&
-          text.replaceAll(RegExp(r'e.*|\D'), '').length <= 15) {
+      if (number != null && _isKept(number, text)) {
         return cell(look, '', number);
       }
       if (type != ColumnType.number && row > 0) {
@@ -295,6 +291,17 @@ final class _Sheet {
       _strings.placeOf(text),
     );
   }
+
+  /// Whether a cell can hold [number], written as [text]. Excel keeps 15 digits
+  /// and makes zeros of the others, as in the number of a card. Of a broken
+  /// number that only rounds the last places.
+  static bool _isKept(num number, String text) =>
+      number.isFinite &&
+      (number % 1 != 0 ||
+          text
+                  .replaceAll(RegExp(r'\.0*$|e.*|\D', caseSensitive: false), '')
+                  .length <=
+              15);
 
   static final RegExp _date = RegExp(
     r'^(\d{4})-(\d\d)-(\d\d)(?:[T ](\d\d):(\d\d)(?::(\d\d))?)?$',

@@ -218,6 +218,27 @@ void main() {
     expect(fixture.file('b.xlsx').existsSync(), isFalse);
   });
 
+  test('a broken number is one, however many places it has', () async {
+    final made = await make({
+      'path': 'a.xlsx',
+      'sheets': [
+        {
+          'columns': [
+            {'title': 'Share', 'type': 'number'},
+          ],
+          'rows': [
+            [33.333333333333336],
+            [1234567890.1234567],
+          ],
+        },
+      ],
+    });
+    expect(made.text, isNot(contains('text')));
+    final cells = part('a.xlsx', 'xl/worksheets/sheet1.xml');
+    expect(cells, contains('<v>33.333333333333336</v>'));
+    expect(cells, contains('<v>1234567890.1234567</v>'));
+  });
+
   test('long numbers keep their digits', () async {
     await sheet({
       'rows': [
