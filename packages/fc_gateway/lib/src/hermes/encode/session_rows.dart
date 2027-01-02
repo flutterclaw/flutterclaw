@@ -17,6 +17,16 @@ String sessionFolder(SessionRecord session, AgentProfile? agent) {
   );
 }
 
+/// Until when a session was read, as Hermes counts: null is one that nobody has
+/// to read, 0 one that was never read or that somebody marked as unread.
+double? readMark(SessionRecord session) {
+  final read = session.lastReadAt;
+  if (!session.isUnread) return epochOrNull(read);
+  return read == null || !read.isBefore(session.lastActivityAt)
+      ? 0
+      : read.epochSeconds;
+}
+
 /// A session in the answer to `session.list`. The [forPicker] columns are the
 /// ones a chooser shows.
 JsonMap sessionListRow(
@@ -33,6 +43,8 @@ JsonMap sessionListRow(
   'message_count': session.messageCount,
   'model': modelOfSession(runtime, session)?.model,
   'running': session.isRunning,
+  'unread': session.isUnread,
+  'last_read_at': readMark(session),
   if (forPicker) ...{
     'resolved_id': session.id,
     'preview': session.preview,
@@ -99,7 +111,7 @@ JsonMap sessionRow(ClawRuntime runtime, SessionRecord session) {
     'archived': session.isArchived,
     'pinned': session.isPinned,
     'hidden': session.isHidden ? 1 : 0,
-    'last_read_at': epochOrNull(session.lastReadAt),
+    'last_read_at': readMark(session),
     'project_id': session.projectId,
     'last_active': session.lastActivityAt.epochSeconds,
     'preview': session.preview,

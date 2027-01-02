@@ -184,6 +184,10 @@ abstract interface class SessionService {
   /// resets. Returns [id] itself when it is still live.
   String resolve(String id);
 
+  /// The ids that the conversation of [id] had before it was started over, the
+  /// latest first. [resolve] leads from each of them to it.
+  List<String> earlierIds(String id);
+
   /// Everything needed to show a session, consistent with
   /// [SessionSnapshot.eventCursor]. [messageLimit] counts from the end; 0 leaves
   /// the messages out.

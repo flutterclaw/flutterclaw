@@ -219,6 +219,22 @@ INSERT INTO sessions (
     }
   }
 
+  /// The sessions whose place [id] took, directly or one after the other.
+  List<String> earlierIds(String id) => [
+    for (final row in _db.select(
+      '''
+WITH RECURSIVE earlier(id, depth) AS (
+  SELECT id, 1 FROM sessions WHERE next_session_id = ?
+  UNION
+  SELECT s.id, depth + 1 FROM sessions s JOIN earlier e
+    ON s.next_session_id = e.id
+)
+SELECT id FROM earlier ORDER BY depth''',
+      [id],
+    ))
+      row.str('id'),
+  ];
+
   /// Sets columns and, unless [bump] is false, increases the revision.
   /// [rewritesHistory] starts a new generation, which makes older controls
   /// stale.

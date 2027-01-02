@@ -26,22 +26,45 @@ JsonMap _list(HermesCall call) {
   }
   final items = [
     for (final (job, run, session) in _results(call))
-      {
-        'session_id': session.id,
-        'job_id': job.id,
-        'job_name': job.name,
-        'delivered_at':
-            (run.endedAt ?? run.startedAt ?? run.scheduledFor).epochSeconds,
-        'preview': run.summary ?? run.error ?? '',
-        'unread': run.endedAt != null && session.isUnread,
-        'running': run.endedAt == null,
-      },
+      if (!session.isArchived)
+        {
+          'session_id': session.id,
+          'job_id': job.id,
+          'job_name': job.name,
+          'delivered_at':
+              (run.endedAt ?? run.startedAt ?? run.scheduledFor).epochSeconds,
+          'preview': run.summary ?? run.error ?? '',
+          'unread': run.endedAt != null && session.isUnread,
+          'running': run.endedAt == null,
+          if (_isOpenFailure(call.runtime, run, session)) 'failed': true,
+        },
   ]..sort(_newestFirst);
   final window = items.take(_most);
   return {
     'items': window.take(limit).toList(),
     'unread_count': window.where((item) => item['unread'] == true).length,
+    // A result that somebody archives leaves this list.
+    'archive': true,
   };
+}
+
+/// Whether a run failed and nobody has written in its chat since, which makes it
+/// a chat like any other.
+bool _isOpenFailure(ClawRuntime runtime, CronRun run, SessionRecord session) {
+  final end = run.endedAt;
+  if (run.status != 'error' || end == null) return false;
+  return runtime.sessions
+      .messages(
+        session.id,
+        MessageQuery(
+          limit: 1,
+          roles: const {'user'},
+          onlySaid: true,
+          after: end,
+        ),
+      )
+      .messages
+      .isEmpty;
 }
 
 int _newestFirst(JsonMap a, JsonMap b) =>

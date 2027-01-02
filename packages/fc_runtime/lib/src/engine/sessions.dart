@@ -133,6 +133,9 @@ final class LocalSessions implements SessionService {
   String resolve(String id) => _kernel.store.sessions.resolve(id);
 
   @override
+  List<String> earlierIds(String id) => _kernel.store.sessions.earlierIds(id);
+
+  @override
   SessionSnapshot snapshot(String id, {int messageLimit = 100}) {
     // Everything here is read in one go: no event can come in between.
     final store = _kernel.store;

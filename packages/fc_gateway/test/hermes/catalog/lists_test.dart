@@ -70,11 +70,33 @@ void main() {
 
   group('profiles', () {
     test('are the agents of the phone', () async {
-      await catalog.phone.newSession(title: 'Bot Chat');
+      final first = await catalog.phone.newSession(title: 'Bot Chat');
+      final reset = await runtime().sessions.mutate(
+        SessionMutation(
+          sessionId: first.id,
+          requestId: 'over',
+          change: const ResetSession(),
+        ),
+        by: Principal.owner,
+      );
+      final id = reset.targetSessionId!;
+      await runtime().sessions.mutate(
+        SessionMutation(
+          sessionId: id,
+          requestId: 'later',
+          change: const ChangeListing(title: 'Bot Chat', isUnread: true),
+        ),
+        by: Principal.owner,
+      );
       final list = await catalog.call('profiles.list');
       final row = rows(list, 'profiles').single;
       expect(row['name'], 'default');
-      expect(row['canonical_session'], isNotNull);
+      for (final name in ['canonical_session', 'last_session']) {
+        final chat = row[name]! as JsonMap;
+        expect(chat['id'], id);
+        expect(chat['earlier_ids'], [first.id]);
+        expect((chat['unread'], chat['last_read_at']), (true, 0));
+      }
       expect('$list', isNot(contains(catalog.phone.home)));
       final detail = await catalog.call('profiles.describe', {
         'name': 'default',

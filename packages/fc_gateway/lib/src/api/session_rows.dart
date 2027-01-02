@@ -5,6 +5,7 @@ import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 
 import '../hermes/encode/message_rows.dart' show finishWord;
+import '../hermes/encode/session_rows.dart' show readMark;
 import 'api_call.dart';
 import 'path_scrubber.dart';
 
@@ -38,6 +39,8 @@ JsonMap sessionRow(
   'pinned': session.isPinned,
   'archived': session.isArchived,
   'hidden': session.isHidden,
+  'unread': session.isUnread,
+  'last_read_at': readMark(session),
   'has_system_prompt': false,
   'has_model_config': session.model != null,
   'is_internal_child': session.source == SessionSource.subagent,

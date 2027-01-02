@@ -2,6 +2,7 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 
 import '../encode/names.dart';
+import '../encode/session_rows.dart';
 import '../rest/views/mcp_view.dart';
 import '../rest/views/profile_view.dart';
 import '../rest/views/toolset_view.dart';
@@ -122,6 +123,9 @@ JsonMap _summary(ClawRuntime runtime, SessionRecord session) => {
   'started_at': session.startedAt.epochSeconds,
   'last_active': session.lastActivityAt.epochSeconds,
   'message_count': session.messageCount,
+  'earlier_ids': runtime.sessions.earlierIds(session.id),
+  'unread': session.isUnread,
+  'last_read_at': readMark(session),
 };
 
 /// What the editor of a profile starts from.

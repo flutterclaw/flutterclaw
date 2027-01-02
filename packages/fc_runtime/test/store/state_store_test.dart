@@ -198,6 +198,9 @@ void main() {
         'new',
       );
       expect(store.sessions.resolve('old'), 'new');
+      store.sessions.reset('new', newId: 'newer', now: _at(6));
+      expect(store.sessions.earlierIds('newer'), ['new', 'old']);
+      expect(store.sessions.earlierIds('old'), isEmpty);
       expect(store.sessions.find('old')!.endReason, 'reset');
       expect(
         [

@@ -47,6 +47,9 @@ final class FakeSessions implements SessionService {
   SessionRecord? findByKey(String key) => kernel.store.sessions.findByKey(key);
 
   @override
+  List<String> earlierIds(String id) => kernel.store.sessions.earlierIds(id);
+
+  @override
   String resolve(String id) => kernel.store.sessions.resolve(id);
 
   @override

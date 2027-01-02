@@ -33,6 +33,8 @@ void main() {
     final session = patched.json.object('session')!;
     expect(session.str('title'), 'Better plans');
     expect(session.flag('pinned'), isTrue);
+    expect(session['unread'], isTrue);
+    expect(session['last_read_at'], 0);
 
     // A change of one field leaves the others alone.
     final renamed = await api.send(

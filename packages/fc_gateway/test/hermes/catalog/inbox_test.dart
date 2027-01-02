@@ -33,7 +33,11 @@ void main() {
       catalog.call('inbox.list', params);
 
   test('shows results of routines until somebody read them', () async {
-    expect(await list(), {'items': <Object?>[], 'unread_count': 0});
+    expect(await list(), {
+      'items': <Object?>[],
+      'unread_count': 0,
+      'archive': true,
+    });
     catalog.phone.model
       ..says('Rain at noon.')
       ..says('Told them.');
@@ -100,6 +104,38 @@ void main() {
       );
     },
   );
+
+  test('a result that is archived leaves the list', () async {
+    catalog.phone.model.says('Rain at noon.');
+    await run(await routine('Weather'));
+    final item = (await list()).objects('items').single;
+    expect(item, isNot(contains('failed')));
+    final id = item.str('session_id')!;
+    final runtime = catalog.phone.runtime;
+    for (final isArchived in [true, false]) {
+      await runtime.sessions.mutate(
+        SessionMutation(
+          sessionId: id,
+          requestId: 'archive $isArchived',
+          change: ChangeListing(isArchived: isArchived),
+        ),
+        by: Principal.owner,
+      );
+      final answer = await list();
+      expect(answer.objects('items'), hasLength(isArchived ? 0 : 1));
+      expect(answer['unread_count'], isArchived ? 0 : 1);
+    }
+  });
+
+  test('a failure is one until somebody writes in its chat', () async {
+    catalog.phone.model.fails(LlmFailure.auth);
+    await run(await routine('Weather'));
+    final item = (await list()).objects('items').single;
+    expect(item['failed'], isTrue);
+    catalog.phone.model.says('Now it works.');
+    await catalog.phone.ask('Again', sessionId: item.str('session_id'));
+    expect((await list()).objects('items').single, isNot(contains('failed')));
+  });
 
   test('refuses other chats and wrong limits', () async {
     final chat = await catalog.phone.newSession();

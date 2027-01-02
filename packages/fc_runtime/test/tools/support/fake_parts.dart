@@ -61,6 +61,9 @@ final class StoreSessions implements SessionService {
   final Kernel _kernel;
 
   @override
+  List<String> earlierIds(String id) => _kernel.store.sessions.earlierIds(id);
+
+  @override
   String resolve(String id) => _kernel.store.sessions.resolve(id);
 
   @override
