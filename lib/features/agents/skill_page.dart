@@ -13,6 +13,7 @@ import 'parts/set_turned_off.dart';
 import 'parts/skill_content.dart';
 import 'parts/skill_editor.dart';
 import 'parts/skill_needs.dart';
+import 'parts/skill_programs.dart';
 import 'parts/skill_shelf.dart';
 import 'parts/skills_of.dart';
 
@@ -307,6 +308,8 @@ class _About extends StatelessWidget {
         ),
         if (!skill.isRevoked && words.lackOf(skill) != null)
           SkillNeeds(skill: skill, agent: agent),
+        if (!skill.isRevoked && skill.programs.isNotEmpty)
+          SkillPrograms(skill: skill, agent: agent),
         if (skill.warnings.isNotEmpty)
           FcSection(
             header: words.agentsSkillFound,

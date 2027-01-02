@@ -246,6 +246,37 @@ void main() {
     expect(find.text('Video cutter'), findsOneWidget);
   });
 
+  testWidgets('the programs it uses are on its page', (tester) async {
+    app.thisPhone.agents.skillsOf['default'] = const [
+      SkillInfo(
+        name: 'video-cutter',
+        description: 'Cuts videos',
+        origin: 'hub',
+        programs: [
+          ['ffmpeg'],
+          ['uv', 'pip'],
+        ],
+      ),
+    ];
+    await app.pump(tester, at: one('video-cutter'));
+    expect(reading('Programs it uses'), findsOneWidget);
+    expect(find.text('ffmpeg'), findsOneWidget);
+    expect(find.text('One of these: uv and pip'), findsOneWidget);
+    expect(
+      find.text(
+        'Molty runs them in Linux. If one is missing, Molty can try to '
+        'install it.',
+      ),
+      findsOneWidget,
+    );
+    app.linux.state.value = const LinuxUnsupported();
+    await tester.pumpAndSettle();
+    expect(
+      find.text('This phone can’t run them, so Molty has to find another way.'),
+      findsOneWidget,
+    );
+  });
+
   group('one that lacks something leads there:', () {
     Future<void> lacking(
       WidgetTester tester,

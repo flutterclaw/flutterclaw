@@ -177,6 +177,26 @@ void main() {
     expect(copy.existsSync(), isFalse);
   });
 
+  test('the programs that a skill names are told with it', () async {
+    for (final hasLinux in [true, false]) {
+      await start(hasLinux: hasLinux);
+      await fixture.kernel.skills.write(
+        'default',
+        'tea',
+        '---\nname: tea\ndescription: d\nmetadata: {"openclaw": {"os": '
+            '["darwin"], "requires": {"bins": ["remindctl"], '
+            '"anyBins": ["uv", "pip"]}}}\n---\nx',
+      );
+      final text = await view();
+      expect(text, contains('uses programs: remindctl; one of uv, pip.'));
+      expect(text, contains(hasLinux ? 'command -v' : 'cannot run programs'));
+      // Nothing was started to look, and it is no reason to hide the skill.
+      expect((fixture.host.shell! as FakeShell).commands, isEmpty);
+      final info = fixture.kernel.skills.installed('default');
+      expect(info.singleWhere((skill) => skill.name == 'tea').need, isNull);
+    }
+  });
+
   test('a skill without other files gets no copy', () async {
     await start();
     await manage([

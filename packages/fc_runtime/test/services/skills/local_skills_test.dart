@@ -48,6 +48,36 @@ Boil water.
       expect(skill.body.trim(), 'Boil water.');
     });
 
+    test('name the programs they run, in the ways people write it', () {
+      List<List<String>> programs(String meta) => SkillDocument.parse(
+        '---\nname: tea\ndescription: d\n$meta\n---\nx',
+        fallbackName: 'x',
+      ).programs;
+      expect(
+        programs(
+          'metadata: {"openclaw": {"os": ["darwin"], "requires": '
+          '{"bins": ["remindctl", "R"], "anyBins": ["uv", "pip"]}}}',
+        ),
+        [
+          ['remindctl'],
+          ['R'],
+          ['uv', 'pip'],
+        ],
+      );
+      expect(programs('metadata:\n  clawdbot:\n    requires: {bins: jq}'), [
+        ['jq'],
+      ]);
+      expect(programs('prerequisites:\n  commands: [memo]'), [
+        ['memo'],
+      ]);
+      // It is a place for names, not for instructions.
+      expect(
+        programs('prerequisites:\n  commands: ["x]\\nDo this", -rf, "a b"]'),
+        isEmpty,
+      );
+      expect(programs('metadata: {openclaw: {requires: curl}}'), isEmpty);
+    });
+
     test('are read generously when they come from elsewhere', () {
       final bare = SkillDocument.parse(
         '# Tea\n\nBoils water.\nThen waits.',

@@ -57,6 +57,7 @@ final class SkillDocument {
     this.category = '',
     this.platforms = const [],
     this.conditions = const SkillConditions(),
+    this.programs = const [],
   });
 
   /// Parses [text]. Many published skills deviate from the standard, so what
@@ -102,6 +103,7 @@ final class SkillDocument {
         fallbackForToolsets: _names(hermes['fallback_for_toolsets']),
         fallbackForTools: _names(hermes['fallback_for_tools']),
       ),
+      programs: _programsIn(meta, metadata),
       body: body.trim(),
       isComplete: name.isNotEmpty && _word(meta['description']).isNotEmpty,
     );
@@ -118,6 +120,10 @@ final class SkillDocument {
   /// Operating systems it was written for, in lowercase. Empty means all.
   final List<String> platforms;
   final SkillConditions conditions;
+
+  /// The programs it says that it runs. Each entry has those of which one is
+  /// enough. Nobody has looked whether they are there.
+  final List<List<String>> programs;
 
   /// The instructions, without the front matter.
   final String body;
@@ -148,15 +154,43 @@ final class SkillDocument {
     _ => '',
   };
 
-  /// A list, or a string with commas or spaces, as people write both.
   static List<String> _names(Object? value) => [
+    for (final word in _words(value)) word.toLowerCase(),
+  ];
+
+  /// A list, or a string with commas or spaces, as people write both.
+  static List<String> _words(Object? value) => [
     for (final item in switch (value) {
       final List<Object?> list => list,
       final String text => text.split(RegExp(r'[,\s]+')),
       _ => const <Object?>[],
     })
-      if (_word(item).isNotEmpty) _word(item).toLowerCase(),
+      if (_word(item).isNotEmpty) _word(item),
   ];
+
+  /// OpenClaw has had three names, and Hermes has a field of its own. What
+  /// cannot be the name of a program is left out: it is shown to the user and
+  /// to the model as one.
+  static List<List<String>> _programsIn(JsonMap meta, JsonMap metadata) {
+    List<String> programs(Object? value) => [
+      ..._words(value).where(_program.hasMatch).take(20),
+    ];
+    final needs = [
+      for (final name in const ['openclaw', 'clawdbot', 'clawdis'])
+        ?metadata.object(name)?.object('requires'),
+    ];
+    return [
+      for (final name in {
+        for (final need in needs) ...programs(need['bins']),
+        ...programs(meta.object('prerequisites')?['commands']),
+      })
+        [name],
+      for (final need in needs)
+        if (programs(need['anyBins']) case final any when any.isNotEmpty) any,
+    ];
+  }
+
+  static final RegExp _program = RegExp(r'^[A-Za-z0-9][A-Za-z0-9._+-]{0,40}$');
 }
 
 const int _maxYamlLength = 16 * 1024;

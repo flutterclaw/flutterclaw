@@ -80,6 +80,7 @@ final class LocalSkills implements SkillEditor {
       isRevoked: isRevoked,
       unavailableReason: need == null ? null : tellNeed(need, _kernel.say),
       need: need,
+      programs: skill.document.programs,
       sourceUrl: skill.record.sourceUrl,
       reference: skill.record.reference,
       path: skill.directory ?? '',

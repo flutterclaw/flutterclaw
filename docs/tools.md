@@ -58,7 +58,8 @@ a group that has a stricter rule, that rule stays with everything else in the gr
 makes no sense forbids everything, until you correct or remove it.
 
 A skill that was made for a computer says what it does not find here. **Adapt it to this phone** on its page lets the agent
-rewrite it. You see what changes, and the original stays in the trash for 30 days.
+rewrite it. You see what changes, and the original stays in the trash for 30 days. Its page also lists the programs that it
+says it uses. The app does not check whether they are in Linux; the agent does, when it needs them.
 
 Commands that must never run go under **Settings**, **Advanced**, `approvals.deny`.
 

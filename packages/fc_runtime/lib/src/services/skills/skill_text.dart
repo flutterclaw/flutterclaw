@@ -3,7 +3,7 @@ import 'skill_copies.dart';
 import 'skill_library.dart';
 
 /// The instructions of a skill as an agent follows them, and a note about its
-/// files, which is empty for a skill without any.
+/// files and programs, which is empty for a skill without any.
 typedef LoadedSkill = ({String text, String note});
 
 /// The ways in which skills name the folder they are in.
@@ -21,6 +21,42 @@ final RegExp _setsFolder = RegExp(r'\bSKILL_DIR=');
 /// they are copied to [workspace], so that commands find them. Null when the
 /// agent cannot run any.
 LoadedSkill loadSkill(
+  StoredSkill skill,
+  String text, {
+  required String agentId,
+  required String? workspace,
+}) {
+  final loaded = _withFiles(
+    skill,
+    text,
+    agentId: agentId,
+    workspace: workspace,
+  );
+  final programs = _programsOf(skill, canRun: workspace != null);
+  return (
+    text: loaded.text,
+    note: [loaded.note, programs].where((note) => note.isNotEmpty).join('\n\n'),
+  );
+}
+
+/// The sandbox is not started to look for them, which would cost energy each
+/// time a skill is read.
+String _programsOf(StoredSkill skill, {required bool canRun}) {
+  final programs = skill.document.programs;
+  if (programs.isEmpty) return '';
+  final names = [
+    for (final any in programs)
+      any.length == 1 ? any.single : 'one of ${any.join(', ')}',
+  ].join('; ');
+  final place = canRun
+      ? "Nobody has looked whether they are there: see with 'command -v' before "
+            'you need them, and install what is missing if there is a package.'
+      : 'You cannot run programs here.';
+  return '[This skill uses programs: $names. $place Your other tools can often '
+      'do the same.]';
+}
+
+LoadedSkill _withFiles(
   StoredSkill skill,
   String text, {
   required String agentId,

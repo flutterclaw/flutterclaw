@@ -930,6 +930,9 @@ owner in a group hear nothing, because they have no skills. What
 a skill lacks is told as `SkillInfo.need` (another system, Linux, or tools by name), so
 an app can lead there; `unavailableReason` says the same as a sentence. Why one from elsewhere could
 not be installed or looked for is a `SkillFault`, so that an app says it in its own words.
+an app can lead there; `unavailableReason` says the same as a sentence. The programs that it names
+(`metadata.openclaw.requires`, `prerequisites.commands`) are only shown, on its page and to the agent that reads it: most are
+`curl` or `jq`, whose work a tool does as well, and nobody starts Linux to look for them (`SkillInfo.programs`).
 
 Commands see only the workspace, so when a skill with other files is loaded and the agent can run commands, its files are
 copied to `.skills/<agent>/<name>/` of the workspace of the conversation (`skill_copies.dart`), and

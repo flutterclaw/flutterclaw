@@ -114,6 +114,7 @@ final class SkillInfo {
     this.isRevoked = false,
     this.unavailableReason,
     this.need,
+    this.programs = const [],
     this.sourceUrl,
     this.reference,
     this.path = '',
@@ -145,6 +146,11 @@ final class SkillInfo {
   /// The same for an app, which can lead to what is missing. There whenever
   /// [unavailableReason] is.
   final SkillNeed? need;
+
+  /// The programs it says that it runs. Each entry has those of which one is
+  /// enough. Whether they are there is not known, and it is no reason against
+  /// the skill: a tool of the agent can often do the same.
+  final List<List<String>> programs;
   final String? sourceUrl;
 
   /// What was asked for to install it, as in [SkillListing.reference].

@@ -36,6 +36,7 @@ final class Skill {
     this.lacks = const [],
     this.unavailableReason,
     this.need,
+    this.programs = const [],
     this.warnings = const [],
     this.useCount = 0,
     this.lastUsedAt,
@@ -58,6 +59,7 @@ final class Skill {
         files: info.files,
         unavailableReason: info.unavailableReason,
         need: info.need,
+        programs: info.programs,
         warnings: info.warnings,
         useCount: info.useCount,
         lastUsedAt: info.lastUsedAt,
@@ -98,6 +100,9 @@ final class Skill {
 
   /// The same in the words of the runtime.
   final String? unavailableReason;
+
+  /// The programs it says that it uses, see `SkillInfo.programs`.
+  final List<List<String>> programs;
 
   /// What the check of a download has found, in the words of the runtime.
   final List<String> warnings;
