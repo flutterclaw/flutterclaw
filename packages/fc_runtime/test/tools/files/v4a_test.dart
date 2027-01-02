@@ -33,6 +33,18 @@ void main() {
     );
   });
 
+  test('a line that goes away is there as written', () {
+    const file = '- bread\n- call Juan\n- rent 850';
+    for (final hunk in [
+      '-- call Juana',
+      ' - bread\n-- call Juana\n - rent 850',
+      ' - bread\n- - call Juan\n- rent 950',
+    ]) {
+      expect(() => apply(file, hunk), throwsA(isA<PatchException>()));
+    }
+    expect(apply(file, ' - call Juan\n-- rent 850\n-'), '- bread\n- call Juan');
+  });
+
   test('lines can only be added next to a hint', () {
     expect(
       apply('import a;\n\nmain() {}\n', '@@ import a; @@\n+import b;'),

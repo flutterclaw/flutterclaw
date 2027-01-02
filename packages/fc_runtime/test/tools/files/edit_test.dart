@@ -104,6 +104,148 @@ void main() {
     );
   });
 
+  group('another entry of a list', () {
+    test('is not taken for the one that was named', () {
+      const rows =
+          '2026-03-08,12.40,EUR,food,Bar Pinto,lunch with Luis\n'
+          '2026-03-10,35.00,EUR,transport,Renfe,ticket to Porto\n';
+      expect(
+        edit(
+          rows,
+          '2026-04-10,35.00,EUR,transport,Renfe,ticket to Porto\n',
+          '',
+        ),
+        allOf(startsWith('NOT: '), contains('2|2026-03-10')),
+      );
+      for (final (there, named) in [
+        ('Ana: +34 600 111 222', 'Ana: +34 600 111 999'),
+        (
+          '- Call Juan Garcia about the boiler',
+          '- Call Juana Garcia about the boiler',
+        ),
+        (
+          'Flight to Rome, boarding at gate B',
+          'Flight to Rome, boarding at gate C',
+        ),
+        ('Do not take the blue pills', 'Do take the blue pills'),
+      ]) {
+        for (final change in ['', '$named\nand more']) {
+          expect(
+            edit('first\n$there\nlast\n', named, change),
+            allOf(startsWith('NOT: '), contains('2|$there')),
+          );
+          expect(
+            edit('first\n$there\nlast\n', '\n$named\n', change),
+            startsWith('NOT: '),
+          );
+        }
+      }
+    });
+
+    const list =
+        '## To do\n'
+        '- Buy bread and milk for the weekend\n'
+        '- Call Juan Garcia about the boiler\n'
+        '- Pay the rent of 850\n';
+
+    test('is not taken with the right ones around it', () {
+      expect(
+        edit(
+          list,
+          '- Buy bread and milk for the weekend\n'
+              '- Call Juana Garcia about the boiler\n'
+              '- Pay the rent of 850',
+          '- Buy bread and milk for the weekend\n- Pay the rent of 850',
+        ),
+        startsWith('NOT: '),
+      );
+      // A line that the model did not know of.
+      expect(
+        edit(
+          'one\nkeep this\ntwo\nthree\n',
+          'one\n\ntwo\nthree.',
+          'one\ntwo\nthree.',
+        ),
+        startsWith('NOT: '),
+      );
+    });
+
+    test('keeps its text where it only says where the change is', () {
+      expect(
+        edit(
+          list,
+          '- Buy bread & milk for the weekend\n'
+              '- Call Juan Garcia about the boiler\n'
+              '- Pay the rent of 850',
+          '- Buy bread & milk for the weekend\n'
+              '- Call Juan Garcia about the heating\n'
+              '- Ask Ana\n'
+              '- Pay the rent of 850',
+        ),
+        list.replaceFirst('boiler\n', 'heating\n- Ask Ana\n'),
+      );
+    });
+
+    test('has other numbers', () {
+      for (final (there, named) in [('850', '950'), ('٨٥٠', '٩٥٠')]) {
+        expect(
+          edit(
+            list.replaceFirst('850', there),
+            '- Call Juan Garcia about the boiler\n- Pay the rent of $named',
+            '- Pay the rent of $named',
+          ),
+          startsWith('NOT: '),
+        );
+      }
+    });
+  });
+
+  test('codes for letters are not written into a file', () {
+    const note = 'Compra: pan, leche y jabón para mañana\n';
+    expect(
+      edit(
+        note,
+        r'Compra: pan, leche y jab\u00f3n para ma\u00f1ana',
+        r'Compra: pan y caf\u00e9 \ud83c\udf75 para ma\u00f1ana',
+      ),
+      'Compra: pan y café 🍵 para mañana\n',
+    );
+    // A file that holds such codes keeps them.
+    expect(
+      edit(r'{"a": "jab\u00f3n"}', r'jab\u00f3n', r'caf\u00e9'),
+      r'{"a": "caf\u00e9"}',
+    );
+    // Half a character, and codes that stand for no letter, stay as they are.
+    expect(
+      edit(note, r'ma\u00f1ana', r'ma\u00f1ana \ud83c \u0000 \\u00e9'),
+      note.replaceFirst(
+        '\n',
+        r' \ud83c \u0000 \\u00e9'
+            '\n',
+      ),
+    );
+    // So it is in a block whose surroundings are not as written.
+    expect(
+      edit(
+        'To buy\n$note',
+        'To buy:\nCompra: pan, leche y jab\\u00f3n para mañana',
+        'To buy:\nCompra: caf\\u00e9',
+      ),
+      'To buy\nCompra: café\n',
+    );
+  });
+
+  test('the last line is found without a line break', () {
+    expect(edit('a\nb', 'b\n', 'c\n'), 'a\nc');
+    expect(edit('a\nb', 'b\n', 'c\nd\n'), 'a\nc\nd');
+    expect(edit('a\nb', 'b\n', ''), 'a\n');
+    expect(edit('a\r\n  b\r\n  c', 'b\nc\n', 'd\n'), 'a\r\n  d');
+    // It counts when the text has to be the only one, and when all are meant.
+    expect(edit('b\na\nb', 'b\n', 'c\n'), contains('occurs 2 times'));
+    expect(edit('b\na\nb', 'b\n', 'c\n', replaceAll: true), 'c\na\nc');
+    expect(edit('a\nthe new line', 'b\n', 'the new line\n'), 'ALREADY');
+  });
+
   test('keeps Windows line ends and a byte order mark', () {
     final bytes = utf8.encode('\ufeffa\r\nb\r\nc\r\n');
     final file = TextFile.decode(bytes)!;

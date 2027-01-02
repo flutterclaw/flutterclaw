@@ -572,6 +572,11 @@ patterns as ripgrep does (`searchPattern`), and never says "no matches" about a 
 named, pictures and the like only when nothing was found. A search without a match says when the case of the letters, or
 characters with a meaning in patterns, are the reason.
 
+`patch` finds its text also with other white space or quotes, with the line numbers of `read_file`, and with codes such as
+`\u00e9` for letters. Lines that only resemble it can say where a change belongs, and never what is changed: a line that goes
+away has to be there as written, and so has a text of one line, because one with another name, date or amount is another
+entry of a list. Otherwise nothing is changed, and the answer shows the closest place.
+
 **MCP servers** are reached over Streamable HTTP, and a server from before it over its
 event stream (the HTTP with SSE transport of 2024-11-05). That stream is opened for one
 request and closed after it, so nothing stays open either way. The address the stream names

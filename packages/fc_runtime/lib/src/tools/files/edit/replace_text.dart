@@ -1,5 +1,7 @@
+import 'closest_place.dart';
+import 'letter_codes.dart';
 import 'match_strategies.dart';
-import 'similarity.dart';
+import 'similar_block.dart';
 
 /// Text to put in the place of a span of the original.
 final class TextEdit {
@@ -57,8 +59,31 @@ ReplaceOutcome replaceText(
       'old_string and new_string are the same, so nothing was changed.',
     );
   }
+  // The last line of a file often has no line break, and the one at the end of
+  // old_string then stands for the end of the file.
+  if (oldText.endsWith('\n') && !content.endsWith('\n')) {
+    return _within(
+      content.length,
+      replaceText('$content\n', oldText, newText, replaceAll: replaceAll),
+    );
+  }
   final precise = _climb(content, oldText, newText, replaceAll, isLast: false);
   if (precise != null) return precise;
+
+  // The file does not have the codes, so the new text must not bring them.
+  final letters = withLetters(oldText);
+  if (letters != oldText) {
+    return _noted(
+      replaceText(
+        content,
+        letters,
+        withLetters(newText),
+        replaceAll: replaceAll,
+      ),
+      r'Codes such as \u00e9 were taken for the letters they stand for, which '
+      'the file has. Send the letters themselves.',
+    );
+  }
 
   // Line numbers copied from read_file. They are removed before the similar
   // matches are tried, which would otherwise write them into the file.
@@ -73,26 +98,12 @@ ReplaceOutcome replaceText(
         'only in part. Send both without the "N|" at the start of the lines.',
       );
     }
-    final outcome = _climb(
-      content,
-      withoutNumbers,
-      replacement,
-      replaceAll,
-      isLast: false,
+    return _noted(
+      _climb(content, withoutNumbers, replacement, replaceAll, isLast: false) ??
+          NotReplaced(notFound(content, withoutNumbers)),
+      'The line numbers of read_file ("N|") were removed from old_string. '
+      'Send the text without them.',
     );
-    return switch (outcome) {
-      Replaced(:final edits, :final strategy, :final notes) => Replaced(
-        edits,
-        strategy: strategy,
-        notes: [
-          ...notes,
-          'The line numbers of read_file ("N|") were removed from old_string. '
-              'Send the text without them.',
-        ],
-      ),
-      null => NotReplaced(_notFound(content, withoutNumbers)),
-      _ => outcome,
-    };
   }
 
   // Before the similar matches: the new text resembles the old one, so they
@@ -100,9 +111,46 @@ ReplaceOutcome replaceText(
   if (newText.trim().length >= 8 && content.contains(newText)) {
     return const AlreadyReplaced();
   }
-  return _climb(content, oldText, newText, replaceAll, isLast: true) ??
-      NotReplaced(_notFound(content, oldText));
+  // One line that only resembles the given one is another entry of a list,
+  // and nothing around it says that it is the right one.
+  final hasLinesAround =
+      oldText.split('\n').where((line) => line.trim().isNotEmpty).length > 1;
+  return (hasLinesAround
+          ? _climb(content, oldText, newText, replaceAll, isLast: true)
+          : null) ??
+      NotReplaced(notFound(content, oldText));
 }
+
+/// [outcome] for a file of [length] characters, found in the same text with a line
+/// break at its end.
+ReplaceOutcome _within(int length, ReplaceOutcome outcome) => switch (outcome) {
+  Replaced(:final edits, :final strategy, :final notes) => Replaced(
+    [
+      for (final edit in edits)
+        edit.end <= length
+            ? edit
+            : TextEdit(
+                edit.start,
+                length,
+                edit.text.endsWith('\n')
+                    ? edit.text.substring(0, edit.text.length - 1)
+                    : edit.text,
+              ),
+    ],
+    strategy: strategy,
+    notes: notes,
+  ),
+  _ => outcome,
+};
+
+ReplaceOutcome _noted(ReplaceOutcome outcome, String note) => switch (outcome) {
+  Replaced(:final edits, :final strategy, :final notes) => Replaced(
+    edits,
+    strategy: strategy,
+    notes: [...notes, note],
+  ),
+  _ => outcome,
+};
 
 ReplaceOutcome? _climb(
   String content,
@@ -113,14 +161,19 @@ ReplaceOutcome? _climb(
 }) {
   for (final strategy in matchStrategies) {
     if (strategy.isApproximate != isLast) continue;
-    final spans = strategy.find(content, oldText);
+    final spans = [
+      for (final (start, end) in strategy.find(content, oldText))
+        if (!strategy.isApproximate ||
+            isMeantBlock(content.substring(start, end), oldText, newText))
+          (start, end),
+    ];
     if (spans.isEmpty) continue;
     if (spans.length > 1 && (!replaceAll || strategy.isApproximate)) {
       return NotReplaced(
         '${strategy.isApproximate ? 'Similar text' : 'old_string'} occurs '
         '${spans.length} times. Add surrounding lines to make it unique'
         '${strategy.isApproximate ? '' : ', or set replace_all'}. Found at:\n'
-        '${_locations(content, spans)}',
+        '${locations(content, spans)}',
       );
     }
     if (strategy.name == 'whitespace_collapsed' &&
@@ -142,7 +195,7 @@ ReplaceOutcome? _climb(
             end,
             strategy.name == 'exact'
                 ? newText
-                : _fitted(content, start, end, oldText, newText, strategy.name),
+                : _fitted(content, start, end, oldText, newText, strategy),
           ),
       ],
       strategy: strategy.name,
@@ -164,7 +217,7 @@ String _fitted(
   int end,
   String oldText,
   String newText,
-  String strategy,
+  MatchStrategy strategy,
 ) {
   final region = content.substring(start, end);
   var text = newText;
@@ -173,16 +226,19 @@ String _fitted(
       oldText.contains(r'\t')) {
     text = text.replaceAll(r'\t', '\t');
   }
-  if (strategy == 'escape_normalized') {
+  if (strategy.name == 'escape_normalized') {
     text = text.replaceAll(r'\n', '\n').replaceAll(r'\r', '');
   }
-  if (strategy == 'unicode_normalized') {
+  if (strategy.name == 'unicode_normalized') {
     text = _keepPunctuation(region, oldText, text);
   }
   final lineStart = content.lastIndexOf('\n', start == 0 ? 0 : start - 1) + 1;
   final before = start == 0 ? '' : content.substring(lineStart, start);
   final startsMidLine = before.trim().isNotEmpty;
-  return startsMidLine ? text : _reindented(region, oldText, text);
+  if (!startsMidLine) text = _reindented(region, oldText, text);
+  return strategy.isApproximate
+      ? withLinesOfFile(region, oldText, newText, text)
+      : text;
 }
 
 /// Moves [text] to the indentation of the file, keeping its inner structure.
@@ -334,53 +390,4 @@ String? _withoutGutter(String text, String content, {int atLeast = 2}) {
   }
   final result = lines.join('\n');
   return count >= atLeast && result.trim().isNotEmpty ? result : null;
-}
-
-String _locations(String content, List<Span> spans) {
-  final out = [
-    for (final (start, _) in spans.take(5))
-      '  line ${_lineAt(content, start)}: ${_lineText(content, start)}',
-    if (spans.length > 5) '  and ${spans.length - 5} more',
-  ];
-  return out.join('\n');
-}
-
-int _lineAt(String content, int offset) =>
-    '\n'.allMatches(content.substring(0, offset)).length + 1;
-
-String _lineText(String content, int offset) {
-  final start = offset == 0 ? 0 : content.lastIndexOf('\n', offset - 1) + 1;
-  final end = content.indexOf('\n', offset);
-  final line = content.substring(start, end < 0 ? content.length : end).trim();
-  return line.length <= 80 ? line : '${line.substring(0, 80)}…';
-}
-
-/// Points to the lines the model probably meant.
-String _notFound(String content, String oldText) {
-  const message = 'old_string was not found in the file.';
-  final wanted = _firstLine(oldText)?.trim() ?? '';
-  final lines = content.split('\n');
-  var best = -1;
-  var bestScore = 0.6;
-  final work = SimilarityWork();
-  if (wanted.length <= 400 && lines.length <= 5000) {
-    for (final (index, line) in lines.indexed) {
-      final text = line.trim();
-      if (text.length < 3 || text.length > 400) continue;
-      final score = similarity(text, wanted, work: work);
-      if (score > bestScore) {
-        best = index;
-        bestScore = score;
-      }
-    }
-  }
-  if (best < 0) {
-    return '$message Read the file again and copy the text from it.';
-  }
-  final from = best < 2 ? 0 : best - 2;
-  final height = oldText.split('\n').length.clamp(1, 12);
-  final to = best + height + 2 > lines.length
-      ? lines.length
-      : best + height + 2;
-  return '$message The closest place is:\n${[for (var i = from; i < to; i++) '${i + 1}|${lines[i]}'].join('\n')}\nCopy the text from the file, without the line numbers.';
 }
