@@ -231,6 +231,13 @@ void main() {
       const guidance = "load skill_view(name='flutterclaw') first";
       expect(index(), contains('- flutterclaw: This app'));
       expect(index().replaceAll('\n', ' '), contains(guidance));
+      expect(
+        index(),
+        contains(
+          'What to call them and the language and style of your replies are '
+          'not settings: just do it.',
+        ),
+      );
       await f.skills.setEnabled('default', 'flutterclaw', enabled: false);
       expect(index(), isNot(contains('flutterclaw')));
       expect(f.skills.view('default', 'daily-brief'), isNotEmpty);

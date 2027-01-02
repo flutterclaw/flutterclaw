@@ -246,7 +246,9 @@ ${lines.join('\n')}
   static const String _appGuidance =
       'When the user wants to change how you or this app work, or asks how to '
       "set something up, load skill_view(name='$appSkillName') first, even when "
-      'you could just agree: a promise or a memory note changes no setting.';
+      'you could just agree: a promise or a memory note changes no setting. '
+      'What to call them and the language and style of your replies are not '
+      'settings: just do it.';
 
   @override
   String? skillText(AgentProfile agent, String name) {

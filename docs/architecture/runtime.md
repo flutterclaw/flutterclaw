@@ -925,7 +925,8 @@ an app can lead there; `unavailableReason` says the same as a sentence.
 
 The skill `flutterclaw` tells where things are in the app, by the names of its pages (`test/words/app_skill_test.dart`
 compares them with the words of the app), and what to do when something does not work. While it is on, the index tells the
-agent to read it before it promises to change a setting. Whoever renames or moves a page changes the skill as well.
+agent to read it before it promises to change a setting, and that what to call the user and the language and style of its
+replies are none. Whoever renames or moves a page changes the skill as well.
 
 The skill `use-the-phone` is bundled where the platform has the tool `screen`. What is special about a
 single app, such as where its search is, the tool adds itself when the app is opened

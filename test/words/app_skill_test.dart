@@ -38,4 +38,14 @@ void main() {
     expect(named, containsAll(['Email', 'Messengers']));
     expect(named.difference(namesIn(appSkill)), isEmpty);
   });
+
+  test('takes a wish about the replies for no setting', () {
+    expect(
+      appSkill.replaceAll(RegExp(r'\s+'), ' '),
+      contains(
+        'What to call the user and the language and style of your replies are '
+        'not settings: just do it. The language of the app is one.',
+      ),
+    );
+  });
 }
