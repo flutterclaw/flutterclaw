@@ -228,7 +228,11 @@ final class Questions {
         )
         .firstOrNull;
     if (asked == null) return _over.press(event, channel: channel);
-    if (!asked.isFor(event, channel)) return;
+    // The value of a button belongs to one question only.
+    final isTheirs = event.messageId == null
+        ? asked.isForInSomeThread(event, channel)
+        : asked.isFor(event, channel);
+    if (!isTheirs) return;
     switch (asked.shown!.buttons[event.value]) {
       case final ApprovalChoice choice:
         if (await approvals.give(asked, choice) == GivenReply.onlyForApp) {

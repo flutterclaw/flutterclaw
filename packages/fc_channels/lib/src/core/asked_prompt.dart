@@ -41,9 +41,14 @@ final class AskedPrompt {
   };
 
   bool isFor(ChannelEvent event, String channel) =>
+      event.chat.threadId == origin.target.threadId &&
+      isForInSomeThread(event, channel);
+
+  /// [isFor] for an event that names this question itself, because a messenger
+  /// does not always say in which thread something happened.
+  bool isForInSomeThread(ChannelEvent event, String channel) =>
       channel == origin.channel &&
       event.chat.id == origin.target.chatId &&
-      event.chat.threadId == origin.target.threadId &&
       (event.sender.id == origin.sender.id ||
           event.sender.aliases.contains(origin.sender.id));
 

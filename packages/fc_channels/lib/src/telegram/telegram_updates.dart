@@ -177,16 +177,22 @@ final class TelegramUpdates {
     final from = callback.object('from');
     final id = callback.str('id');
     final data = callback.str('data');
-    if (chat == null || from == null || id == null || data == null) return null;
+    if (from == null || id == null || data == null) return null;
     final user = _user(from);
-    if (user == null || chat.integer('id') == null) return null;
+    if (user == null) return null;
+    // In a topic of a private chat the message can be missing. The chat is the
+    // user there, and which topic it was remains unknown.
+    final isBare = message == null && callback.str('inline_message_id') == null;
+    if (!isBare && chat?.integer('id') == null) return null;
     return ButtonPressed(
       id: 'cb:$id',
-      chat: _chat(chat, message!),
+      chat: isBare
+          ? ChatRef(id: _knownAs(from.integer('id')!), kind: ChatKind.direct)
+          : _chat(chat!, message!),
       sender: user,
       at: _clock.now(),
       value: data,
-      messageId: message.integer('message_id')?.toString(),
+      messageId: message?.integer('message_id')?.toString(),
     );
   }
 

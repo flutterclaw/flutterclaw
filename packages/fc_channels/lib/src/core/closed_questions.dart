@@ -32,35 +32,37 @@ final class ClosedQuestions {
 
   /// Takes a tap on a button of no open question.
   Future<void> press(ButtonPressed event, {required String channel}) async {
-    final messageId = event.messageId;
     if (_ended[event.value] case (final target, final shown)?) {
       await show(target, shown);
-    } else if (event.value.startsWith(ShownQuestion.buttonPrefix) &&
-        messageId != null) {
-      await _closeOld(event, channel, messageId);
+    } else if (event.value.startsWith(ShownQuestion.buttonPrefix)) {
+      await _closeOld(event, channel);
     }
   }
 
   /// A button from before a restart.
-  Future<void> _closeOld(
-    ButtonPressed event,
-    String channel,
-    String messageId,
-  ) async {
+  Future<void> _closeOld(ButtonPressed event, String channel) async {
     final target = DeliveryTarget(
       channel: channel,
       chatId: event.chat.id,
       threadId: event.chat.threadId,
     );
+    final text = _runtime.say('This question is closed.');
     try {
       await _outlets.run(
         target,
-        (adapter, cancel) => adapter.closeQuestion(
-          target,
-          messageId,
-          _runtime.say('This question is closed.'),
-          cancel: cancel,
-        ),
+        (adapter, cancel) => switch (event.messageId) {
+          final messageId? => adapter.closeQuestion(
+            target,
+            messageId,
+            text,
+            cancel: cancel,
+          ),
+          // The messenger did not say where the button is.
+          null => adapter.send(
+            OutgoingMessage(target: target, text: text),
+            cancel: cancel,
+          ),
+        },
       );
     } on Exception catch (error) {
       _log.info('An old question stays: ${error.runtimeType}');
