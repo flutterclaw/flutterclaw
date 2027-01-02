@@ -99,6 +99,10 @@ Whether people hear that something was read depends on the privacy settings of t
 A message that the agent takes on gets a reaction with eyes. The reaction says that the message was read, so it is left out
 where `read_receipts` is off, except in the chat with oneself, where it tells nobody anything.
 
+Of the reactions of others only a new one on a message that this device sent reaches the channel, as `WaMessage.reaction`. The core
+takes a thumb up or down on an open question as yes or no, through the same function as the typed word, and drops everything else:
+a reaction never starts a turn.
+
 An agent can put a reaction of its own on a message, and correct and delete what it sent. These
 are messages of the protocol that name another one, written by `edit`, `revoke` and `react` of
 `WhatsAppClient`. The apps ignore a correction after 15 minutes and a deletion after two days

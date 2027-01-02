@@ -361,6 +361,33 @@ final class ButtonPressed extends ChannelEvent {
   );
 }
 
+/// Somebody put an emoji on a message of the agent. The thread of [chat] is
+/// missing where a messenger does not say it.
+final class ReactionGiven extends ChannelEvent {
+  const ReactionGiven({
+    required super.id,
+    required super.chat,
+    required super.sender,
+    required super.at,
+    required this.messageId,
+    required this.emoji,
+  });
+
+  /// As in [QuotedMessage.id].
+  final String messageId;
+  final String emoji;
+
+  @override
+  ReactionGiven inChat(ChatRef chat) => ReactionGiven(
+    id: id,
+    chat: chat,
+    sender: sender,
+    at: at,
+    messageId: messageId,
+    emoji: emoji,
+  );
+}
+
 /// The user stopped the answer in progress with a control of the channel.
 final class StopRequested extends ChannelEvent {
   const StopRequested({

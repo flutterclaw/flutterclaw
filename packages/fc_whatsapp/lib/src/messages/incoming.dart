@@ -7,6 +7,7 @@ import '../people/wa_line.dart';
 import '../proto/message.dart';
 import '../proto/message_association.dart';
 import '../proto/message_control.dart';
+import '../proto/message_parts.dart';
 import '../signal/signal_failure.dart';
 import '../wire/address.dart';
 import '../wire/node.dart';
@@ -206,7 +207,9 @@ final class Incoming {
   ) {
     final isPlace = chat.isPerson || chat.isGroup;
     final isPart = association?.isPart ?? false;
-    if (!isPlace || isPart || !isForPeople(message)) {
+    final isWanted =
+        isForPeople(message) || _isOnOurs(message.content.reaction);
+    if (!isPlace || isPart || !isWanted) {
       final protocol = message.content.protocol;
       return _Silent(
         hasHistory:
@@ -225,6 +228,12 @@ final class Incoming {
     if (isNew && fileIn(message) != null) inbox.noteFile(opened.id);
     return _Opened(opened, isNew: isNew);
   }
+
+  /// Whether [reaction] is a new emoji on something that this device wrote. Those
+  /// on the messages of others are nobody's business here.
+  bool _isOnOurs(ReactionPart? reaction) =>
+      (reaction?.emoji?.isNotEmpty ?? false) &&
+      _line.db.sent.contains(reaction?.key?.id ?? '');
 }
 
 /// What became of a stanza.

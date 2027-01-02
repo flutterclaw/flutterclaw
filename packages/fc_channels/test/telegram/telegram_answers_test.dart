@@ -104,6 +104,36 @@ void main() {
     });
   }
 
+  test('a thumbs up on the question in a topic allows it', () async {
+    void react(int messageId, List<String> before, List<String> after) =>
+        server.push({
+          'update_id': ++updates,
+          'message_reaction': {
+            'chat': privateChat(_owner),
+            'message_id': messageId,
+            'user': user(_owner),
+            'date': now() + 1,
+            'old_reaction': [
+              for (final emoji in before) {'type': 'emoji', 'emoji': emoji},
+            ],
+            'new_reaction': [
+              for (final emoji in after) {'type': 'emoji', 'emoji': emoji},
+            ],
+          },
+        });
+    await asked(topic: 42);
+    // The first message that the server numbered.
+    const id = 100;
+    react(id + 1, [], ['👍']);
+    react(id, ['👍'], []);
+    react(id, [], ['🔥']);
+    await until(() => server.queue.isEmpty);
+    await pumpEventQueue();
+    expect(calls(), 0);
+    react(id, ['🔥'], ['👍']);
+    await phone.until(() => calls() == 1);
+  });
+
   test('a tap without its message of somebody else does nothing', () async {
     final value = valueIn(await asked(topic: 42));
     tap(value, by: _friend);

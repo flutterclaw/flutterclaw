@@ -34,7 +34,7 @@ final class SignalEnvelopes {
       id != null && (id == _number || id == _memory.uuid);
 
   /// The event in [received], an object with an `envelope`, or null for
-  /// receipts, typing, reactions, stories and everything else that is not a
+  /// receipts, typing, stories and everything else that is not a
   /// message for the agent.
   ChannelEvent? parse(JsonMap received) {
     final account = received.str('account');
@@ -102,11 +102,14 @@ final class SignalEnvelopes {
     required String author,
     required SenderRef sender,
   }) {
-    // Reactions, deletions and group updates hold no message.
-    if (data['reaction'] != null || data['remoteDelete'] != null) return null;
+    // Deletions and group updates hold no message.
+    if (data['remoteDelete'] != null) return null;
     final timestamp =
         data.integer('timestamp') ?? envelope.integer('timestamp');
     if (timestamp == null) return null;
+    if (data['reaction'] != null) {
+      return _reaction(data, timestamp, author: author, sender: sender);
+    }
     final group = data.object('groupInfo');
     final groupId = group?.text('groupId');
 
@@ -157,6 +160,42 @@ final class SignalEnvelopes {
           mentioned ||
           (quoted?.isOurs ?? false) ||
           _commands.contains(command?.toLowerCase()),
+    );
+  }
+
+  /// Null for a reaction that is taken back, or to something the agent did not
+  /// write.
+  ChannelEvent? _reaction(
+    JsonMap data,
+    int timestamp, {
+    required String author,
+    required SenderRef sender,
+  }) {
+    final reaction = data.object('reaction');
+    final emoji = reaction?.text('emoji');
+    final target = reaction?.integer('targetSentTimestamp');
+    final isOnOurs = [
+      reaction?.text('targetAuthorUuid'),
+      reaction?.text('targetAuthorNumber'),
+      reaction?.text('targetAuthor'),
+    ].any(_isSelf);
+    if (emoji == null ||
+        target == null ||
+        !isOnOurs ||
+        reaction!.flag('isRemove')) {
+      return null;
+    }
+    final groupId = data.object('groupInfo')?.text('groupId');
+    return ReactionGiven(
+      id: '${sender.id}:$timestamp',
+      chat: ChatRef(
+        id: groupId == null ? author : signalGroupChat(groupId),
+        kind: groupId == null ? ChatKind.direct : ChatKind.group,
+      ),
+      sender: sender,
+      at: DateTime.fromMillisecondsSinceEpoch(timestamp, isUtc: true),
+      messageId: '$target',
+      emoji: emoji,
     );
   }
 

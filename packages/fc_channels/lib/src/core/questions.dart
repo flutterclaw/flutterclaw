@@ -11,6 +11,7 @@ import 'asked_prompt.dart';
 import 'chat_origin.dart';
 import 'closed_questions.dart';
 import 'outlets.dart';
+import 'plain_answers.dart';
 import 'question_texts.dart';
 
 final Logger _log = Logger('fc.channels.questions');
@@ -259,14 +260,55 @@ final class Questions {
       final shown = asked.shown;
       if (asked.prompt is! ClarifyPrompt ||
           shown == null ||
-          !asked.isFor(event, channel) ||
-          asked.isNewerThan(event, isExact: _isInReach)) {
+          !asked.isFor(event, channel)) {
         continue;
       }
-      if (quoted != null && shown.isQuotedBy(quoted)) return asked;
+      final isNewer = asked.isNewerThan(event, isExact: _isInReach);
+      if (quoted != null && shown.isQuotedBy(quoted)) {
+        return isNewer ? null : asked;
+      }
+      if (isNewer) continue;
       if (!asked.isBeside) own ??= asked;
     }
     return own;
+  }
+
+  /// What a thumb on a question that still waits says, as the reply that would
+  /// have said the same. Null for every other reaction: somebody who likes a
+  /// message wants no answer.
+  MessageReceived? saidWith(ReactionGiven event, {required String channel}) {
+    final isYes = readThumb(event.emoji);
+    if (isYes == null) return null;
+    final quoted = QuotedMessage(id: event.messageId, isOurs: true);
+    final asked = _open.values
+        .where(
+          (asked) =>
+              (asked.shown?.isQuotedBy(quoted) ?? false) &&
+              asked.isForInSomeThread(event, channel),
+        )
+        .firstOrNull;
+    final text = switch (asked?.question) {
+      null => event.emoji,
+      final question => choiceMeant(
+        question,
+        isYes: isYes,
+        language: _runtime.say.language,
+      ),
+    };
+    if (asked == null || text == null) return null;
+    return MessageReceived(
+      id: event.id,
+      chat: ChatRef(
+        id: event.chat.id,
+        kind: event.chat.kind,
+        threadId: asked.origin.target.threadId,
+        title: event.chat.title,
+      ),
+      sender: event.sender,
+      at: event.at,
+      text: text,
+      quoted: quoted,
+    );
   }
 
   /// Whether an agent could have written what comes from the owner.

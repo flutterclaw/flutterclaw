@@ -146,6 +146,16 @@ bool? readPlainAnswer(String text, {required String language}) {
   return null;
 }
 
+/// Reads [emoji] as a yes, a no, or as null, which is neither.
+bool? readThumb(String emoji) {
+  final sign = _wordIn(emoji);
+  return _thumbs.yes.contains(sign)
+      ? true
+      : _thumbs.no.contains(sign)
+      ? false
+      : null;
+}
+
 /// Whether [text] only tells the agent to stop, in the [language] of the app or
 /// in English.
 bool isPlainStop(String text, {required String language}) {

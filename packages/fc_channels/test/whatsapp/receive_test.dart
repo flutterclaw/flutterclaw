@@ -16,6 +16,25 @@ void main() {
 
   MessageReceived last() => agent.link.events.last as MessageReceived;
 
+  test('a reaction is no message', () async {
+    await agent.client.deliver(
+      WaMessage(
+        key: const WaMessageKey(
+          chat: WaChatId(anaId),
+          id: 'R1',
+          sender: WaChatId(anaId),
+        ),
+        at: DateTime.utc(2026),
+        reaction: const WaReaction(messageId: 'A1', emoji: '👍'),
+      ),
+    );
+    final given = agent.link.events.single as ReactionGiven;
+    expect(given.messageId, 'A1');
+    expect(given.emoji, '👍');
+    expect(given.chat.id, anaId);
+    expect(given.sender.id, anaId);
+  });
+
   test('a group counts a mention, by either id, and forgets it', () async {
     for (final (id, text) in [
       (ownId, '@$ownNumber what is it?'),

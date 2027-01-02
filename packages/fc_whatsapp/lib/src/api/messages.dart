@@ -66,6 +66,7 @@ final class WaMessage {
     this.text = '',
     this.files = const [],
     this.quoted,
+    this.reaction,
     this.mentions = const {},
     this.isForwarded = false,
     this.isFromThisDevice = false,
@@ -93,6 +94,10 @@ final class WaMessage {
   final List<WaFile> files;
   final WaQuoted? quoted;
 
+  /// Set when nothing was said, and only an emoji put on a message that this
+  /// client wrote.
+  final WaReaction? reaction;
+
   /// All ids of the people it mentions.
   final Set<WaChatId> mentions;
   final bool isForwarded;
@@ -106,6 +111,15 @@ final class WaMessage {
 
   /// It waited at the server while there was no connection.
   final bool isOld;
+}
+
+/// An emoji that somebody put on a message of this client.
+@immutable
+final class WaReaction {
+  const WaReaction({required this.messageId, required this.emoji});
+
+  final String messageId;
+  final String emoji;
 }
 
 /// The message somebody replies to.

@@ -28,8 +28,9 @@ ChannelEvent? eventOf(
       key.chat.isGroup &&
       gate.isOwnersNumber &&
       gate.answersIn(key.chat);
+  final reaction = message.reaction;
   if ((isByOwner || own.contains(key.chat)) && !isToOneself && !isInOwnGroup) {
-    return _byHand(message, gate);
+    return reaction == null ? _byHand(message, gate) : null;
   }
 
   final sender = isToOneself || isInOwnGroup
@@ -46,6 +47,16 @@ ChannelEvent? eventOf(
           kind: ChatKind.direct,
         );
   if (!isToOneself && !isInOwnGroup && !gate.letsIn(chat, sender)) return null;
+  if (reaction != null) {
+    return ReactionGiven(
+      id: _shortened('${sender.id}:${key.id}'),
+      chat: chat,
+      sender: sender,
+      at: message.at,
+      messageId: reaction.messageId,
+      emoji: reaction.emoji,
+    );
+  }
   final text = _withoutOwnMentions(message, own);
   return MessageReceived(
     // Only the sender makes sure that an id is not used twice.

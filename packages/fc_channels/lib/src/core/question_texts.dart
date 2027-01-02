@@ -1,6 +1,7 @@
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 
+import 'plain_answers.dart';
 import 'text.dart';
 
 /// With which words in the chat a question is answered.
@@ -201,6 +202,23 @@ String questionText(
 /// Phones cut longer labels off.
 bool fitButtons(List<String> choices) =>
     choices.every((choice) => choice.length <= 32);
+
+/// The choice that says yes, or no, where a question offers just these two. Null
+/// for every other question.
+String? choiceMeant(
+  ClarifyQuestion question, {
+  required bool isYes,
+  required String language,
+}) {
+  final choices = question.choices;
+  final said = [
+    for (final choice in choices) readPlainAnswer(choice, language: language),
+  ];
+  final offersBoth = said.contains(true) && said.contains(false);
+  return choices.length == 2 && offersBoth
+      ? choices[said.indexOf(isYes)]
+      : null;
+}
 
 /// Reads [text] as an answer: numbers stand for the choices in the list, and
 /// everything else is taken as it is.

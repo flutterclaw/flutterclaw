@@ -108,7 +108,8 @@ A stranger gets a short reply with a code, and your phone shows a request in the
 - **Not this person** turns them down. Strangers are not answered again for 30 days.
 - **This is me**, on the page of the messenger, makes the account an owner. Owners may always write, and in a
   direct chat they can answer approvals: with the buttons, or with a plain "yes" or "no" in the language of the app or in English.
-  Yes allows it once, `/approve always` from now on. When several questions wait, answer the message you mean, or write
+  Yes allows it once, `/approve always` from now on. On WhatsApp, Telegram and Signal a 👍 or 👎 on the question does the same as
+  yes or no, and other reactions do nothing. When several questions wait, answer the message you mean, or write
   `/approve` to get a list with numbers. While an agent uses a messenger on your phone, only `/approve` with the number that
   stands in the question counts, and while it uses a browser there, only the app can allow something.
 

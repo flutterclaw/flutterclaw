@@ -90,6 +90,8 @@ final class TelegramUpdates {
     if (edited != null) return _edit(update, edited);
     final callback = update.object('callback_query');
     if (callback != null) return _callback(callback);
+    final reaction = update.object('message_reaction');
+    if (reaction != null) return _reaction(update, reaction);
     final stopped = update.object('stopped_message_generation');
     if (stopped != null) return _stop(update, stopped);
     return null;
@@ -193,6 +195,33 @@ final class TelegramUpdates {
       at: _clock.now(),
       value: data,
       messageId: message?.integer('message_id')?.toString(),
+    );
+  }
+
+  /// Telegram reports the reactions to all messages, and the topic of none.
+  ChannelEvent? _reaction(JsonMap update, JsonMap reaction) {
+    final chat = reaction.object('chat');
+    final from = reaction.object('user');
+    final messageId = reaction.integer('message_id');
+    Set<String> emojiIn(String key) => {
+      for (final one in reaction.objects(key)) ?one.str('emoji'),
+    };
+    final added = emojiIn('new_reaction').difference(emojiIn('old_reaction'));
+    // Nobody is named who reacts for a whole channel.
+    final user = from == null ? null : _user(from);
+    if (chat?.integer('id') == null ||
+        user == null ||
+        messageId == null ||
+        added.isEmpty) {
+      return null;
+    }
+    return ReactionGiven(
+      id: 'reaction:${update.integer('update_id')}',
+      chat: _chat(chat!, reaction),
+      sender: user,
+      at: _date(reaction.integer('date')),
+      messageId: '$messageId',
+      emoji: added.last,
     );
   }
 

@@ -303,6 +303,11 @@ final class Inbox {
           'A button did nothing',
           () => _questions.press(event, channel: _channel),
         );
+      case ReactionGiven():
+        _desk.markHandled(event);
+        final said = _questions.saidWith(event, channel: _channel);
+        if (said == null) return;
+        if (!_answerPlainly(said, by: by)) await _answer(said);
       case AnsweredByOwner():
         _desk.markHandled(event);
         _inOrder(
@@ -318,22 +323,7 @@ final class Inbox {
       case MessageReceived() when ChatCommands.isCommand(event):
         await _command(event, agent: agent, by: by);
       case MessageReceived():
-        if (_questions.approvals.plainAnswer(
-              event,
-              channel: _channel,
-              by: by,
-              isForQuestion: _isAnswer(event),
-            )
-            case final answer?) {
-          // As with a command: what it allows must not happen twice.
-          _desk.markHandled(event);
-          return _inOrder(
-            event.chat,
-            'A yes or no did nothing',
-            () async => _desk.tell(event, await answer()),
-            stopsDownloads: false,
-          );
-        }
+        if (_answerPlainly(event, by: by)) return;
         if (_isAnswer(event) && await _answer(event)) return;
         if (_meansStop(event, agent: agent, by: by)) {
           return _command(event.saying('/stop'), agent: agent, by: by);
@@ -406,6 +396,26 @@ final class Inbox {
     }
     _remind(message, by);
     await _guard.during(() => _admit([message], corrects: (edit, said)));
+  }
+
+  /// Takes [message] as a yes or a no to an approval. False when it is none.
+  bool _answerPlainly(MessageReceived message, {required Principal by}) {
+    final answer = _questions.approvals.plainAnswer(
+      message,
+      channel: _channel,
+      by: by,
+      isForQuestion: _isAnswer(message),
+    );
+    if (answer == null) return false;
+    // As with a command: what it allows must not happen twice.
+    _desk.markHandled(message);
+    _inOrder(
+      message.chat,
+      'A yes or no did nothing',
+      () async => _desk.tell(message, await answer()),
+      stopsDownloads: false,
+    );
+    return true;
   }
 
   /// A routine may wait for [message]. It hears only of people who may write

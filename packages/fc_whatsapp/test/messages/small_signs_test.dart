@@ -1,6 +1,9 @@
 import 'package:fc_whatsapp/src/api/closed.dart';
+import 'package:fc_whatsapp/src/api/messages.dart';
 import 'package:fc_whatsapp/src/proto/message.dart';
+import 'package:fc_whatsapp/src/proto/message_context.dart';
 import 'package:fc_whatsapp/src/proto/message_control.dart';
+import 'package:fc_whatsapp/src/proto/message_parts.dart';
 import 'package:fc_whatsapp/src/wire/address.dart';
 import 'package:fc_whatsapp/src/wire/node.dart';
 import 'package:test/test.dart';
@@ -75,6 +78,37 @@ void main() {
       (id, 'sender'),
       (id, 'hist_sync'),
     ]);
+  });
+
+  test('an emoji on a message of this device is told, and no other', () async {
+    Future<void> react(String id, String emoji) async =>
+        world.benjamin.phone.write(
+          world.eva.address,
+          Message(
+            reaction: ReactionPart(
+              key: MessageKey(
+                chat: world.eva.address.jid,
+                isFromMe: false,
+                id: id,
+              ),
+              emoji: emoji,
+            ),
+          ),
+        );
+    final own = world.benjamin.phone.say(world.eva.address, 'one');
+    await eva.has(1);
+    final sent = await eva.say(world.benjamin.address, 'Shall I?');
+    await react(own, '👍');
+    await react(sent.key.id, '');
+    await react(sent.key.id, '👍');
+    world.benjamin.phone.say(world.eva.address, 'two');
+    await eva.has(3);
+    final WaMessage(:reaction, :text, :key) = eva.messages[1];
+    expect(reaction?.emoji, '👍');
+    expect(reaction?.messageId, sent.key.id);
+    expect(text, isEmpty);
+    expect(key.isOurs, isFalse);
+    expect(eva.messages.last.reaction, isNull);
   });
 
   test('what was read is said in one receipt for each person', () async {
@@ -170,14 +204,15 @@ void main() {
     );
   });
 
-  test('a reaction is no message', () async {
+  test('a reaction that is told has no words', () async {
     final ben = await world.talker(world.benjamin);
     await eva.say(world.benjamin.address, 'one');
     await ben.has(1);
     await ben.client.react(ben.messages.single.key, '👍', cancel: ben.cancel);
     await ben.say(world.eva.address, 'two');
-    await eva.has(1);
-    expect(eva.texts, ['two']);
+    await eva.has(2);
+    expect(eva.texts, ['', 'two']);
+    expect(eva.messages.first.reaction?.emoji, '👍');
   });
 
   test('writing and recording show', () async {

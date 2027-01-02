@@ -306,6 +306,30 @@ void main() {
       expect(event.quoted!.text, 'the answer');
     });
 
+    test('a reaction counts on what the agent said', () async {
+      JsonMap reaction({String author = ownNumber, bool isRemove = false}) => {
+        'reaction': <String, Object?>{
+          'emoji': '👍',
+          'targetAuthor': author,
+          'targetAuthorNumber': author,
+          'targetSentTimestamp': 1800000000123,
+          'isRemove': isRemove,
+        },
+      };
+      server
+        ..push(incoming('', extra: reaction(author: '+34699999999')))
+        ..push(incoming('', extra: reaction(isRemove: true)))
+        ..push(incoming('', extra: reaction()))
+        ..push(incoming('', group: 'aGk=', extra: reaction()));
+      await open().sync(link, CancelToken());
+      final [direct as ReactionGiven, inGroup as ReactionGiven] = link.events;
+      expect(direct.emoji, '👍');
+      expect(direct.messageId, '1800000000123');
+      expect(direct.chat.kind, ChatKind.direct);
+      expect(inGroup.chat.id, 'group.YUdrPQ==');
+      expect(inGroup.sender.id, direct.sender.id);
+    });
+
     test('attachments are fetched only when opened', () async {
       server.attachments['abc.ogg'] = [1, 2, 3];
       final events = await receive([

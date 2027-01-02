@@ -5,6 +5,7 @@ import '../people/group_book.dart';
 import '../people/wa_line.dart';
 import '../proto/message.dart';
 import '../proto/message_context.dart';
+import '../proto/message_parts.dart';
 import '../proto/message_quote.dart';
 import '../wire/address.dart';
 import 'agent_mark.dart';
@@ -43,6 +44,24 @@ final class MessageReader {
       sender: _line.shown(sender).chatId,
       isOurs: _line.isOurs(sender),
     );
+    final isFromThisDevice =
+        key.isOurs &&
+        (_line.isThisDevice(sender) || _line.db.sent.contains(opened.id));
+    if (message.content.reaction case ReactionPart(
+      key: MessageKey(:final id?),
+      :final emoji?,
+    )) {
+      return WaMessage(
+        key: key,
+        at: opened.at,
+        senderName: opened.name,
+        senderAliases: _idsOf(sender)..remove(key.sender),
+        chatTitle: title,
+        reaction: WaReaction(messageId: id, emoji: emoji),
+        isFromThisDevice: isFromThisDevice,
+        isOld: opened.isOld,
+      );
+    }
     final context = message.content.context;
     final isForwarded =
         (context?.isForwarded ?? false) || (context?.forwardingScore ?? 0) > 0;
@@ -76,9 +95,7 @@ final class MessageReader {
             ..._idsOf(person),
       },
       isForwarded: isForwarded,
-      isFromThisDevice:
-          key.isOurs &&
-          (_line.isThisDevice(sender) || _line.db.sent.contains(opened.id)),
+      isFromThisDevice: isFromThisDevice,
       isFromAgent: isFromAgent,
       isOld: opened.isOld,
     );
