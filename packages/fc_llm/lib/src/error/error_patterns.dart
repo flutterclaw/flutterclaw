@@ -25,7 +25,17 @@ const List<String> dataPolicy = [
   'no endpoints found matching your data policy',
 ];
 
+/// What somebody has set to be spent. It ends with the month or when they change
+/// it, whatever else the message says.
+const List<String> spendLimits = [
+  'specified api usage limits',
+  'specified workspace api usage limits',
+  'monthly spending cap',
+  'enforced_spend_limit_reached',
+];
+
 const List<String> billing = [
+  ...spendLimits,
   'insufficient credits',
   'insufficient_quota',
   'insufficient balance',
@@ -51,10 +61,11 @@ const List<String> billing = [
   'model_not_supported_on_free_tier',
   'not available on the free tier',
   "isn't available on the free tier",
-  'enforced_spend_limit_reached',
 ];
 
 const Set<String> billingCodes = {
+  // Moonshot, for an account that is suspended.
+  'exceeded_current_quota_error',
   'insufficient_quota',
   'billing_error',
   'billing_not_active',
@@ -74,6 +85,14 @@ const Set<String> billingCodes = {
   'usage_window_and_credits_exhausted',
   'enforced_spend_limit_reached',
   'subscription_sharing_usage_limit_exceeded',
+};
+
+/// Some gateways name a limit this way and answer 401 or 403 all the same.
+/// Wording alone does not tell: a refusal of a key may speak of limits too.
+const Set<String> limitCodes = {
+  'rate_limit_exceeded',
+  'rate_limit_error',
+  'usage_limit_reached',
 };
 
 /// Named windows of a day or more: the balance is used up unless the message
@@ -127,6 +146,7 @@ const List<String> transientLimitSigns = [
   'try again',
   'retry',
   'resets at',
+  'reset at',
   'reset in',
   'resets in',
   'reset after',
@@ -209,6 +229,16 @@ const List<String> auth = [
   'bad-credentials',
 ];
 
+/// Next to the status of another service, the key was looked at all the same.
+const List<String> keyJudged = [
+  'revoked',
+  'invalid api key',
+  'invalid_api_key',
+  'invalid token',
+  'expired',
+  'deactivated',
+];
+
 const List<String> connectRefused = [
   'all connection attempts failed',
   'connection refused',
@@ -276,6 +306,8 @@ const List<String> modelEntitlement = [
   // LiteLLM, for a key, a team or a user. The key is good for other models.
   'not allowed to access model',
   'must be verified to use the model',
+  // Not for summaries of the reasoning, which the model answers without.
+  'must be verified to stream',
 ];
 
 const List<String> replayInvalid = [

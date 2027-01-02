@@ -171,7 +171,9 @@ A key that was refused or has reached a limit rests (`CredentialPool`) for as lo
 minutes. Providers count most limits for each model, so only the model that was asked rests and a smaller one of the same key still
 answers. The whole key rests when the refusal says that the limit is one of the account, such as the hours of a plan or the free
 requests of OpenRouter, and when one of more than an hour is not explained. Google names a wait of some seconds also when the requests
-of a day are used up: the id in its details tells, and they are back at 08:00 UTC.
+of a day are used up: the id in its details tells, and they are back at 08:00 UTC. A limit of money
+that somebody has set is `billing`, whatever its status, and rests for an hour at most, because they can raise it at any time. A 401 or 403
+whose code names a limit says nothing about the key, and no token is renewed for it.
 
 A turn that ends at a limit counts once when it is over (`withLimitEnd`), and its row keeps the moment in `limit_ends_at`. The chat,
 notices, routines and the owner in a messenger hear the time on the clock of the phone. Anybody else hears only in how many hours or
@@ -1048,7 +1050,7 @@ next regular time comes before. These tries do not count: a job is paused after 
 have failed. `cron.trouble.<id>` in `meta` keeps what a job knows of its failures until it works again (`CronTrouble`).
 
 - **A provider that has no answer for anybody** says nothing about the job: no connection, overloaded, an error of the
-  server, no answer in time, a limit that is used up, each before a model has answered. It never pauses a job that has
+  server, no answer in time, a limit that is used up, also one of money when its end is known, each before a model has answered. It never pauses a job that has
   another date. Work that no regular run would do again, the only date of a job or something that happened, is
   tried once an hour for a day, and without a connection for as long as it takes.
 - **A limit** with a time at which it ends is waited for, at most a day, also past regular times. To ask

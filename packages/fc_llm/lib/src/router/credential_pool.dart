@@ -182,7 +182,12 @@ final class CredentialPool {
       final isLone = (await usable(provider)).length < 2;
       final stated = error.retryAfter;
       final rest =
-          stated ??
+          // Somebody may add credit or raise the limit long before its end.
+          (error.failure == LlmFailure.billing &&
+                  stated != null &&
+                  stated > _billingRest
+              ? _billingRest
+              : stated) ??
           switch (error.failure) {
             _ when isLone => _loneRest,
             LlmFailure.auth ||

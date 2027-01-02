@@ -110,7 +110,10 @@ final class CronResult {
          isConnection: !hasAnswer && _ofConnection.contains(failure),
          isOutage:
              !hasAnswer &&
-             (_ofConnection.contains(failure) || _passing.contains(failure)),
+             (_ofConnection.contains(failure) ||
+                 _passing.contains(failure) ||
+                 // What may be spent in a month comes back by itself.
+                 failure == LlmFailure.billing && retryAfter != null),
          isTooLong: _ofSize.contains(failure),
          retryAfter: retryAfter,
        );

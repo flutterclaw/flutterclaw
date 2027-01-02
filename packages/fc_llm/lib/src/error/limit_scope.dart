@@ -31,9 +31,8 @@ LimitScope? limitScopeOf(ProviderError error, {String? model}) {
   }
   final claim =
       error.headers['anthropic-ratelimit-unified-representative-claim'];
-  final codes = {error.code.toLowerCase(), error.type.toLowerCase()};
   if (_claimsOfAccount.contains(claim) ||
-      codes.any(words.accountLimitCodes.contains)) {
+      error.codes.any(words.accountLimitCodes.contains)) {
     return LimitScope.account;
   }
   final text = error.haystack;

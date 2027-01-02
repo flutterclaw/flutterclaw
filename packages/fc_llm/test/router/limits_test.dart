@@ -59,6 +59,28 @@ void main() {
     for (final request in server.seen) request.json['model'],
   ];
 
+  test('a limit of the month lets another account answer, and is asked about '
+      'again long before', () async {
+    one.fallback = (_) => Reply.json(const {
+      'error': {
+        'type': 'invalid_request_error',
+        'message':
+            'You have reached your specified API usage limits. You will regain '
+            'access on 2026-02-01 at 00:00 UTC.',
+      },
+    }, status: 400);
+    final h = harness(now: DateTime.utc(2026, 1, 15, 12));
+    for (var i = 0; i < 2; i++) {
+      final outcome = await h.run(ask(const [_first, _second]));
+      expect(outcome.text, 'from two');
+    }
+    expect(one.seen, hasLength(1));
+    // Somebody may have raised it in the meantime.
+    h.clock.advance(const Duration(hours: 1, seconds: 1));
+    one.fallback = (_) => Reply.sse(chatAnswer('from one'));
+    expect((await h.run(ask(const [_first, _second]))).text, 'from one');
+  });
+
   group('a limit of one model', () {
     setUp(() {
       one.fallback = (request) => request.json['model'] == _first.model

@@ -82,6 +82,14 @@ final class ProviderError {
 
   JsonMap get metadata => error.object('metadata') ?? const {};
 
+  /// The codes that can name a limit, in lower case. Anthropic has a second one
+  /// in the details.
+  Set<String> get codes => {
+    code.toLowerCase(),
+    type.toLowerCase(),
+    (error.object('details')?.str('error_code') ?? '').toLowerCase(),
+  };
+
   /// Set when an aggregator relays a refusal of the provider behind it.
   String? get upstreamProvider => metadata.text('provider_name');
 

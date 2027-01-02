@@ -2,6 +2,7 @@ import 'package:fc_core/fc_core.dart';
 
 import '../http/safe_text.dart';
 import '../model/error.dart';
+import 'error_codes.dart';
 import 'error_patterns.dart' as words;
 import 'limit_scope.dart';
 import 'provider_error.dart';
@@ -88,8 +89,8 @@ LlmFailure classifyProviderError(ProviderError error) {
   final type = error.type.toLowerCase();
   return _anyStatus(error, text, code) ??
       _byStatus(error, text, code, type) ??
-      _byCode(code) ??
-      _byCode(type) ??
+      failureOfCode(code) ??
+      failureOfCode(type) ??
       _byWording(error, text);
 }
 
@@ -159,8 +160,8 @@ LlmFailure? _byStatus(
     null => null,
     >= 300 && < 400 => LlmFailure.formatError,
     400 => _status400(error, text, code),
-    401 => _status401(text, code),
-    402 => _status402(text),
+    401 => _status401(error, text, code),
+    402 => _status402(error, text),
     403 => _status403(error, text, code, type),
     404 => _status404(text, code),
     408 => LlmFailure.timeout,
@@ -180,7 +181,31 @@ final RegExp _connectToUpstream = RegExp(
   r'(?:the )?(?:upstream|backend|host|server|origin|endpoint|deployment)\b',
 );
 
-LlmFailure _status401(String text, String code) {
+/// "authentication failed (status=503): ...": the service in front of the model
+/// passes on that the one behind it has failed.
+final RegExp _wrappedStatus = RegExp(
+  r'\b(?:authentication failed|failed to authenticate)\s*'
+  r'\(\s*(?:http\s+)?(?:status\s*[:=]\s*)?(429|5\d\d)\s*\)',
+);
+
+/// What a 401 or 403 is about that did not judge the key. Nothing is wrong with
+/// the key then, and no token must be renewed for it.
+LlmFailure? _behindAuth(ProviderError error, String text, String code) {
+  if (error.codes.any(words.billingCodes.contains)) return LlmFailure.billing;
+  if (error.codes.any(words.limitCodes.contains)) {
+    return _status429(error, text, code);
+  }
+  if (_has(text, words.keyJudged)) return null;
+  return switch (_wrappedStatus.firstMatch(text)?[1]) {
+    null => null,
+    '429' => LlmFailure.rateLimit,
+    '503' || '529' => LlmFailure.overloaded,
+    '504' || '522' || '524' => LlmFailure.timeout,
+    _ => LlmFailure.serverError,
+  };
+}
+
+LlmFailure _status401(ProviderError error, String text, String code) {
   if (_missingScopes.hasMatch(text)) return LlmFailure.keyRestricted;
   // A proxy that cannot reach its upstream may answer 401 without ever having
   // looked at the key.
@@ -188,11 +213,13 @@ LlmFailure _status401(String text, String code) {
     return LlmFailure.timeout;
   }
   if (_has(text, words.modelEntitlement)) return LlmFailure.modelEntitlement;
-  return LlmFailure.auth;
+  return _behindAuth(error, text, code) ?? LlmFailure.auth;
 }
 
-LlmFailure _status402(String text) =>
-    _has(text, words.usageLimits) && _has(text, words.transientLimitSigns)
+LlmFailure _status402(ProviderError error, String text) =>
+    // OpenRouter sets credit aside for requests that still run.
+    error.metadata.str('reason') == 'in_flight_budget_exhausted' ||
+        _has(text, words.usageLimits) && _has(text, words.transientLimitSigns)
     ? LlmFailure.rateLimit
     : LlmFailure.billing;
 
@@ -218,6 +245,7 @@ LlmFailure _status403(
   if (region) return LlmFailure.regionBlocked;
   if (_has(text, words.upstreamBlocked)) return LlmFailure.upstreamBlocked;
   if (_has(text, words.modelEntitlement)) return LlmFailure.modelEntitlement;
+  if (_behindAuth(error, text, code) case final LlmFailure other) return other;
   if (retryAfterInText(error.message) != null) return LlmFailure.rateLimit;
   if (code == 'upstream_unavailable' || _has(text, words.overloaded)) {
     return LlmFailure.overloaded;
@@ -263,9 +291,12 @@ LlmFailure _status422(String text) {
 }
 
 LlmFailure _status429(ProviderError error, String text, String code) {
-  if (words.billingCodes.contains(code) ||
-      text.contains('enforced_spend_limit_reached')) {
+  if (error.codes.any(words.billingCodes.contains) ||
+      _has(text, words.spendLimits)) {
     return LlmFailure.billing;
+  }
+  if (error.codes.contains(_creditsRequired)) {
+    return LlmFailure.modelEntitlement;
   }
   if (_notInPlan.hasMatch(text)) return LlmFailure.modelEntitlement;
   if (_has(text, sizes.requestAboveRate)) return LlmFailure.contextOverflow;
@@ -277,13 +308,17 @@ LlmFailure _status429(ProviderError error, String text, String code) {
   if (transient) return LlmFailure.rateLimit;
   if (_has(text, words.longQuotaWindows)) return LlmFailure.billing;
   final wall =
-      code == 'usage_limit_reached' ||
+      error.codes.contains('usage_limit_reached') ||
       _has(text, words.usageLimits) ||
       _has(text, words.accountWalls);
   return wall && !_has(text, words.rateLimit)
       ? LlmFailure.billing
       : LlmFailure.rateLimit;
 }
+
+/// Anthropic, for a model that the plan has only with credit. The others of the
+/// account answer.
+const String _creditsRequired = 'credits_required';
 
 /// Google counts a model that a plan does not include as a limit of zero, and
 /// still says when to try again.
@@ -369,7 +404,9 @@ bool _rejectsOutputLimit(ProviderError error, String text) {
 
 LlmFailure _status400(ProviderError error, String text, String code) {
   if (_image(text) case final LlmFailure image) return image;
-  if (_has(text, words.modelEntitlement) || _accountGate.hasMatch(text)) {
+  if (_has(text, words.modelEntitlement) ||
+      _accountGate.hasMatch(text) ||
+      error.codes.contains(_creditsRequired)) {
     return LlmFailure.modelEntitlement;
   }
   if (_rejectsReasoningControl(error, text, code)) {
@@ -403,7 +440,8 @@ LlmFailure _status400(ProviderError error, String text, String code) {
   if (_namesMissingModel(text) || words.modelNotFoundCodes.contains(code)) {
     return LlmFailure.modelNotFound;
   }
-  if (_has(text, words.billing) || words.billingCodes.contains(code)) {
+  if (_has(text, words.billing) ||
+      error.codes.any(words.billingCodes.contains)) {
     return LlmFailure.billing;
   }
   if (_has(text, words.rateLimit)) return LlmFailure.rateLimit;
@@ -416,54 +454,6 @@ final RegExp _quotedModelNotFound = RegExp(
 
 bool _namesMissingModel(String text) =>
     _has(text, words.modelNotFound) || _quotedModelNotFound.hasMatch(text);
-
-LlmFailure? _byCode(String code) {
-  if (code.isEmpty) return null;
-  if (words.billingCodes.contains(code)) return LlmFailure.billing;
-  if (words.modelNotFoundCodes.contains(code)) return LlmFailure.modelNotFound;
-  if (sizes.contextOverflowCodes.contains(code)) {
-    return LlmFailure.contextOverflow;
-  }
-  return switch (code) {
-    'unsupported_country_region_territory' => LlmFailure.regionBlocked,
-    'resource_exhausted' ||
-    'throttled' ||
-    'rate_limit_exceeded' ||
-    'rate_limit_error' ||
-    'throttlingexception' ||
-    'servicequotaexceededexception' => LlmFailure.rateLimit,
-    'overloaded_error' ||
-    'overloaded' ||
-    'server_is_overloaded' ||
-    'slow_down' ||
-    'unavailable' ||
-    'serviceunavailableexception' ||
-    'modelnotreadyexception' ||
-    'subscription_sharing_usage_unavailable' ||
-    'subscription_sharing_user_unavailable' => LlmFailure.overloaded,
-    'authentication_error' ||
-    'invalid_api_key' ||
-    'unauthenticated' ||
-    'unrecognizedclientexception' ||
-    'expiredtokenexception' ||
-    'subscription_sharing_invalid_user' ||
-    'accessdeniedexception' => LlmFailure.auth,
-    'permission_error' || 'permission_denied' => LlmFailure.modelEntitlement,
-    'request_too_large' => LlmFailure.payloadTooLarge,
-    'deadline_exceeded' ||
-    'timeout_error' ||
-    'modeltimeoutexception' => LlmFailure.timeout,
-    'api_error' ||
-    'server_error' ||
-    'internal' ||
-    'internal_error' ||
-    'internalserverexception' ||
-    'modelstreamerrorexception' ||
-    'modelerrorexception' => LlmFailure.serverError,
-    'resourcenotfoundexception' => LlmFailure.modelNotFound,
-    _ => null,
-  };
-}
 
 LlmFailure _byWording(ProviderError error, String text) {
   if (_image(text) case final LlmFailure image) return image;

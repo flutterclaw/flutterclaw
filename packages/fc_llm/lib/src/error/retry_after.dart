@@ -28,7 +28,10 @@ Duration? retryAfterOf(ProviderError error, DateTime now) {
     final seconds = payload.number('retry_after');
     if (seconds != null) return _positive(_seconds(seconds));
   }
-  final reset = error.metadata.object('headers')?.number('X-RateLimit-Reset');
+  final relayed = error.metadata.object('headers');
+  final wait = relayed?.number('Retry-After');
+  if (wait != null) return _positive(_seconds(wait));
+  final reset = relayed?.number('X-RateLimit-Reset');
   if (reset != null) {
     final at = _moment(reset);
     if (at != null) return _positive(at.difference(now));
@@ -41,7 +44,34 @@ Duration? retryAfterOf(ProviderError error, DateTime now) {
     final parsed = delay == null ? null : parseDurationText(delay);
     if (parsed != null) return _positive(parsed);
   }
+  final end = _endInText(error.message);
+  if (end != null) return _positive(end.difference(now));
   return retryAfterInText(error.message);
+}
+
+/// Anthropic, for a limit of the month that somebody has set: "You will regain
+/// access on 2026-02-01 at 00:00 UTC."
+final RegExp _regained = RegExp(
+  r'regain access on (\d{4}-\d\d-\d\d) at (\d\d:\d\d) utc\b',
+  caseSensitive: false,
+);
+
+/// Z.AI, for a plan: "Usage limit reached for 5 hour. Your limit will reset at
+/// 2026-09-04 19:01:25". It means the time in China and does not say so. A time
+/// without a zone from anybody else could be off by hours.
+final RegExp _planOfZai = RegExp(
+  r'limit (?:reached for [^.]{1,40}|exhausted)\.\s*your limit will reset at '
+  r'(\d{4}-\d\d-\d\d) (\d\d:\d\d:\d\d)(?![\d.])(?!\s*(?:z|utc|gmt|[+-]\d))',
+  caseSensitive: false,
+);
+
+DateTime? _endInText(String text) {
+  final regained = _regained.firstMatch(text);
+  if (regained != null) {
+    return DateTime.tryParse('${regained[1]}T${regained[2]}:00Z');
+  }
+  final plan = _planOfZai.firstMatch(text);
+  return plan == null ? null : DateTime.tryParse('${plan[1]}T${plan[2]}+08:00');
 }
 
 /// The requests of a day are counted anew from midnight in California. That is

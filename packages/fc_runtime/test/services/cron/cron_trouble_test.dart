@@ -171,6 +171,19 @@ void main() {
     expect(reload(job).nextRunAt, f.clock.now().add(maxCronHold));
   });
 
+  test('a limit of the month does not pause a routine', () async {
+    final job = await create(const RunEvery(Duration(days: 1)), chat: '7');
+    for (var day = 0; day <= maxCronFailures + 1; day++) {
+      expect(await goOn(job), isTrue, reason: '$day');
+      await fail(
+        failure: LlmFailure.billing,
+        retryAfter: Duration(days: 20 - day),
+      );
+      expect(reload(job).state, CronJobState.active, reason: '$day');
+    }
+    expect(sent(), hasLength(1));
+  });
+
   test('a short limit is waited for instead of asking too early', () async {
     final job = await create(const RunEvery(Duration(days: 1)), chat: '7');
     await goOn(job);
