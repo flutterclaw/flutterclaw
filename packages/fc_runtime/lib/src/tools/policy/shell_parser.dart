@@ -1,5 +1,6 @@
 import 'shell_redirect_reader.dart';
 import 'shell_syntax.dart';
+import 'shell_variables.dart';
 import 'shell_word_reader.dart';
 
 export 'shell_syntax.dart';
@@ -19,7 +20,8 @@ List<ShellCall> parseShell(String script) {
       'it contains characters without a meaning',
     );
   }
-  final parser = _Parser(script.replaceAll('\r\n', '\n'), {}, 0)..readAll();
+  final parser = _Parser(script.replaceAll('\r\n', '\n'), ShellVariables(), 0)
+    ..readAll();
   return parser.calls;
 }
 
@@ -38,7 +40,7 @@ final class _Parser extends ShellRedirectReader {
   _Parser(super.source, super.variables, super.depth);
 
   @override
-  ShellWordReader readerOf(String script, Map<String, String> variables) =>
+  ShellWordReader readerOf(String script, ShellVariables variables) =>
       _Parser(script, variables, depth + 1);
 
   /// Commands and groups whose output does not go into a pipe here.
@@ -59,6 +61,7 @@ final class _Parser extends ShellRedirectReader {
     var isPiped = false;
     var openCases = 0;
     var stages = 0;
+    var unsureBefore = variables.unsureUses;
     // The blocks such as `{ … }` that are open, and the group that has ended.
     final blocks = <({_Feed? around, _Feed fed, List<ShellCall> last})>[];
     ({ShellGroup group, _Feed fed})? ended;
@@ -92,7 +95,11 @@ final class _Parser extends ShellRedirectReader {
         redirects: redirects,
         readInput: () => doc?.body ?? text ?? around?.read(),
         pipedFrom: group?.group ?? (isPiped ? previous : fed?.call),
+        isUnsure:
+            variables.unsureUses > unsureBefore ||
+            doc != null && !doc.isLiteral && variables.hasUnsure,
       );
+      unsureBefore = variables.unsureUses;
       calls.add(call);
       if (!pipes) _last.add(call);
       previous = call;
@@ -251,12 +258,12 @@ final class _Parser extends ShellRedirectReader {
   }
 
   static final RegExp _digits = RegExp(r'^\d+$');
-  static final RegExp _arrayHead = RegExp(r'^\w+\+?=$');
 
   /// The name in `coproc name { … }`, which only a group can have.
   static final RegExp _coprocessName = RegExp(
     r'[ \t]+[A-Za-z_]\w*(?=[ \t]*(?:[{(]|(?:if|while|until|for|case)[ \t]))',
   );
+  static final RegExp _arrayHead = RegExp(r'^\w+\+?=$');
 
   /// Words after which another command starts.
   static const Set<String> _transparentKeywords = {
@@ -275,7 +282,7 @@ final class _Parser extends ShellRedirectReader {
 
   @override
   List<ShellCall> readCommands(String until, {_Feed? fed}) {
-    final nested = _Parser(source, Map.of(variables), depth + 1)
+    final nested = _Parser(source, ShellVariables(variables), depth + 1)
       ..position = position
       .._script(until: until, fed: fed);
     position = nested.position;
@@ -284,29 +291,40 @@ final class _Parser extends ShellRedirectReader {
   }
 
   void _rememberAssignments(List<String> words) {
-    if (words.length > 2 && words.first == 'for') {
+    final first = words.firstOrNull;
+    if (words.length > 2 && first == 'for') {
       _rememberLoop(words[1], words.skip(3));
       return;
     }
+    if (_setsOthers.contains(first)) {
+      for (final word in words.skip(1)) {
+        if (variables.isSet(word)) variables.set(word, null);
+      }
+      return;
+    }
+    // `export A=b` sets variables too.
+    final isDeclaration = _declares.contains(first);
     for (final word in words) {
       final match = ShellWordReader.assignment.firstMatch(word);
       if (match == null) {
-        // `export A=b` sets variables too.
-        if (const {'export', 'declare', 'local', 'readonly'}.contains(word)) {
-          continue;
-        }
+        if (isDeclaration) continue;
         return;
       }
       final name = match[1]!;
       final before = match[2]!.isEmpty ? '' : variables[name] ?? unknownText;
       final value = '$before${match[3]!}';
-      if (value.contains(unknownText)) {
-        variables.remove(name);
-      } else {
-        variables[name] = value;
-      }
+      variables.set(name, value.contains(unknownText) ? null : value);
     }
   }
+
+  static const Set<String> _declares = {
+    'export', 'declare', 'local', 'readonly', 'typeset', //
+  };
+
+  /// Programs of the shell that give a value to the variables they are told.
+  static const Set<String> _setsOthers = {
+    'read', 'unset', 'printf', 'mapfile', 'readarray', 'getopts', //
+  };
 
   /// Of the values a loop goes through, the shortest absolute path is the one
   /// that can do the most harm.
@@ -315,11 +333,7 @@ final class _Parser extends ShellRedirectReader {
       for (final value in values)
         if (value.startsWith('/') || value.startsWith(homeText)) value,
     ]..sort((a, b) => a.length - b.length);
-    if (paths.isEmpty) {
-      variables.remove(name);
-    } else {
-      variables[name] = paths.first;
-    }
+    variables.set(name, paths.firstOrNull, isSure: values.length == 1);
   }
 
   bool _isFunctionHead() {

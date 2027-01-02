@@ -15,6 +15,7 @@ base class ShellCall {
     required this.redirects,
     this.input,
     this.pipedFrom,
+    this.isUnsure = false,
   });
 
   /// Program and arguments. Text the parser cannot know, such as the value of a
@@ -27,6 +28,10 @@ base class ShellCall {
 
   /// The command whose output this one reads.
   final ShellCall? pipedFrom;
+
+  /// Whether it uses a variable that the script gives several values. Such a
+  /// path may be another one when the script runs.
+  final bool isUnsure;
 }
 
 /// Several commands whose output goes into one pipe, such as `(a; b) | c`.

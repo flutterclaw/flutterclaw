@@ -1,5 +1,6 @@
 import 'shell_syntax.dart';
 import 'shell_text.dart';
+import 'shell_variables.dart';
 
 /// Reads the words of a script: quotes, variables, braces and the commands
 /// inside of them.
@@ -15,7 +16,7 @@ abstract base class ShellWordReader {
   final String source;
 
   /// Variables whose value the script itself sets to a constant.
-  final Map<String, String> variables;
+  final ShellVariables variables;
 
   /// How many commands this one is inside of.
   final int depth;
@@ -31,7 +32,7 @@ abstract base class ShellWordReader {
   void readCommands(String until);
 
   /// A reader for a script that is given as text.
-  ShellWordReader readerOf(String script, Map<String, String> variables);
+  ShellWordReader readerOf(String script, ShellVariables variables);
 
   /// Reads everything into [calls].
   void readAll();
@@ -305,7 +306,8 @@ abstract base class ShellWordReader {
       position++;
     }
     position++;
-    final nested = readerOf(inner.toString(), Map.of(variables))..readAll();
+    final nested = readerOf(inner.toString(), ShellVariables(variables))
+      ..readAll();
     calls.addAll(nested.calls);
     return unknownText;
   }

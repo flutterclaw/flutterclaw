@@ -95,6 +95,7 @@ final class LateInputCall extends ShellCall {
     required super.redirects,
     required this.readInput,
     super.pipedFrom,
+    super.isUnsure,
   });
 
   final String? Function() readInput;

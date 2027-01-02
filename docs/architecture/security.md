@@ -1159,7 +1159,8 @@ The guard reads the command as a shell would: quotes, groups, loops, scripts ins
 Node.js and their like are told to run on the command line. It asks before a command that deletes folders, files
 outside of its folder or data of a database, throws away changes in Git, runs something from the internet or something nobody can read
 first, changes files that set up the system or who has access to it, stops services or plans other commands. What a
-command deletes below `/tmp` needs no question, and neither does a single file below `/workspace`. What is handed over to
+command deletes below `/tmp` needs no question, and neither does a single file below `/workspace`, unless the path comes from
+a variable that the command gives several values: nobody knows which one it has then. What is handed over to
 another computer with `ssh` or `sftp`, and `rsync --delete` to one, has a question of its own, and an "Always" for commands here never
 covers it. Nothing is forbidden there: it is the computer of the user.
 

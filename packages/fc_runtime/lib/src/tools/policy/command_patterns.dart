@@ -35,11 +35,21 @@ Iterable<CommandFinding> riskyFindings(
   );
   // Behind a link, a temporary path can be anywhere.
   final makesLinks = programs.any((program) => program.name == 'ln');
+  // The same for a variable with several values, also in a script inside of
+  // this one, where nothing is left of it.
+  final givesUnsure =
+      programs.any((program) => program.call.isUnsure) &&
+      programs.any((program) => scriptsIn(program).isNotEmpty);
   var place = directory;
   for (final program in programs) {
     yield* _ofProgram(program);
     if (program.name == 'rm' || program.name == 'unlink') {
-      yield* _ofDeletion(program, place, makesLinks: makesLinks);
+      yield* _ofDeletion(
+        program,
+        place,
+        makesLinks: makesLinks,
+        isUnsure: givesUnsure || program.call.isUnsure,
+      );
     }
     if (program.name == 'curl' || program.name == 'wget') {
       yield* _ofDownloader(program, readsSecret: readsSecret);
@@ -58,15 +68,21 @@ Iterable<CommandFinding> _ofDeletion(
   ShellProgram program,
   String? directory, {
   required bool makesLinks,
+  required bool isUnsure,
 }) sync* {
   final operands = program.operands;
   if (program.isFedByXargs) {
     yield CommandFinding.bulkDelete;
   } else if (program.name == 'rm' && program.hasFlag('rR', '--recursive')) {
-    if (makesLinks || operands.isEmpty || !operands.every(isTemporary)) {
+    if (makesLinks ||
+        isUnsure ||
+        operands.isEmpty ||
+        !operands.every(isTemporary)) {
       yield CommandFinding.recursiveDelete;
     }
-  } else if (operands.any((path) => isOutside(path, directory))) {
+  } else if (operands.any(
+    (path) => isOutside(path, directory) || isUnsure && path.startsWith('/'),
+  )) {
     yield CommandFinding.deleteOutside;
   } else if (operands.any(
     (path) => !_isSettingsFile(path) && isSensitiveFile(path, directory),
