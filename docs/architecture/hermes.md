@@ -69,7 +69,7 @@ otherwise.
   question closed without an answer. Clients that do
   not know these fields ignore them, and [the app can do without](#rows-and-events). A turn that was
   stopped before it said anything leaves a hidden message with `finish_reason: interrupted`, as
-  Hermes stores it behind a tool.
+  Hermes stores it behind a tool, and a hidden prompt of the same turn that tells the model that the request is over.
 - **An answer for a messenger too.** Hermes sends what is said in a client only to that client. When
   a session is a chat of a messenger that is set up, `info` of `session.create`, `session.resume` and
   `session.info` has `deliver_to` with `channel`, `chat_type` and `name`, and `prompt.submit` takes

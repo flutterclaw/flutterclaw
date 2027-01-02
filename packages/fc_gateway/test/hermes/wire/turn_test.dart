@@ -330,7 +330,7 @@ void main() {
     await client.restOf(receipt);
     final snapshot = await client.call('session.resume', {'session_id': id});
     expect(snapshot['turn_id'], isNull);
-    final [said, stopped, over] = snapshot.objects('messages');
+    final [said, stopped, toldModel] = snapshot.objects('messages');
     expect(said['id'], start.payload['user_row_id']);
     expect(said['turn_id'], start.payload['turn_id']);
     expect(stopped, {
@@ -342,10 +342,12 @@ void main() {
       'display_kind': 'hidden',
       'display_metadata': {'interrupted': true},
     });
-    // For the model alone, and a part of the same turn.
-    expect(over, {
-      ...over,
+    // Hermes Desktop takes a hidden prompt with another beginning for a turn of
+    // its own.
+    expect(toldModel, {
+      ...toldModel,
       'role': 'user',
+      'content': startsWith('[System:'),
       'turn_id': start.payload['turn_id'],
       'display_kind': 'hidden',
     });
