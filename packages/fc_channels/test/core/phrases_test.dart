@@ -55,6 +55,7 @@ void main() {
         ),
       ]) {
         expectSaid(approvalText(prompt, say, hasButtons: hasButtons));
+        expectSaid(howToAnswer(prompt, say, hasButtons: hasButtons));
       }
     }
     for (final by in PromptSettledBy.values) {

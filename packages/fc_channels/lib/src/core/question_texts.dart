@@ -30,7 +30,7 @@ String approvalText(
       say('“Always” also allows: {label}', {'label': label}),
     if (!prompt.canBeAllowedInChats) ...[
       whyNotHere(prompt, say),
-      if (!hasButtons) say('To refuse, answer with /deny.'),
+      if (!hasButtons) howToRefuse(say),
     ] else if (!hasButtons)
       switch (prompt.typedCode) {
         final code? when offersAlways => say(
@@ -41,12 +41,40 @@ String approvalText(
           'code': code,
         }),
         null when offersAlways => say(
-          'Answer with /approve, /approve always or /deny.',
+          'Answer with yes or no. /approve always allows it from now on.',
         ),
-        null => say('Answer with /approve or /deny.'),
+        null => say('Answer with yes or no.'),
       },
   ].join('\n\n');
 }
+
+/// How the owner can answer [prompt], which stands further up in the chat.
+/// Never names the code: that stands only in the question.
+String howToAnswer(
+  ApprovalPrompt prompt,
+  Phrases say, {
+  required bool hasButtons,
+}) {
+  if (!prompt.canBeAllowedInChats) {
+    return '${whyNotHere(prompt, say)}\n${howToRefuse(say)}';
+  }
+  if (prompt.typedCode != null) {
+    return hasButtons ? onlyButtons(say) : codeIsMissing(say);
+  }
+  return hasButtons
+      ? say('Press a button of the question, or answer with yes or no.')
+      : say('Answer with yes or no.');
+}
+
+String howToRefuse(Phrases say) => say('To refuse, answer with /deny.');
+
+String onlyButtons(Phrases say) => say(
+  'An agent is using a messenger on the phone, so only the buttons of the '
+  'question count.',
+);
+
+String codeIsMissing(Phrases say) =>
+    say('The number of the question is missing: /approve and the number.');
 
 /// Why nobody can allow [prompt] in a chat.
 String whyNotHere(ApprovalPrompt prompt, Phrases say) => prompt.goesOnInApp

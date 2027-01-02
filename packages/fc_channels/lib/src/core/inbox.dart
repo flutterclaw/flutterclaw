@@ -284,7 +284,30 @@ final class Inbox {
       case MessageReceived() when ChatCommands.isCommand(event):
         await _command(event, agent: agent, by: by);
       case MessageReceived():
+        if (_questions.approvals.plainAnswer(
+              event,
+              channel: _channel,
+              by: by,
+              isForQuestion: _isAnswer(event),
+            )
+            case final answer?) {
+          // As with a command: what it allows must not happen twice.
+          _desk.markHandled(event);
+          return _inOrder(
+            event.chat,
+            'A yes or no did nothing',
+            () async => _desk.tell(event, await answer()),
+            stopsDownloads: false,
+          );
+        }
         if (_isAnswer(event) && await _answer(event)) return;
+        if (_questions.approvals.reminder(event, channel: _channel, by: by)
+            case final text?) {
+          _inBackground(
+            'The owner was not reminded',
+            () => _desk.tell(event, text),
+          );
+        }
         if (_questions.isWaitingFor(event, channel: _channel)) {
           _inBackground(
             'A question stays open',

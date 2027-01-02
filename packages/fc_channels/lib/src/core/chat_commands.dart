@@ -138,12 +138,8 @@ final class ChatCommands {
           {'name': agent.name},
         );
       case 'approve':
-        final words = message.text
-            .toLowerCase()
-            .split(RegExp(r'\s+'))
-            .skip(1)
-            .toSet();
-        return _questions.decide(
+        final words = _wordsBehind(message);
+        return _questions.approvals.decide(
           message,
           channel: _desk.channel,
           choice: words.contains('always')
@@ -151,20 +147,30 @@ final class ChatCommands {
               : words.contains('session')
               ? ApprovalChoice.session
               : ApprovalChoice.once,
-          code: words.where(RegExp(r'^\d+$').hasMatch).firstOrNull,
+          number: _numberIn(words),
+          code: words.where(RegExp(r'^\d{3,}$').hasMatch).firstOrNull,
           by: by,
         );
       case 'deny':
-        return _questions.decide(
+        return _questions.approvals.decide(
           message,
           channel: _desk.channel,
           choice: ApprovalChoice.deny,
+          number: _numberIn(_wordsBehind(message)),
           by: by,
         );
       default:
         return null;
     }
   }
+
+  static Set<String> _wordsBehind(MessageReceived command) =>
+      command.text.trim().toLowerCase().split(RegExp(r'\s+')).skip(1).toSet();
+
+  /// A place in the list of what waits. The code of a question has four digits.
+  static int? _numberIn(Set<String> words) => int.tryParse(
+    words.where(RegExp(r'^\d{1,2}$').hasMatch).firstOrNull ?? '',
+  );
 
   /// Ends all work for [chat], also on what waits: the owner has answered there.
   Future<void> drop(ChatRef chat, {required AgentProfile agent}) async {

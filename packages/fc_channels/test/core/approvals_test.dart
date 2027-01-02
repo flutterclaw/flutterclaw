@@ -130,7 +130,7 @@ void main() {
         ..says('It is on.');
       await bench.channel.receive('Light!', from: 'me');
       await bench.sent(1);
-      expect(bench.texts.single, contains('/approve'));
+      expect(bench.texts.single, contains('Answer with yes or no.'));
       await bench.channel.receive('/approve', from: 'me');
       await bench.sent(3);
       expect(bench.texts.skip(1).toSet(), {
@@ -149,7 +149,7 @@ void main() {
       bench.phone.model.calls('flash');
       await bench.channel.receive('Light!', from: 'me');
       await bench.sent(1);
-      expect(bench.texts.single, contains('/deny'));
+      expect(bench.texts.single, contains('Answer with yes or no.'));
       await bench.channel.receive('/deny', from: 'me');
       final settled = await bench.phone.next<PromptSettled>();
       expect(settled.choice, ApprovalChoice.deny);

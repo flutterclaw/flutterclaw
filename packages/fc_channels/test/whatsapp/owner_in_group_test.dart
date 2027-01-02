@@ -86,14 +86,15 @@ void main() {
       ..calls('flash')
       ..says('It is on.');
     await client.ownerWrites('Light!', to: _family);
-    await phone.until(() => textsTo(ownId).contains('/approve'));
+    await phone.until(() => textsTo(ownId).contains('yes or no'));
     expect(toolsOfLast(), containsAll(['write_file', 'memory']));
-    expect(textsTo(familyId), isNot(contains('/approve')));
+    expect(textsTo(familyId), isNot(contains('yes or no')));
 
     await client.receive('/approve', from: anaNumber, group: _family);
+    await client.receive('yes', from: anaNumber, group: _family);
     await phone.until(() => textsTo(familyId).contains('does not work here'));
     expect(phone.runtime.interactions.open(), hasLength(1));
-    await client.ownerWrites('/approve');
+    await client.ownerWrites('Yes');
     await phone.until(() => textsTo(familyId).contains('It is on.'));
   });
 

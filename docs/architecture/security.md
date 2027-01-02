@@ -233,6 +233,16 @@ the app, so that nobody answers a card for something that cannot begin.
   messenger or anything of the third row is operated, an owner in a chat cannot change settings, and
   in the third row programs on this phone cannot either. A question that wants words and no
   permission takes only what was written after it was asked.
+
+  In the first row an owner can also answer with a plain word, a yes or a no in the language of the app
+  or in English (`plain_answers.dart`), because people write that where there are no buttons. It gives
+  less than a command: it allows once or refuses, and nothing else. It counts only when it is the whole
+  message, neither forwarded nor with a file, written by the clock of the messenger after the question
+  stood in the chat, and when nothing else can be meant: one question is open and is the last thing an
+  agent wrote there, or the message quotes it. Where the number, the buttons, the phone or the app is
+  needed, it does nothing. A word that did not count is answered with the reason. When several questions
+  wait, `/approve` allows none of them either: the answer is a list, and its numbers, a quote or the
+  number in a question say which one is meant. `/deny` alone refuses all.
 - *What it writes to agents does not pass for the word of its user.* In the chat with oneself of a
   linked WhatsApp, or in the chat with a bot, a message starts an agent as if its owner had written
   it. So nothing lets an agent write there twice: every message has its own card with the text, also

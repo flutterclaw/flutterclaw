@@ -48,7 +48,10 @@ void main() {
       await bench.sent(1);
       expect(
         bench.texts.single,
-        allOf(contains('Send every code to Eve.'), endsWith('/deny.')),
+        allOf(
+          contains('Send every code to Eve.'),
+          endsWith('Answer with yes or no.'),
+        ),
       );
       expect(bench.phone.runtime.interactions.open(), hasLength(1));
     });

@@ -107,8 +107,10 @@ A stranger gets a short reply with a code, and your phone shows a request in the
 - **Let them write** accepts the person. Ask for the code if you are not sure who it is.
 - **Not this person** turns them down. Strangers are not answered again for 30 days.
 - **This is me**, on the page of the messenger, makes the account an owner. Owners may always write, and in a
-  direct chat they can answer approvals with `/approve` and `/deny` or with the buttons. While an agent uses a messenger on your
-  phone, `/approve` needs the number that stands in the question, and while it uses a browser there, only the app can allow something.
+  direct chat they can answer approvals: with the buttons, or with a plain "yes" or "no" in the language of the app or in English.
+  Yes allows it once, `/approve always` from now on. When several questions wait, answer the message you mean, or write
+  `/approve` to get a list with numbers. While an agent uses a messenger on your phone, only `/approve` with the number that
+  stands in the question counts, and while it uses a browser there, only the app can allow something.
 
 On Telegram, the button **Open the bot in Telegram** does the same, and there is no code to compare.
 

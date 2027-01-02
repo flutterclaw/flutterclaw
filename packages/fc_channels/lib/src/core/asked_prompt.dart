@@ -49,6 +49,19 @@ final class AskedPrompt {
       prompt.createdAt.difference(event.at) >
       (isExact ? const Duration(seconds: 1) : const Duration(minutes: 2));
 
+  /// Whether [event] was there before this stood in the chat. Unlike
+  /// [isNewerThan] it counts from when the question went out, which can be long
+  /// after it came up, and makes no allowance for clocks that differ.
+  bool isShownAfter(ChannelEvent event) {
+    final shown = this.shown;
+    final askedAt = shown?.askedAt;
+    return shown == null ||
+        askedAt == null ||
+        !shown.isOut ||
+        // Some services count in seconds.
+        askedAt.difference(event.at) > const Duration(seconds: 1);
+  }
+
   String textFor(Phrases say, {required bool hasButtons}) => switch (prompt) {
     final ApprovalPrompt prompt => approvalText(
       prompt,
@@ -120,8 +133,28 @@ final class ShownQuestion {
   /// Null without buttons, and until the message arrived.
   String? messageId;
 
+  /// The messages it consists of, as the channel names them. A long one without
+  /// buttons becomes several.
+  final Set<String> ids = {};
+
   /// Whether it had to be asked without buttons.
   bool isText = false;
+
+  /// When it was handed to the channel, and whether that has it by now.
+  DateTime? askedAt;
+  bool isOut = false;
+
+  /// Whether something else that could be a question came below it.
+  bool isBuried = false;
+
+  /// Whether the owner, who wrote about something else, was told that this waits.
+  bool isRemindedOf = false;
+
+  /// Whether [quoted] is this question.
+  bool isQuotedBy(QuotedMessage quoted) => ids.any(
+    // Signal names a message by its time, and a quote has the author behind it.
+    (id) => quoted.id == id || quoted.id.startsWith('$id:'),
+  );
 
   /// Set when it is over, whoever answered.
   String? outcome;

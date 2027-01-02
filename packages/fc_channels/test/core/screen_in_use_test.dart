@@ -23,6 +23,8 @@ const HostTool _screenTool = HostTool(
 /// An agent that operates the screen can open the messenger on the same phone.
 /// It must not be able to allow anything there.
 void main() {
+  const say = Phrases();
+
   Future<Bench> open({bool hasButtons = true}) => Bench.open(
     channel: FakeChannel(traits: ChannelTraits(hasButtons: hasButtons)),
     host: FakeHost(tools: [lightTool, _screenTool]),
@@ -120,7 +122,7 @@ void main() {
 
   test('an app nobody can answer in changes nothing', () async {
     final bench = await operate(ScreenReach.nobody, hasButtons: false);
-    expect(question(bench), contains('/approve, /approve always or'));
+    expect(question(bench), contains('yes or no. /approve always'));
     await bench.channel.receive('/approve', from: 'me');
     await bench.until(() => bench.texts.contains('Both done.'));
   });
@@ -151,6 +153,16 @@ void main() {
     expect(calls(bench), 1);
   });
 
+  test('with a browser a plain yes allows nothing', () async {
+    final bench = await operate(ScreenReach.programs, hasButtons: false);
+    await bench.channel.receive('yes', from: 'me');
+    await bench.until(
+      () => bench.texts.contains('${onlyForApp(say)}\n${howToRefuse(say)}'),
+    );
+    expect(calls(bench), 1);
+    expect(bench.phone.runtime.interactions.open(), hasLength(1));
+  });
+
   group('with a messenger', () {
     test('the buttons work, which the agent cannot press', () async {
       final bench = await operate(ScreenReach.chats);
@@ -176,6 +188,25 @@ void main() {
       await bench.channel.receive('/approve $code', from: 'me');
       await bench.until(() => bench.texts.contains('Both done.'));
       expect(calls(bench), 2);
+    });
+
+    test('a plain word is no answer, and no attempt at the number', () async {
+      final bench = await operate(ScreenReach.chats, hasButtons: false);
+      final code = RegExp(r'/approve (\d{4})').firstMatch(question(bench))![1]!;
+      for (var i = 1; i <= 3; i++) {
+        await bench.channel.receive('yes', from: 'me');
+        await bench.until(
+          () =>
+              bench.texts.where((text) => text == codeIsMissing(say)).length ==
+              i,
+        );
+      }
+      await bench.channel.receive('no', from: 'me');
+      await bench.until(() => bench.texts.contains(howToRefuse(say)));
+      expect(calls(bench), 1);
+      expect(bench.phone.runtime.interactions.open(), hasLength(1));
+      await bench.channel.receive('/approve $code', from: 'me');
+      await bench.until(() => calls(bench) == 2);
     });
 
     test('nobody can try all numbers', () async {

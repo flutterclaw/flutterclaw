@@ -1,15 +1,16 @@
 import 'dart:async';
 
+import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:logging/logging.dart';
 
 import '../adapter/channel_adapter.dart';
 import '../adapter/channel_event.dart';
+import 'approval_desk.dart';
 import 'asked_prompt.dart';
 import 'chat_origin.dart';
 import 'outlets.dart';
 import 'question_texts.dart';
-import 'text.dart';
 
 final Logger _log = Logger('fc.channels.questions');
 
@@ -25,6 +26,7 @@ final class Questions {
     required this._origins,
     required this._outlets,
     required this._principalOf,
+    required this._clock,
   });
 
   final ClawRuntime _runtime;
@@ -33,9 +35,17 @@ final class Questions {
 
   /// The rights a sender has by now.
   final Principal Function(ChatOrigin origin) _principalOf;
+  final Clock _clock;
 
   /// By the id of the prompt, oldest first.
   final Map<String, AskedPrompt> _open = {};
+
+  /// The approvals among them, as the owner answers them with words.
+  late final ApprovalDesk approvals = ApprovalDesk(
+    _runtime,
+    _open,
+    principalOf: _principalOf,
+  );
 
   /// Questions that are over, by the values of their buttons: people tap twice.
   final Map<String, (DeliveryTarget, ShownQuestion)> _over = {};
@@ -105,11 +115,19 @@ final class Questions {
     try {
       if (buttons.isNotEmpty) {
         try {
-          shown.messageId = await _outlets.run(
-            target,
-            (adapter, cancel) =>
-                adapter.ask(target, shown.text, buttons, cancel: cancel),
-          );
+          shown.messageId = await _outlets.run(target, (adapter, cancel) async {
+            _goesOut(shown, target);
+            final id = await adapter.ask(
+              target,
+              shown.text,
+              buttons,
+              cancel: cancel,
+            );
+            shown
+              ..ids.add(id)
+              ..isOut = true;
+            return id;
+          });
           // It may have been answered on the way.
           await _closeMessage(target, shown);
           return;
@@ -121,7 +139,7 @@ final class Questions {
       }
       // The buttons stay valid: they may have arrived in spite of the problem.
       shown.isText = true;
-      if (shown.outcome == null) await _say(target, shown.text);
+      if (shown.outcome == null) await _say(target, shown.text, shown: shown);
     } on Exception catch (error) {
       // The owner still has the notification on the phone.
       if (identical(asked.shown, shown)) asked.shown = null;
@@ -132,14 +150,56 @@ final class Questions {
     }
   }
 
-  Future<void> _say(DeliveryTarget target, String text) async {
-    final outcome = await _outlets.run(
-      target,
-      (adapter, cancel) => adapter.send(
+  /// [shown] is about to appear below everything else in [target].
+  void _goesOut(ShownQuestion shown, DeliveryTarget target) {
+    shown.askedAt = _clock.now();
+    _bury(target);
+  }
+
+  /// What is asked in [target] is not the last thing there any more.
+  void _bury(DeliveryTarget target) {
+    for (final AskedPrompt(:origin, :shown) in _open.values) {
+      if (shown != null && shown.isOut && _isSameChat(origin.target, target)) {
+        shown.isBuried = true;
+      }
+    }
+  }
+
+  static bool _isSameChat(DeliveryTarget a, DeliveryTarget b) =>
+      a.channel == b.channel &&
+      a.chatId == b.chatId &&
+      a.threadId == b.threadId;
+
+  /// Hears of [message] right before it goes out. What an agent writes below a
+  /// question could be a question too, and a yes then belongs to that.
+  void noteMessage(OutgoingMessage message) {
+    // The app asks nothing in its own words. Without sound come reminders and
+    // what the agent said before it asked.
+    if (message.isByApp || message.isSilent || message.change != null) return;
+    _bury(message.target);
+  }
+
+  /// Sends [text], which is the question [shown] when there is one.
+  Future<void> _say(
+    DeliveryTarget target,
+    String text, {
+    ShownQuestion? shown,
+  }) async {
+    final outcome = await _outlets.run(target, (adapter, cancel) async {
+      if (shown != null) _goesOut(shown, target);
+      final outcome = await adapter.send(
         OutgoingMessage(target: target, text: text),
         cancel: cancel,
-      ),
-    );
+      );
+      if (shown != null) {
+        if (outcome case SendSucceeded(:final externalIds)) {
+          shown.ids.addAll(externalIds);
+        }
+        // Without a word from the service it may stand there.
+        shown.isOut = outcome is SendSucceeded || outcome is SendUncertain;
+      }
+      return outcome;
+    });
     if (outcome
         case SendDeferred(:final reason) || SendRefused(:final reason)) {
       throw ChannelProblem.passing(reason);
@@ -167,7 +227,7 @@ final class Questions {
     if (!asked.isFor(event, channel)) return;
     switch (asked.shown!.buttons[event.value]) {
       case final ApprovalChoice choice:
-        if (await _approve(asked, choice) == _Reply.onlyForApp) {
+        if (await approvals.give(asked, choice) == GivenReply.onlyForApp) {
           await _tell(
             asked.origin.target,
             whyNotHere(asked.prompt as ApprovalPrompt, _runtime.say),
@@ -246,112 +306,6 @@ final class Questions {
       const {},
       by: _principalOf(asked.origin),
     );
-  }
-
-  /// Answers the oldest approval of this chat; `/approve` and `/deny`. Returns
-  /// what to say, or null when the sender may not approve here, who then must
-  /// not learn that something waits.
-  Future<String?> decide(
-    MessageReceived message, {
-    required String channel,
-    required ApprovalChoice choice,
-    required Principal by,
-    String? code,
-  }) async {
-    if (!by.canApprove) return null;
-    final asked = _open.values
-        .where(
-          (asked) =>
-              asked.prompt is ApprovalPrompt &&
-              asked.isFor(message, channel) &&
-              !asked.isNewerThan(message),
-        )
-        .firstOrNull;
-    if (asked == null) {
-      return _runtime.say('Nothing waits for your permission.');
-    }
-    final prompt = asked.prompt as ApprovalPrompt;
-    if (!prompt.choices.contains(choice)) {
-      return _runtime.say(
-        'This can only be allowed once. Answer with /approve or /deny.',
-      );
-    }
-    if (_refusal(asked, prompt, choice, code) case final refusal?) {
-      return refusal;
-    }
-    switch (await _approve(asked, choice)) {
-      case _Reply.tooLate:
-        return _runtime.say('It is too late for that.');
-      case _Reply.onlyForApp:
-        return whyNotHere(prompt, _runtime.say);
-      case _Reply.taken:
-        break;
-    }
-    // Several can wait, so say which one it was.
-    final action = label(prompt.action, 100);
-    return choice == ApprovalChoice.deny
-        ? _runtime.say('Not allowed: {action}', {'action': action})
-        : _runtime.say('Allowed: {action}', {'action': action});
-  }
-
-  /// What to say when a permission was written without the code it needs. An
-  /// agent with the messenger of the user could have sent it, so it does not get
-  /// many attempts.
-  String? _refusal(
-    AskedPrompt asked,
-    ApprovalPrompt prompt,
-    ApprovalChoice choice,
-    String? code,
-  ) {
-    if (choice != ApprovalChoice.deny && prompt.goesOnInApp) {
-      return goesOnInApp(_runtime.say);
-    }
-    if (choice != ApprovalChoice.deny && prompt.isDecidedOnPhone) {
-      return onlyOnPhone(_runtime.say);
-    }
-    final needed = prompt.typedCode;
-    if (needed == null ||
-        prompt.isOnlyForApp ||
-        choice == ApprovalChoice.deny) {
-      return null;
-    }
-    final say = _runtime.say;
-    if (asked.shown?.isText != true) {
-      return say(
-        'An agent is using a messenger on the phone, so only the buttons of the '
-        'question count.',
-      );
-    }
-    if (asked.wrongCodes >= _attempts) return onlyForApp(say);
-    if (code == needed) return null;
-    asked.wrongCodes++;
-    return asked.wrongCodes >= _attempts
-        ? onlyForApp(say)
-        : say(
-            'The number of the question is missing: /approve and the number.',
-          );
-  }
-
-  static const int _attempts = 3;
-
-  Future<_Reply> _approve(AskedPrompt asked, ApprovalChoice choice) async {
-    final by = _principalOf(asked.origin);
-    // Whoever is no longer an owner cannot use the buttons that are left.
-    if (!by.canApprove) return _Reply.tooLate;
-    asked.isAnsweredHere = true;
-    try {
-      final status = await _runtime.interactions.approve(
-        asked.prompt.id,
-        choice,
-        by: by,
-      );
-      return status == AnswerStatus.resolved ? _Reply.taken : _Reply.tooLate;
-    } on RuntimeRefusal catch (refusal) {
-      if (refusal.reason != RefusalReason.permissionDenied) rethrow;
-      // An agent took the screen after this was asked here.
-      asked.isAnsweredHere = false;
-      return _Reply.onlyForApp;
-    }
   }
 
   /// False when it had no effect. Timers stand still while the phone sleeps, so
@@ -449,15 +403,7 @@ final class Questions {
 
   void close() {
     _open.clear();
+    approvals.close();
     _over.clear();
   }
-}
-
-/// What became of an answer to an approval.
-enum _Reply {
-  taken,
-  tooLate,
-
-  /// It still waits, but no chat can allow it.
-  onlyForApp,
 }

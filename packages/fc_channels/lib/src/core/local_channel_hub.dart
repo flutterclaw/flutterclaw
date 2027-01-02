@@ -36,7 +36,7 @@ final class LocalChannelHub implements ChannelHub {
     this._runtime, {
     required List<ChannelKind> kinds,
     required ServiceClient http,
-    Clock clock = const SystemClock(),
+    this._clock = const SystemClock(),
     Random? random,
     Duration partsWindow = const Duration(milliseconds: 600),
     Duration patience = const Duration(seconds: 5),
@@ -45,7 +45,7 @@ final class LocalChannelHub implements ChannelHub {
     final env = ChannelEnvironment(
       runtime: _runtime,
       http: http,
-      clock: clock,
+      clock: _clock,
       random: random ?? Random(),
       origins: _origins,
       watch: _watch,
@@ -63,7 +63,7 @@ final class LocalChannelHub implements ChannelHub {
       outlets: _outlets,
       showsProgress: (channel) =>
           _channels[channel]?.config.rules.showsProgress ?? false,
-      clock: clock,
+      clock: _clock,
     );
     _spoken = SpokenAnswers(
       _runtime,
@@ -80,6 +80,7 @@ final class LocalChannelHub implements ChannelHub {
 
   final ClawRuntime _runtime;
   final Duration _visit;
+  final Clock _clock;
   late final WorkGuard _guard = WorkGuard(_runtime.host.leases);
   final Map<String, ManagedChannel> _channels = {};
   final StreamController<void> _changes = StreamController.broadcast();
@@ -98,6 +99,7 @@ final class LocalChannelHub implements ChannelHub {
     _runtime,
     origins: _origins,
     outlets: _outlets,
+    clock: _clock,
     principalOf: (origin) => principalOf(
       origin.channel,
       origin.sender,
@@ -288,6 +290,7 @@ final class LocalChannelHub implements ChannelHub {
                   )
                 : SendRefused(_why(SendTrouble.notThere));
           }
+          _questions.noteMessage(message);
           return await adapter.send(
             message,
             preview: _presenter.takePreview(message),
