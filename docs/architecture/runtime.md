@@ -91,6 +91,9 @@ matches OpenClaw's. Chats of the app and of Hermes clients have no key.
 - **Archived** is a session that is out of the list until the owner writes in it from the app, a client
   or their own direct chat, or somebody else does in a direct chat. The prompt brings it back as it is
   stored. Messages in a group, routines, other agents and prompts nobody wrote do not.
+- **Search** (`SearchStore`) gives each conversation one place, for its best message, before the limit counts: one long chat
+  would take all places otherwise. What a search leaves out, such as routines or the archive, is left out in the query for the
+  same reason. The app says "at least" when an answer is as long as it can be (`ChatFeedState.isCut`).
 
 Two numbers protect clients from acting on old information. `revision` grows with
 every change, and a mutation names the one it was based on. `generation` grows

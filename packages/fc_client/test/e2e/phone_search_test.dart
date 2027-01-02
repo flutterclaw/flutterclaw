@@ -67,6 +67,27 @@ void main() {
     expect(runs.chats, hasLength(100));
   });
 
+  test('one long chat does not hide the others', () async {
+    for (var i = 0; i < 30; i++) {
+      chat('c$i', [
+        'Yesterday I met Maria at the station, she told me about flat $i.',
+      ]);
+    }
+    chat('long', [for (var i = 0; i < 400; i++) 'Maria $i']);
+    final found = await search('Maria');
+    expect(found.chats, hasLength(31));
+    expect([found.hasMore, found.isCut], [false, false]);
+  });
+
+  test('says when there may be more than it was given', () async {
+    for (var i = 0; i < 110; i++) {
+      chat('c$i', ['The word $i']);
+    }
+    final found = await search('word');
+    expect(found.chats, hasLength(100));
+    expect([found.hasMore, found.isCut], [false, true]);
+  });
+
   test('archived chats do not hide open ones', () async {
     chat('mine', ['My flight to Madrid was moved to the next morning.']);
     for (var i = 0; i < 110; i++) {

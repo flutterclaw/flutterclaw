@@ -234,31 +234,34 @@ LIMIT ?''',
       if (after != null) ('m.timestamp >= ?', [after.epochSeconds]),
       if (before != null) ('m.timestamp < ?', [before.epochSeconds]),
     ];
-    final (rank, ranks) = switch (table) {
+    final (score, scores) = switch (table) {
       final table? => ('bm25($table)', const <String>[]),
       null => switch (words.countIn('m.content')) {
-        (final count, final values) => ('$count DESC', values),
+        (final count, final values) => ('-$count', values),
       },
     };
     // Ranking looks at every match of a common word, so it must not build
-    // snippets and read whole rows for them.
-    final ranked = _db.select(
+    // snippets and read whole rows for them. Each session has one place before
+    // the limit counts, or a long one would take all. Nothing but the index can
+    // tell the score, so the matches have to be there before they are grouped,
+    // and CROSS JOIN keeps SQLite from asking it once for each message.
+    final found = _db.select(
       '''
-SELECT m.id AS message_id, m.session_id AS session_id
-FROM messages m
-${table == null ? '' : 'JOIN $table ON m.id = $table.rowid'}
-JOIN sessions s ON s.id = m.session_id
-WHERE ${[for (final (rule, _) in filters) rule].join(' AND ')}
-ORDER BY $rank, m.id DESC LIMIT 300''',
-      [for (final (_, values) in filters) ...values, ...ranks],
+WITH found AS MATERIALIZED (
+  SELECT m.id AS message_id, m.session_id AS session_id, $score AS score
+  FROM ${table == null ? 'messages m' : '$table CROSS JOIN messages m ON m.id = $table.rowid'}
+  CROSS JOIN sessions s ON s.id = m.session_id
+  WHERE ${[for (final (rule, _) in filters) rule].join(' AND ')}
+)
+SELECT message_id FROM ${sessionId != null ? 'found' : '''
+(SELECT *, row_number() OVER (
+  PARTITION BY session_id ORDER BY score, message_id DESC
+) AS place FROM found) WHERE place = 1'''}
+ORDER BY score, message_id DESC LIMIT ? OFFSET ?''',
+      [...scores, for (final (_, values) in filters) ...values, limit, offset],
     );
-    final seen = <String>{};
-    final ids = [
-      for (final row in ranked)
-        if (sessionId != null || seen.add(row.str('session_id')))
-          row.integer('message_id'),
-    ];
-    final hits = _hits(table, words, ids.skip(offset).take(limit).toList());
+    final ids = [for (final row in found) row.integer('message_id')];
+    final hits = _hits(table, words, ids);
     return [for (final id in ids) ?hits[id]];
   }
 

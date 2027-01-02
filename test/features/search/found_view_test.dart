@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/features/chats/older_chats.dart';
+import 'package:flutterclaw/features/search/result_news.dart';
 
 import '../../support/app_harness.dart';
 import '../chats/paged_feed.dart';
@@ -34,6 +35,19 @@ void main() {
     expect(chats.asked, 2);
     expect(find.text('Chat 5', findRichText: true), findsOne);
   });
+
+  for (final (isCut, said) in [
+    (true, 'At least 3 results'),
+    (false, '3 results'),
+  ]) {
+    testWidgets('a full answer is not told as all there is: $said', (
+      tester,
+    ) async {
+      await tester.showFound(PagedFeed([3], isCut: isCut));
+      expect(tester.getSemantics(find.byType(ResultNews)).label, said);
+      expect(find.text('Chat 2', findRichText: true), findsOne);
+    });
+  }
 
   testWidgets('a search that failed is not "nothing found"', (tester) async {
     final chats = PagedFeed([0], failure: const Trouble(TroubleKind.timeout));

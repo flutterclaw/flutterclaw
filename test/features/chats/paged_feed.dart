@@ -3,7 +3,13 @@ import 'package:fc_client/fc_client.dart';
 /// A list that comes page by page, as from a real machine: nothing happens while
 /// it is loading, and a page can have no chat for this list.
 final class PagedFeed implements ChatFeed {
-  PagedFeed(this.pages, {this.isEndless = false, this.at, this.failure}) {
+  PagedFeed(
+    this.pages, {
+    this.isEndless = false,
+    this.isCut = false,
+    this.at,
+    this.failure,
+  }) {
     if (failure case final Trouble trouble) {
       _say(trouble: trouble);
     } else {
@@ -17,6 +23,9 @@ final class PagedFeed implements ChatFeed {
 
   /// Says for ever that there is more.
   final bool isEndless;
+
+  /// Says that there may be more, which cannot be loaded.
+  final bool isCut;
 
   /// When the chats were used last.
   final DateTime? at;
@@ -59,6 +68,7 @@ final class PagedFeed implements ChatFeed {
     state.value = ChatFeedState(
       chats: chats ?? state.value.chats,
       hasMore: isEndless || _loaded < pages.length,
+      isCut: isCut,
       isLoading: isLoading,
       trouble: trouble,
     );

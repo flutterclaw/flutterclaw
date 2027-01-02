@@ -144,18 +144,23 @@ final class ChatSource {
   }
 
   /// The chats whose title or messages match [filter], best first per profile.
-  /// The preview is the passage that matched.
-  Future<List<ChatSummary>> search(ChatFilter filter) async {
+  /// The preview is the passage that matched. `isCut` when a profile gave as many
+  /// as it does at most.
+  Future<(List<ChatSummary>, {bool isCut})> search(ChatFilter filter) async {
     final profiles = filter.agentId == null ? _profiles() : [filter.agentId!];
     final found = <ChatSummary>[];
+    var isCut = false;
     for (var i = 0; i < profiles.length; i += 4) {
       final batch = profiles.skip(i).take(4);
       final answers = await Future.wait([
         for (final profile in batch) _searchProfile(filter, profile),
       ]);
-      answers.forEach(found.addAll);
+      for (final rows in answers) {
+        found.addAll(rows);
+        isCut |= rows.length >= _searchSize;
+      }
     }
-    return found;
+    return (found, isCut: isCut);
   }
 
   Future<List<ChatSummary>> _searchProfile(

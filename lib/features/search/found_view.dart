@@ -110,9 +110,8 @@ class FoundView extends ConsumerWidget {
       _ when isLooking || isTryingAgain => null,
       0 when trouble != null => null,
       0 => texts.searchNothing(query),
-      _ when states.any((state) => state.hasMore) => texts.searchCountMore(
-        count,
-      ),
+      _ when states.any((state) => state.hasMore || state.isCut) =>
+        texts.searchCountMore(count),
       _ => texts.searchCount(count),
     };
 

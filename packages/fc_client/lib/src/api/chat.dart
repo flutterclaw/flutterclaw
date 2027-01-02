@@ -219,6 +219,7 @@ final class ChatFeedState {
   const ChatFeedState({
     this.chats = const [],
     this.hasMore = false,
+    this.isCut = false,
     this.isLoading = false,
     this.isFromCache = false,
     this.trouble,
@@ -230,6 +231,10 @@ final class ChatFeedState {
 
   /// Older ones can be loaded.
   final bool hasMore;
+
+  /// A search found as many as a machine gives at most, so there may be others,
+  /// which only other words can bring.
+  final bool isCut;
   final bool isLoading;
 
   /// What this phone remembers, because the machine has not answered yet.

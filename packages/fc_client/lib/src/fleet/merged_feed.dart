@@ -106,6 +106,7 @@ final class MergedFeed implements ChatFeed {
       hasMore:
           states.any((state) => state.hasMore) ||
           sources.any((source) => source.next != null),
+      isCut: states.any((state) => state.isCut),
       isLoading: _isLoadingMore || states.any((state) => state.isLoading),
       isFromCache:
           states.isNotEmpty && states.every((state) => state.isFromCache),
@@ -116,6 +117,7 @@ final class MergedFeed implements ChatFeed {
 
   static bool _isSame(ChatFeedState a, ChatFeedState b) {
     if (a.hasMore != b.hasMore ||
+        a.isCut != b.isCut ||
         a.isLoading != b.isLoading ||
         a.isFromCache != b.isFromCache ||
         a.trouble != b.trouble ||

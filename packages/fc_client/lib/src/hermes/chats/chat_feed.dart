@@ -71,6 +71,7 @@ final class HermesChatFeed implements ChatFeed {
 
   ChatCursor? _next;
   Trouble? _trouble;
+  bool _isCut = false;
   bool _isLoading = false;
   bool _isFromCache = false;
   bool _hasLoaded = false;
@@ -161,7 +162,7 @@ final class HermesChatFeed implements ChatFeed {
   }
 
   Future<void> _search() async {
-    final found = await _host.source.search(filter);
+    final (found, :isCut) = await _host.source.search(filter);
     if (_isClosed) return;
     _members.clear();
     _passages.clear();
@@ -171,6 +172,7 @@ final class HermesChatFeed implements ChatFeed {
       _passages[row.ref] = row.preview;
     }
     _next = null;
+    _isCut = isCut;
     // A search row knows less than a listed one, so it replaces nothing.
     _host.store.putIfAbsent(found);
   }
@@ -235,6 +237,7 @@ final class HermesChatFeed implements ChatFeed {
     final hasMore = _next != null;
     if (identical(chats, old.chats) &&
         hasMore == old.hasMore &&
+        _isCut == old.isCut &&
         _isLoading == old.isLoading &&
         _isFromCache == old.isFromCache &&
         _trouble == old.trouble) {
@@ -243,6 +246,7 @@ final class HermesChatFeed implements ChatFeed {
     _state.value = ChatFeedState(
       chats: chats,
       hasMore: hasMore,
+      isCut: _isCut,
       isLoading: _isLoading,
       isFromCache: _isFromCache,
       trouble: _trouble,
