@@ -3,11 +3,20 @@ import 'xml_reader.dart';
 /// What the numbers of a sheet stand for. A date is stored as a count of days,
 /// which nobody would recognize.
 final class SheetFormats {
-  const SheetFormats._(this._kinds, this._epoch);
+  /// [ids] are the number formats of the styles of cells, in their order, and
+  /// [custom] the patterns of those that the file describes itself.
+  SheetFormats(
+    List<int> ids,
+    Map<int, String> custom, {
+    required bool startsIn1904,
+  }) : _kinds = [for (final id in ids) _kindOf(id, custom[id])],
+       // Excel believes that 1900 was a leap year, so that days from March 1900
+       // on count from here.
+       _epoch = startsIn1904 ? DateTime.utc(1904) : DateTime.utc(1899, 12, 30);
 
   factory SheetFormats.read(String? styles, {required bool startsIn1904}) {
     final custom = <int, String>{};
-    final kinds = <_Kind>[];
+    final ids = <int>[];
     var isCellFormat = false;
     for (final event in readXml(styles ?? '')) {
       switch (event) {
@@ -20,17 +29,11 @@ final class SheetFormats {
         case XmlClose(name: 'cellXfs'):
           isCellFormat = false;
         case XmlOpen(name: 'xf') when isCellFormat:
-          final id = int.tryParse(event['numFmtId'] ?? '') ?? 0;
-          kinds.add(_kindOf(id, custom[id]));
+          ids.add(int.tryParse(event['numFmtId'] ?? '') ?? 0);
         default:
       }
     }
-    return SheetFormats._(
-      kinds,
-      // Excel believes that 1900 was a leap year, so that days from March 1900
-      // on count from here.
-      startsIn1904 ? DateTime.utc(1904) : DateTime.utc(1899, 12, 30),
-    );
+    return SheetFormats(ids, custom, startsIn1904: startsIn1904);
   }
 
   final List<_Kind> _kinds;
@@ -38,7 +41,11 @@ final class SheetFormats {
 
   String write(String raw, int style) {
     final number = double.tryParse(raw);
-    if (number == null || !number.isFinite) return raw;
+    return number == null ? raw : writeNumber(number, style);
+  }
+
+  String writeNumber(double number, int style) {
+    if (!number.isFinite) return '$number';
     final kind = style >= 0 && style < _kinds.length
         ? _kinds[style]
         : _Kind.number;

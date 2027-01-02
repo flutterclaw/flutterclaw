@@ -252,7 +252,7 @@ void main() {
       );
       await expectLater(
         open([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1, 0, 0]),
-        problem('2003'),
+        problem('damaged'),
       );
     });
 

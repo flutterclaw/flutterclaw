@@ -7,7 +7,9 @@ import 'package:meta/meta.dart';
 
 import '../../killable_work.dart';
 import 'book_text.dart';
+import 'compound_file.dart';
 import 'document_problem.dart';
+import 'old_document_text.dart';
 import 'open_document_text.dart';
 import 'page_writer.dart';
 import 'rich_text.dart';
@@ -17,7 +19,17 @@ import 'word_text.dart';
 import 'zip_parts.dart';
 
 /// Kinds of documents whose text can be read here, told by their content.
-enum DocumentKind { word, sheet, slides, openDocument, book, richText, old }
+enum DocumentKind {
+  word,
+  sheet,
+  slides,
+  openDocument,
+  book,
+  richText,
+
+  /// A compound file: Office until 2003, or a newer file with a password.
+  old,
+}
 
 /// The text of a document.
 @immutable
@@ -159,10 +171,7 @@ DocumentText extractDocument(
     case DocumentKind.richText:
       readRichText(bytes, out);
     case DocumentKind.old:
-      throw const DocumentProblem(
-        'It has the format Office used until 2003, or it is protected with a '
-        'password. A copy saved as .docx, .xlsx, .pptx or PDF can be read.',
-      );
+      readOldDocument(CompoundFile(bytes), out);
   }
   return DocumentText('$out', isCut: out.isFull || (zip?.wasCut ?? false));
 }

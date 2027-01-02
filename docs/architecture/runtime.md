@@ -296,7 +296,7 @@ file is missing.
 | Kind | What the model gets |
 |---|---|
 | Text, source code, tables, mail, calendar and contact files | The text, up to 15 % of the context window or 25,000 tokens for all files together, and where to read on |
-| Office files (docx, xlsx, pptx, odt, ods, odp, epub, rtf) | Their text, in the same way |
+| Office files (docx, xlsx, xls, pptx, odt, ods, odp, epub, rtf) | Their text, in the same way |
 | Pictures, PDF files, videos | The file, if the model and its provider take it. If not, a line that names the tool to open it with |
 | Voice notes and other recordings | The sound, if the model hears. If not, what is said in it |
 | Anything else | Its name, kind and size |

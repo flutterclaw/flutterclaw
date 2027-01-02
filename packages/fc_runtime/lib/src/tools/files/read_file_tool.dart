@@ -45,7 +45,7 @@ final class ReadFileTool extends Tool
     name: 'read_file',
     description:
         'Read a text file with line numbers, the text of an Office document '
-        '(docx, xlsx, pptx, odt, ods, epub, rtf), look at an image, or list a '
+        '(docx, xlsx, xls, pptx, odt, ods, epub, rtf), look at an image, or list a '
         'directory. Use this instead of cat, head, tail or ls. Lines are '
         "'NUMBER|TEXT'. Long files come in pages; go on with offset, and in a "
         'long line with column.',
