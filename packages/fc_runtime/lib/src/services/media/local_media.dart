@@ -12,6 +12,7 @@ import '../../api/prompt.dart';
 import '../../api/runtime.dart';
 import '../../kernel/kernel.dart';
 import '../../kernel/refuse.dart';
+import '../files/damaged_copies.dart';
 import 'mime_sniffer.dart';
 
 /// Files of conversations, stored once under their SHA-256 below `media/`.
@@ -117,11 +118,15 @@ final class LocalMedia implements MediaService {
   /// and that were not imported in the last 30 days, and leftovers of
   /// interrupted imports. Returns how many bytes became free. Called by the
   /// housekeeping.
+  ///
+  /// While a damaged database lies aside, nobody knows which of the files from
+  /// before its chats need. They stay until the user deletes it.
   int removeUnused() {
     final root = Directory(_root);
     if (!root.existsSync()) return 0;
     final needed = _kernel.store.attachments.referencedHashes;
     final now = _kernel.now;
+    final lost = _endOfLostChats();
     var freed = 0;
     for (final directory in root.listSync(followLinks: false)) {
       if (directory is! Directory) continue;
@@ -134,7 +139,11 @@ final class LocalMedia implements MediaService {
             _kernel.store.attachments.lastImportOf(hash) ?? stat.modified;
         final isOld = isIncoming
             ? now.difference(stat.modified) > const Duration(days: 1)
-            : !needed.contains(hash) && now.difference(used) > _keepUnused;
+            : !needed.contains(hash) &&
+                  now.difference(used) > _keepUnused &&
+                  // Not when it was used: a later import of the same content
+                  // does not say that the lost chats can do without it.
+                  (lost == null || stat.modified.isAfter(lost));
         if (!isOld) continue;
         file.deleteSync();
         _kernel.store.attachments.forget(hash);
@@ -142,6 +151,16 @@ final class LocalMedia implements MediaService {
       }
     }
     return freed;
+  }
+
+  /// Chats that lie aside in a damaged database have no files that were stored
+  /// later than this. Where a backup has brought them, everything was written
+  /// after the time in its name, and the database last.
+  DateTime? _endOfLostChats() {
+    final damaged = latestDamagedCopy(_kernel.home);
+    if (damaged == null) return null;
+    final written = File(damaged.path).lastModifiedSync();
+    return written.isAfter(damaged.at) ? written : damaged.at;
   }
 }
 

@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:fc_core/fc_core.dart';
-import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart' show SqliteException;
 
 import '../../api/data.dart';
@@ -10,6 +9,7 @@ import '../../api/refusal.dart';
 import '../../kernel/kernel.dart';
 import '../../kernel/refuse.dart';
 import '../../store/state_store.dart';
+import 'damaged_copies.dart';
 
 /// Watches over `state.db` and copies it.
 final class LocalData implements DataService {
@@ -17,8 +17,6 @@ final class LocalData implements DataService {
     _kernel.store.onSpace = _update;
     _state = _look();
   }
-
-  static final RegExp _damaged = RegExp(r'^state\.db\.damaged-(\d{1,15})$');
 
   final Kernel _kernel;
   final StreamController<DataState> _changes = StreamController.broadcast();
@@ -54,24 +52,8 @@ final class LocalData implements DataService {
 
   DataState _look() => DataState(
     isFull: _kernel.store.isFull,
-    damagedCopy: _latestDamagedCopy(),
+    damagedCopy: latestDamagedCopy(_kernel.home),
   );
-
-  DamagedCopy? _latestDamagedCopy() {
-    DamagedCopy? latest;
-    for (final entry in Directory(_kernel.home).listSync(followLinks: false)) {
-      final match = _damaged.firstMatch(p.basename(entry.path));
-      if (match == null || entry is! File) continue;
-      final at = DateTime.fromMillisecondsSinceEpoch(
-        int.parse(match[1]!),
-        isUtc: true,
-      );
-      if (latest == null || at.isAfter(latest.at)) {
-        latest = DamagedCopy(path: entry.path, at: at);
-      }
-    }
-    return latest;
-  }
 
   @override
   Future<void> copyTo(String path) {

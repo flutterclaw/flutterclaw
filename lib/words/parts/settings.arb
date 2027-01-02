@@ -593,7 +593,7 @@
   "settingsStorageDamagedShareText": "It holds your chats, and everybody who gets it can read them. Give it only to somebody you trust.",
   "settingsStorageDamagedDelete": "Delete the damaged file",
   "settingsStorageDamagedDeleteTitle": "Delete the damaged file?",
-  "settingsStorageDamagedDeleteText": "After this, nobody can get the chats out of it any more.",
+  "settingsStorageDamagedDeleteText": "After this, nobody can get the chats out of it any more, and pictures and files that only these chats had are deleted from this phone too.",
   "settingsFullTitle": "This phone is full",
   "settingsStoragePassword": "Password (optional)",
   "settingsStorageRepeatPassword": "Repeat password",

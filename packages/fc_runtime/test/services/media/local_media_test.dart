@@ -8,6 +8,7 @@ import 'package:fc_runtime/fc_runtime.dart';
 import 'package:fc_runtime/src/services/media/local_media.dart';
 import 'package:fc_runtime/src/services/media/mime_sniffer.dart';
 import 'package:fc_runtime/src/store/message_store.dart';
+import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
 import '../support/fixture.dart';
@@ -206,6 +207,37 @@ void main() {
       for (final kept in [inMessage, inPrompt, inDelivery]) {
         expect(File(kept.blob.path).existsSync(), isTrue);
       }
+    });
+
+    test('stay while chats that may need them lie aside', () async {
+      File old(Attachment file, int days) =>
+          File(file.blob.path)
+            ..setLastModifiedSync(f.clock.now().subtract(Duration(days: days)));
+      final ofLostChat = old(await import([1, 2]), 60);
+      final later = old(await import([3, 4]), 40);
+      // A new database knows nothing of them.
+      for (final file in [ofLostChat, later]) {
+        f.kernel.store.attachments.forget(p.basename(file.path));
+      }
+      final at = f.clock.now().subtract(const Duration(days: 50));
+      final name = '${f.home}/state.db.damaged-${at.millisecondsSinceEpoch}';
+      final log = File('$name-wal')..writeAsStringSync('log');
+      final damaged = File(name)
+        ..writeAsStringSync('damaged')
+        ..setLastModifiedSync(at.subtract(const Duration(days: 1)));
+
+      expect(f.media.removeUnused(), 2);
+      expect(ofLostChat.existsSync(), isTrue);
+      expect(later.existsSync(), isFalse);
+
+      // A backup writes the files anew, and the database last.
+      ofLostChat.setLastModifiedSync(at.add(const Duration(days: 9)));
+      damaged.setLastModifiedSync(at.add(const Duration(days: 9)));
+      expect(f.media.removeUnused(), 0);
+
+      damaged.deleteSync();
+      expect(log.existsSync(), isTrue);
+      expect(f.media.removeUnused(), 2);
     });
 
     test('a new import counts as a use', () async {

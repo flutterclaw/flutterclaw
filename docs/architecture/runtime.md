@@ -59,7 +59,7 @@ due, or else when something woke the runtime anyway, such as the end of a turn,
 an alarm or a charger. It waits while prompts are open or the phone has to save
 energy. It removes old bookkeeping, stored tool results, files, agents and skills
 that were deleted 30 days ago, versions of files as old as that, and attachments nothing refers to; then it refreshes
-the model catalog.
+the model catalog. Attachments from before a database was set aside stay as long as that file: its chats may need them.
 
 ## What changed
 
