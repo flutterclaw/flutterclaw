@@ -269,7 +269,9 @@ RoutineRun runOf(
   final duration = endedAt == null || started == null
       ? null
       : dateTimeFromEpochSeconds(endedAt).difference(started);
-  final preview = hasSession ? delivered?.preview : row.preview;
+  final preview = hasSession
+      ? delivered?.preview ?? raw.text('summary')
+      : row.preview;
   final isOk = result == RoutineResult.ok || result == RoutineResult.notSent;
   return RoutineRun(
     id: row.id,

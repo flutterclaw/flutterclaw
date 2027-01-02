@@ -221,6 +221,10 @@ JsonMap _runRow(ClawRuntime runtime, CronJob job, CronRun run) {
       'ended_at': run.endedAt?.epochSeconds,
       'scheduler_owned': run.endedAt == null,
       'execution_outcome': outcome,
+      // Ours. Nobody opens the chat of a result that a messenger got, and the
+      // preview of a chat is what the agent was told.
+      'unread': run.isUnread,
+      'summary': run.error ?? run.summary,
     };
   }
   final at = (run.startedAt ?? run.scheduledFor).epochSeconds;

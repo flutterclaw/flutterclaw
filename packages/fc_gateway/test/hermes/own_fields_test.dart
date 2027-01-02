@@ -315,5 +315,6 @@ void main() {
     expect((await rest.get('/api/cron/jobs/$id'))['unread_count'], 1);
     final runs = await rest.get('/api/cron/jobs/$id/runs');
     expect(runs.objects('runs').single['unread'], isTrue);
+    expect(runs.objects('runs').single['summary'], 'Nothing new.');
   });
 }

@@ -246,7 +246,8 @@ its words will be. This is how the app makes one chat of them. The code is in
   that waits for its messenger and one that may have arrived; `last_status` stays `ok` then. The app shows such a result as not sent and
   offers to send it again, not to run the job again. The protocol has no method for that, so the offer is only there for the phone itself.
 - **Ours.** `waiting_reason`, `waiting_kind`, `unread_count`, `changed_by` and `changed_at` of
-  a job, and `unread` of a run without a chat. `inbox.read` takes the id of such a run
+  a job, and `unread` and `summary` of a run: the first words of its answer, or why it failed, because a
+  result that a messenger got is not in the inbox. `inbox.read` takes the id of a run without a chat
   too. Of a Hermes server the app takes what is unread, what a run brought and whether it failed from
   `inbox.list`: the preview of a session is only what the agent was told. Of the phone's own, a run that somebody
   archives leaves this list (`archive`), and `failed` ends when somebody writes in its chat. In the rows of

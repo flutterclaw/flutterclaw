@@ -3,8 +3,10 @@ library;
 
 import 'package:fc_client/src/api/routines.dart';
 import 'package:fc_runtime/fc_runtime.dart' as phone;
+import 'package:fc_runtime/testing.dart';
 import 'package:test/test.dart';
 
+import '../hermes/support/rig.dart' show until;
 import 'support/phone_rig.dart';
 
 void main() {
@@ -49,5 +51,32 @@ void main() {
       'kind': 'cron',
       'expr': '5 10 * * 1-5',
     });
+  });
+
+  test('the history says what a run brought that a messenger got', () async {
+    final rig = await PhoneRig.open();
+    final cron = rig.phone.runtime.cron;
+    rig.phone.runtime.attachChannels(FakeChannels());
+    final job = await cron.create(
+      const phone.CronDraft(
+        agentId: 'default',
+        name: 'News',
+        prompt: 'Send me the news.',
+        schedule: phone.RunEvery(Duration(days: 1)),
+        deliver: phone.DeliveryTarget(channel: 'telegram', chatId: '7'),
+      ),
+      by: phone.Principal.owner,
+    );
+    rig.model.says('The ferry goes again.');
+    await cron.trigger(job.id, requestId: 'r', by: phone.Principal.owner);
+    await until(() => cron.runs(job.id).single.endedAt != null);
+    final book = rig.machine.routines;
+    final subscription = book.all.changes.listen((_) {});
+    addTearDown(subscription.cancel);
+    await book.refresh();
+    final run = (await book.runs(book.all.value.single)).single;
+    expect(run.result, RoutineResult.ok);
+    expect(run.isUnread, isFalse, reason: 'it is read in the messenger');
+    expect(run.summary, 'The ferry goes again.');
   });
 }
